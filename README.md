@@ -25,9 +25,12 @@ fixed menus, and the human does the critical routing and makes it look good.
 
 ## Status
 
-Just started. The repository holds no tooling yet.
+No general tooling yet. The pilot project and the scripts written for it are in
+[`pilots/multiprotocol_debugger/`](pilots/multiprotocol_debugger/): an isolated SWD/JTAG/UART +
+dual CAN FD debug tool. Schematic is done; layout is about 85% routed and not fab-ready.
 
-Pilot project: a DIY multi-protocol debug tool.
+Agents: start with [`CLAUDE.md`](CLAUDE.md). The lessons that should shape the toolkit are in
+[`pilots/multiprotocol_debugger/docs/05_toolkit_lessons.md`](pilots/multiprotocol_debugger/docs/05_toolkit_lessons.md).
 
 ## How to read the commit history
 
