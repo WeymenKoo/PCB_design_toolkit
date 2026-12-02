@@ -1,0 +1,68 @@
+# Lessons for the toolkit
+
+What the pilot showed about automating PCB design. Each item says what happened and what the
+toolkit should do about it.
+
+## Process
+
+1. **Requirements first, from the owner.** The best design changes came from short multiple-choice
+   questions (target families, connectors, pack voltage, DB9). Toolkit: a requirements questionnaire
+   per project type, answers stored as a spec file.
+2. **Staged approval works.** Owner wanted a placement preview before routing and caught misalignment
+   by marking up a PNG. Toolkit: annotated preview render (domains, gaps, connector labels) at every
+   stage; accept markup images as input.
+3. **Report state honestly.** "Not fab-ready" with DRC counts kept trust when routing fell short.
+4. **Firmware risk drives hardware.** Choosing two MCUs with existing open firmware beat one MCU with
+   unwritten firmware. Toolkit: block library entries should carry "firmware available: yes/no/patch".
+
+## Schematic
+
+5. **Single source of truth works.** `gen/design.py` (parts + pin->net maps) generates schematic, PCB
+   netlist and BoM. Verification: export KiCad's own netlist and diff with the database
+   (`check_net.py`). Zero diffs every time after a 4-decimal coordinate fix.
+6. **Pinouts from memory are wrong.** ISO1042 pin 11 was remembered as NC; it is VCC2. Toolkit: each
+   block records which pins were checked against which PDF page.
+7. **Global-label-per-pin schematics are correct but unreadable.** Owner accepted it for the pilot.
+   Toolkit: a drafting pass (kicad-schematic-draft skill) is a separate stage.
+8. **Symbol resolution by pin name then number**, with assertions for unassigned and unknown pins,
+   caught every typo in `design.py` before KiCad saw it.
+
+## Placement
+
+9. **Anchors by rule, satellites by search.** Connectors, isolators, transformers and MCUs placed from
+   explicit rules; passives by a ring search towards their nets with domain containment and courtyard
+   inflation (0.25 mm for rework). Worked in ~1 minute for 220 parts.
+10. **Alignment must be a cost term, not an afterthought.** Owner flagged misaligned ICs; fixed by
+    shared column coordinates for anchors and a bonus for passives aligning with same-footprint
+    neighbours.
+11. **Check anchor overlaps explicitly** (U3/SW6 collided because anchors bypassed the collision map).
+12. **Edge parts need edge-aware footprints.** PCM12 slide switches and JST-GH mounting pads ended
+    0.2 mm from the edge: put edge clearance into the anchor rule.
+13. Only one of three placement candidates finished; scoring several candidates is still untested.
+
+## Routing
+
+14. **Freerouting cannot meet an aesthetic brief.** No fixed pitch, no via alignment, and on this
+    board it stalled at ~20 unrouted after 15 passes (25 min). Use it only as a fallback.
+15. **Lattice routing gives the look the owner wants.** A* on a 0.1 mm grid with long runs pulled to a
+    0.4 mm lattice, vias only on lattice nodes, 45-degree chamfers: parallel bundles came out at one pitch.
+16. **Order matters more than the router.** r1 routed critical nets cleanly; r2 changed the order and
+    two transformer secondaries then failed. Plane fan-out vias placed before signal escape blocked
+    the RP2040 (QSPI, debug signals). Toolkit order: critical loops -> IC escape -> pairs -> signals
+    -> plane fan-out -> stitching.
+17. **Differential pairs need endpoint logic.** Centre-line-plus-offset routing works for the trunk;
+    it failed when pad pairs were perpendicular to the escape direction or off-lattice (USB-C, RP2040,
+    CAN at the transceivers). Needs explicit breakout templates per package.
+18. **Rip-up-and-retry is required.** A single-pass router leaves ~15% unrouted on a dense board.
+19. **Clearance by inflated occupancy maps is grid-quantised.** DRC found 0.03 mm where a pair met a
+    pad. Every routed board must be checked by KiCad DRC, not by the router's own map.
+20. **The board file must carry net classes and rules** before DRC means anything (r1 was judged against
+    KiCad's 0.2 mm defaults).
+21. **Isolation by rule areas + per-domain net classes** gave zero barrier violations on the first try.
+
+## Environment
+
+22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.
+    See `06_environment.md`.
+23. Version gap: headless KiCad 7 (apt, pcbnew SWIG) for generation, owner's KiCad 10.0.6 for ERC/DRC
+    via the `kicad_check` tool. Works, but warnings about library versions are noise.

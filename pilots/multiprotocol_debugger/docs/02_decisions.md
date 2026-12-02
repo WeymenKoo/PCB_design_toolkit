@@ -1,0 +1,34 @@
+# Decision log
+
+Newest decisions at the bottom. "Superseded" entries are kept so the reasoning trail is visible.
+
+| # | Date | Decision | Why | Source |
+|---|---|---|---|---|
+| 1 | 11-26 | ~~Single STM32G474 with merged CMSIS-DAP + gs_usb + CDC firmware~~ (superseded by 9) | Cheapest single-chip option | Initial proposal |
+| 2 | 11-26 | Two isolated domains (debug, CAN) instead of one USB isolator | One USB isolator ties CAN ground to debug ground; fails when the debugged MCU sits on pack potential and CAN on chassis | Architecture review |
+| 3 | 11-26 | ISO67xx-class isolators as level shifters | 1.71-5.5 V both sides, no separate shifter stage | TI SLLSFJ6 |
+| 4 | 11-26 | 4 mm rule on all barriers | IEC 60664-1 worst case 2.6 mm (debug-CAN 144 V, PD3 2.5 mm) x 1.2 fab tolerance = 3.1 mm | `tools/iec60664_calc.py`, TI SLUAAR5 |
+| 5 | 11-26 | CAN FD spec 1 M / 5 M; 8 M stretch dropped | ISO1042 limit; loop delay 215 ns > 200 ns bit, so TDC mandatory | TI SLLSF09 |
+| 6 | 11-26 | ISO1042 (+/-70 V) over ISO1044 (+/-58 V) | Owner's pack up to 60 V | TI datasheets |
+| 7 | 11-26 | ~~B0505S isolated module~~ -> SN6505B + 1:1.3 transformer + LDO | Module needs 20 mA min load (idle load 5.6 mA) and rises above 5.5 V; is through-hole | Mornsun B0505S-1WR3L; TI SLLSEP9 Table 9-3 |
+| 8 | 11-26 | ~~candleLight on G474~~ -> CANnectivity / candleLight FD | candleLight README: G431 not supported; CANnectivity supports FD, multi-channel, HW timestamps | Repo READMEs |
+| 9 | 11-26 | Two MCUs behind a USB hub: RP2040 (free-dap) + STM32G0B1 (candleLight FD pinout) | Owner needs JTAG day one; merged firmware does not exist and cannot be bench-tested by the designer. Each half gets its own USB link. | Owner answer: all four target families |
+| 10 | 11-26 | Hub CH334R (QSOP-16) instead of CH334F | Reviewed KiCad library symbol, no config pins | WCH CH334DS1 |
+| 11 | 11-26 | SWDIO split into OUT, IN and OE across the barrier; OE active low on GP10 | Tri-state info must cross the barrier; isolator outputs default high so active-low keeps the buffer off at boot. Needs a free-dap board patch. | Analysis |
+| 12 | 11-26 | Third isolator carries "USB off"; pulls EN2 of the others low via 2N7002 | Unpowered probe left on a live target must not drive it | ISO6741 EN2 |
+| 13 | 11-26 | Pull-ups on nRESET, UART TX, SWDIO_OE at the RP2040 | RP2040 pins reset with pull-down; target would sit in reset during probe boot | RP2040 datasheet |
+| 14 | 11-26 | Target power switch TARGET/PROBE; PROBE path = limiter (0.65 V / 10 ohm, ~65 mA) + LDO + Schottky (~3.0 V) | Protect USB budget and back-feed | Power sheet |
+| 15 | 11-26 | Hardware listen-only: TXD = OR(MCU TX, enable_n, switch) | Cannot disturb a bus regardless of firmware; recessive before firmware starts | Design feature |
+| 16 | 11-26 | No TVS fitted on CAN (footprint only) | Needs standoff > 58.8 V and clamp < 70 V: no such part | "Clamp sets the ceiling" check |
+| 17 | 11-26 | Termination: slide switch, split 60.4 + 60.4 ohm + 4.7 nF 100 V | No firmware dependency | |
+| 18 | 11-26 | CAN clock 60 MHz from 8 MHz crystal | Matches candleLight FD firmware (12 tq at 5 Mbit/s) | Zephyr candlelightfd.dtsi |
+| 19 | 11-26 | Schematic generated from a Python database with a global label on every pin | Fast and exactly netlist-verifiable; owner accepted lower readability | Owner 11-27 |
+| 20 | 11-27 | Keep CAN hardware at 5 Mbit/s and full-speed USB | Owner's buses run 1 Mbit/s classic or <= 5 M FD; saturated-bus drop and >5 M do not apply | Owner use case; DroneCAN spec |
+| 21 | 11-27 | Add SLCAN firmware requirement | DroneCAN GUI Tool: SLCAN on all OS, SocketCAN Linux only | dronecan.github.io GUI Tool guide |
+| 22 | 11-27 | Will not build firmware that impersonates PEAK devices | Licence terms for vendor software | Discussed with owner |
+| 23 | 11-27 | Two spare isolated outputs (AUX1/2) to flying-lead header; MCU sync line RP GP22 <-> ST PA8 | ESP32 boot automation; shared time base later | |
+| 24 | 11-27 | DB9 stays on board | Owner chose it over a pigtail despite ~18 mm case height | Owner |
+| 25 | 11-27 | Board 120 x 54 mm, 4 layers, single-sided, M2 holes, 3 fiducials | Owner constraints + connector set | |
+| 26 | 11-27 | Isolators/transformers on shared columns x = 42, 56, 70 mm (debug transformer 84) | Owner flagged misalignment on placement v1 | Owner markup `images/owner_markup_alignment.png` |
+| 27 | 11-27 | Custom lattice router instead of Freerouting for visible routing | Owner wants equal pitch and deliberate look; Freerouting cannot hold a pitch | Owner |
+| 28 | 11-27 | Stackup L1 signal, L2 ground planes (one per domain), L3 power planes, L4 signal + test points | | route_all.py |

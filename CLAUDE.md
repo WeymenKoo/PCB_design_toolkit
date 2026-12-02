@@ -1,0 +1,49 @@
+# Instructions for AI agents working in this repository
+
+This repository is an AI-run experiment (see README.md). Claude writes the tooling; the owner,
+Weymen Koo, sets goals, reviews and does final board polish. Read this file first, then the
+pilot's context files before touching anything.
+
+## Where the context lives
+
+- `pilots/multiprotocol_debugger/` - the pilot project the toolkit is being built from.
+  - `README.md` - what it is, status, how to regenerate everything.
+  - `docs/03_session_log.md` - what happened, in order, including the owner's instructions.
+  - `docs/02_decisions.md` - every design decision and why. Do not reverse one silently.
+  - `docs/04_status_and_open_items.md` - what is done, what is broken, what is next.
+  - `docs/05_toolkit_lessons.md` - what worked and failed in the automation. Read before writing tooling.
+  - `docs/06_environment.md` - tool versions, sandbox limits and workarounds.
+
+## Owner preferences (stated by the owner)
+
+- Be critical and constructive. Be very concise on technical work; conversational otherwise.
+- Fab: JLCPCB PCBA. Smallest R/C size 0402. Rework-friendly spacing. Single-sided assembly where possible.
+- Wants a layout preview before any routing, and staged approval (placement, critical nets, rest).
+- Routing must look deliberate: aligned parts, parallel traces at one common pitch (except
+  differential pairs), vias evenly spaced from neighbouring nets, no needless loops.
+- Test points on the bottom side, labelled on bottom silkscreen with the net name.
+- Debug, status and power LEDs on every board. Design with an enclosure in mind.
+- Schematic readability is not required if the circuit is functionally what the datasheets say.
+  (A human-readable drafting stage is a toolkit goal, not a pilot blocker.)
+- Goal is capability, not imitation: open tools that do what PCAN/IXXAT/Segger do are fine;
+  matching their software is not a goal.
+
+## House engineering rules (from the owner's hw-design-flow and hv-insulation skills)
+
+- Ask for requirements, do not invent them. State assumptions in one block if told to proceed.
+- Stages in order: napkin calcs, SPICE (where useful), parts search, power/thermal, BoM consolidation,
+  schematic review, layout. Each ends with a checkpoint.
+- Every number gets a source (datasheet section, app note, standard). Read pinouts from the PDF,
+  never from memory: on this pilot memory got ISO1042 pin 11 wrong.
+- Failure-mode checks: clamp sets the ceiling, gate charge vs driver, OCP that cannot trip,
+  shared boot/debug pins (BOOT0 shared with CAN RX cost the owner a revision), analog supply
+  isolation, hardware E-stop.
+- Isolation spacing comes from IEC 60664-1 via the calculator in
+  `pilots/multiprotocol_debugger/tools/iec60664_calc.py`, cross-checked with IPC-2221B, times 1.2 for fab tolerance.
+
+## Working rules
+
+- Never hand-write coordinates into `.kicad_pcb`. Geometry comes from scripts so it is reproducible.
+- Work on copies (`*_auto_rN.kicad_pcb`); never overwrite the owner's hand-edited board.
+- Every layout stage ends with DRC; report counts honestly. Never call a board fab-ready.
+- Vendor datasheet PDFs are not committed (public repo). Fetch them using `docs/datasheets.md`.

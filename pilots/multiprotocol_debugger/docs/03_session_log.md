@@ -1,0 +1,45 @@
+# Session log
+
+Chronological record of the design conversation (claude.ai project "Random Project Ideas",
+2026-11-26 to 2026-12-02). Owner instructions are paraphrased closely; quotes are the owner's words.
+
+## 2026-11-26: idea and architecture
+
+1. Owner: build a custom SWD/JTAG/CAN debug tool because commercial ones (PCAN at Tesla, IXXAT, Segger) are too expensive; "all in one com debug tool".
+2. Claude pushed back: CANable + Pi Debug Probe already cost ~$42; build for integration, isolation and learning. Proposed STM32G474 single-MCU, CMSIS-DAP + gs_usb + CDC.
+3. Owner asked what PCAN/IXXAT have over a CANable. Answer: isolation, no frame loss at full load, HW timestamps, error visibility, drivers, certification.
+4. Owner: "architect an isolated debug tool that covers can, swd, jtag, and usbuart" useful for hobbyists and teams. Claude drew the two-isolated-domain architecture; asked barrier voltage, CAN needs, fab.
+5. Owner: "60v, the best can there is for a small remote vehicle, jlcpcb assembly". Stage 1 napkin calcs: isolation via IEC 60664-1 calculator (4 mm rule), CAN FD 1M/5M with TDC, USB budget.
+6. Owner approved. Stage 3 parts search: CANnectivity replaces candleLight, G473 replaces G474 (stock), ISO1042, ISO6741, B0505S module.
+7. Owner approved. Stage 4: B0505S rejected (min load), VTref powering rejected (isolator current); SN6505B + transformer + LDO chosen.
+
+## 2026-11-26: owner hands over the project
+
+8. Owner connected the Mac folder `.../01 Hardware/Multiprotocol_Debugger`: "This is your project now... do a whole hardware planning and engineering, and then at the end, i need a kicad schematic and layout in this folder, with datasheets, calculations and design notes in xlxs. Remember this is meant to be used to avoid the need to borrow jlink, stlink, ixxat, pcan dongles."
+9. Claude asked four questions. Answers: targets = STM32, ESP32, RISC-V, FPGA (all); debug plugs = Cortex-10, STDC14 (Tag-Connect via owner's STDC14 adapter); CAN plugs = JST-GH, screw terminal, DB9; pack up to 14S.
+10. Because JTAG is needed day one and firmware cannot be bench-tested, Claude changed to two MCUs behind a CH334 hub (RP2040 free-dap + STM32G0B1 candleLight FD). Owner did not object.
+11. Design workbook v1 written. Datasheet download blocked from both sandboxes.
+12. Owner opened the Claude built-in browser: "get all the datasheets you need". 19 PDFs fetched via in-page `fetch()` + download into the project folder; owner added the ST one manually. st.com blocked.
+13. Owner: "go". Pinouts cross-checked from PDFs (caught ISO1042 pin 11 = VCC2, not NC). Schematic generated: 190 parts, 111 nets, ERC 0 errors / 37 warnings in KiCad 10.0.6; KiCad netlist matched the database exactly.
+14. Owner asked for a block diagram (signal and power) - drawn inline in chat.
+
+## 2026-11-27: scope check
+
+15. Owner: "will this really work as well as pcan and ixxat and jlink". Claude: no; listed gaps (speed, Segger software, JTAG maturity, Windows vendor tools, saturated buses, ruggedness).
+16. Owner: "all that sounds like a software issue, is it something you can tackle with the hardware". Claude split gaps into software-fixable vs hardware limits; proposed AUX outputs and an MCU sync line.
+17. Owner: "the goal is not to use PCAN IXXAT SEGGER software, its to do what they can"; use is DroneCAN/hobby/go-kart; "when would we need above 5Mbits". Claude: 5 Mbit/s covers it; found the real gap: DroneCAN GUI Tool on macOS needs SLCAN. SLCAN added as a firmware requirement.
+18. Owner: "go ahead and take this project to the end, I want to see what you can do."
+
+## 2026-11-27: layout
+
+19. Owner's layout requirements (verbatim intent): bottom-layer labelled test points; compact like a MacBook dongle; debug, status and power LEDs; enclosure in mind; JLCPCB; 0402 minimum; rework friendly; single-sided if possible; "routing has to look aesthetically pleasing, things should be aligned"; schematic not human-readable is fine if functionally correct.
+20. Claude asked about the DB9 (31 mm wide, forces ~18 mm case). Owner: keep DB9 on board.
+21. Freerouting 2.6.0 obtained from the freerouting repo (needs Java 25, installed). Placement script written; candidate A finished, B and C were stopped.
+22. Owner: "give me a layout preview before you start routing". Preview v1 delivered.
+23. Owner marked up the preview (`images/owner_markup_alignment.png`): U3/SW6 collide, isolator below C42 is off the column of the one above; "make them line up". Placement v2: isolator columns at x = 42/56/70, collisions removed, alignment preference added to the auto-placer.
+24. Owner: "start routing the critical nets. Make it look organized... all parallel traces same width apart except differentials, if a via has to be placed, it will be equidistant from surrounding nets". Wrote a lattice router (0.1 mm grid, 0.4 mm lattice, chamfers). r1: 32/36 critical nets, pairs not coupled, CAN pairs detoured.
+25. Owner: "nah, do it right". Added pair router and plane fan-out, full run r2 + Freerouting rescue (timed out at ~20 unrouted). r2: ~85% connected, DRC 70 unconnected, 4 clearance, 14 edge. Reported honestly; stopped for direction.
+
+## 2026-12-02
+
+26. Owner created `WeymenKoo/PCB_design_toolkit`: "this will be used as a pilot project for an autonomous pcb development tool kit, so it needs every context for this". This folder is that context.
