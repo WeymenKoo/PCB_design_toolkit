@@ -60,6 +60,12 @@ toolkit should do about it.
     KiCad's 0.2 mm defaults).
 21. **Isolation by rule areas + per-domain net classes** gave zero barrier violations on the first try.
 
+24. **Measure connectivity in the loop.** `gen/uncon.py` gives KiCad's ratsnest count headless in seconds; r1/r2 only learned their real state from DRC on the owner's Mac.
+25. **Via size is a routability lever.** Going from 0.6/0.3 to the fab's smallest no-surcharge via (0.45/0.2) plus a fan-out fallback (join to same-net copper that already reaches the plane) cut plane fan-out failures from 33 to 9 at the same routing order.
+26. **Promoting failed nets between runs does not converge** (54 -> 64). The promoted nets take the space others needed. Real rip-up needs removable occupancy, which the current maps cannot do (conflicts collapse to one value).
+27. **More spacing is not more capacity.** Wider part spacing in a full region left parts unplaced and routed worse (74). When two different routers stall in the same area, change the floorplan.
+28. **Check the repo before designing.** A second agent session had already merged this pilot; a from-scratch brief was written and discarded. Toolkit: agents fetch and read the decision log first, always.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.

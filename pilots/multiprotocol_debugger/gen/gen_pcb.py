@@ -69,7 +69,7 @@ def shift_along(ref, axis, val):
     if axis == "x": fp.SetPosition(V(TOMM(p.x) + val - (b[0] + b[2]) / 2, TOMM(p.y)))
     else: fp.SetPosition(V(TOMM(p.x), TOMM(p.y) + val - (b[1] + b[3]) / 2))
 shift_along("J1", "y", 27); shift_along("J5", "y", 27); shift_along("J8", "x", 103.1); shift_along("J6", "x", 114.9); shift_along("J9", "x", 103.1); shift_along("J7", "x", 114.9)
-iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70)}[VARIANT]
+iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70), "d": (42, 56, 70)}[VARIANT]
 for ref, x in zip(("U5", "U6", "U7"), iso_x): A(ref, put, x, 30, 270)
 A("T2", put, 84, 30, 270); A("U8", put, 42, 12, 90); A("U9", put, 56, 12, 90); A("T1", put, 70, 12, 90)
 A("U10", put_center, 70, 20.5, 0); A("U11", put_center, 84, 21.5, 180)
@@ -91,9 +91,11 @@ for i, (x, y) in enumerate(((2.2, 14.5), (2.6, 36.6), (106.5, 27))): A(f"FID{i+1
 LEDROW = [r for r, p in D.PARTS.items() if p["lib"] == "Device:LED" and all(dom(n) == "USB" for n in p["pins"].values())]
 for i, r in enumerate(LEDROW): A(r, put_center, 8.5 + i * 3.0, 51.6, 90)
 # ---------------- collision helpers
-INFL = 0.25
+# variant d = a with routing room: wider part spacing and an escape halo around the dense ICs (status plan step 1)
+INFL = 0.45 if VARIANT == "d" else 0.25
+HALO = {"U2": 1.4, "U4": 1.2, "U1": 1.0, "U12": 0.8} if VARIANT == "d" else {}
 def rect(ref):
-    b = bbox(FPS[ref]); return (b[0] - INFL, b[1] - INFL, b[2] + INFL, b[3] + INFL)
+    b = bbox(FPS[ref]); m = HALO.get(ref, INFL); return (b[0] - m, b[1] - m, b[2] + m, b[3] + m)
 def overlap(a, b): return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 def inside(b, d):
     pts = [(b[0], b[1]), (b[2], b[1]), (b[0], b[3]), (b[2], b[3]), ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)]
@@ -198,6 +200,10 @@ for _ in range(4):
         if not autoplace(r): rest.append(r)
     if len(rest) == len(todo): break
     todo = rest
+if VARIANT == "d" and todo:                    # parts that found no slot with the wide spacing fall back to the normal one
+    INFL = 0.25; HALO = {}
+    for k in list(top_rects): top_rects[k] = rect(k)
+    todo = [r for r in todo if not autoplace(r)]
 fails = todo
 # ---------------- outline, score, save
 def seg(x1, y1, x2, y2):

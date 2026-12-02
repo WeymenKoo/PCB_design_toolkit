@@ -43,3 +43,7 @@ Chronological record of the design conversation (claude.ai project "Random Proje
 ## 2026-12-02
 
 26. Owner created `WeymenKoo/PCB_design_toolkit`: "this will be used as a pilot project for an autonomous pcb development tool kit, so it needs every context for this". This folder is that context.
+27. Owner (claude.ai project "EE skills"): "The repo is now yours"; wants a board that debugs ARM MCUs, reads and debugs CAN, and bridges UART to USB, optimised for EMC, cost and functionality. Then: "you make all the design decisions... I only give input for things affecting my account, my local files, my machines. I want a PCB layout preview at the end, and schematic PDF, all on the repo readme." No questions between requirements and final product.
+28. Claude first wrote a from-scratch single-MCU brief, found this pilot already merged, discarded the brief unpushed (it repeated superseded decision 1).
+29. Routing r3 in the cloud sandbox (KiCad 7.0.11): added `uncon.py`, `route_r3.py`; smaller vias, fan-out fallback, new order. 70 -> 54 unconnected (KiCad ratsnest). Tried and rejected: failure promotion between runs (54 -> 64) and placement variant d (74).
+30. Schematic PDF regenerated for the 220-part design; netlist check still zero diffs. Layout preview and PDF linked from the repo README.
