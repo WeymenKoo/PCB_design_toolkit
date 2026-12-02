@@ -3,13 +3,13 @@ parallel traces share one pitch. Clearance is enforced by construction through i
 import pcbnew, heapq, math
 MM, TOMM = pcbnew.FromMM, pcbnew.ToMM
 G = 0.1; LAT = 4; CLR = 0.15; HW = (0.075, 0.125, 0.2, 0.325)      # intruder half widths -> map index (last = diff-pair envelope)
-VIA_D, VIA_H = 0.6, 0.3
+VIA_D, VIA_H = 0.45, 0.2     # JLCPCB: 0.2 mm hole with >= 0.45 mm pad is the smallest via without extra cost (capabilities page, 2026-12)
 class Router:
     def __init__(s, board, W, H, gaps, edge=0.6):
         s.b, s.nx, s.ny = board, int(round(W / G)) + 1, int(round(H / G)) + 1
         s.own = [[[[-1] * (s.nx * s.ny) for _ in range(2)] for _ in HW]][0]
         s.cu = [[-1] * (s.nx * s.ny) for _ in range(2)]
-        s.nid = {}; s.names = {}; s.padcells = {}; s.tree = {}; s.vias = {}; s.fpc = {}
+        s.nid = {}; s.names = {}; s.padcells = {}; s.tree = {}; s.vias = {}; s.fpc = {}; s.MARGIN = 70; s.planecu = {}
         for x1, y1, x2, y2 in gaps: s._rect(-2, x1, y1, x2, y2, (0, 1), 0.0, hard=True)
         for (x1, y1, x2, y2) in ((0, 0, W, edge), (0, H - edge, W, H), (0, 0, edge, H), (W - edge, 0, W, H)): s._rect(-2, x1, y1, x2, y2, (0, 1), 0.0, hard=True)
         for fp in board.GetFootprints():
@@ -53,7 +53,7 @@ class Router:
         q = j * s.nx + i; o = s.own[k][l][q]
         return o == -1 or o == n or s.cu[l][q] == n
     def via_ok(s, n, k, i, j):
-        r = int(round((VIA_D / 2 - HW[k] + 0.0) / G)) + 1
+        r = int(math.ceil((VIA_D / 2 - HW[k]) / G - 1e-6))
         for l in (0, 1):
             for di in range(-r, r + 1):
                 for dj in range(-r, r + 1):
@@ -119,8 +119,8 @@ class Router:
                     for l in layers:
                         for di in range(-14, 15):
                             for dj in range(-14, 15): allowed.add((l, ci + di, cj + dj))
-                path = s.astar(n, k, list(tree), list(tg), layers, bonus, allowed=allowed)
-            if path is None: path = s.astar(n, k, list(tree), list(tg), layers, bonus)
+                path = s.astar(n, k, list(tree), list(tg), layers, bonus, allowed=allowed, margin=s.MARGIN)
+            if path is None: path = s.astar(n, k, list(tree), list(tg), layers, bonus, margin=s.MARGIN)
             if path is None: fails = [p[0] for p in todo]; break
             hit = tg[path[-1]]; todo.remove(hit); tree |= set(path) | set(hit[1]); segs.append(path)
             for (l, i, j) in path: s.cu[l][j * s.nx + i] = n
@@ -229,13 +229,13 @@ class Router:
                 tree |= set(s._markline(n, l, x, y, width))
         return True
     # ---------------- plane fan-out: one short stub and a via on a lattice node per SMD pad
-    def fanout(s, name, width=0.25, reach=22):
-        n = s.net(name); k = 1; ni = s.b.FindNet(name); vias = s.vias.setdefault(n, []); fails = []
+    def fanout(s, name, width=0.25, reach=22, only=None):
+        n = s.net(name); k = 1; ni = s.b.FindNet(name); vias = s.vias.setdefault(n, []); fails = []; pc = s.planecu.setdefault(n, set())
         V = lambda x, y: pcbnew.VECTOR2I(MM(x), MM(y)); LY = (pcbnew.F_Cu, pcbnew.B_Cu)
         allpad = [(c[1], c[2]) for p in s.padcells.get(n, []) for c in p[1]]
         padset = set(allpad)
         for label, cells, ctr in s.padcells.get(n, []):
-            if len({c[0] for c in cells}) > 1: continue
+            if len({c[0] for c in cells}) > 1 or (only is not None and label not in only): continue
             l = cells[0][0]; ci, cj = int(round(ctr[0] / G)), int(round(ctr[1] / G)); cand = []
             for di in range(-reach, reach + 1):
                 for dj in range(-reach, reach + 1):
@@ -243,16 +243,28 @@ class Router:
                     if i % LAT or j % LAT or not (4 <= i < s.nx - 4 and 4 <= j < s.ny - 4): continue
                     if any((i + a, j + b2) in padset for a in (-4, -2, 0, 2, 4) for b2 in (-4, -2, 0, 2, 4)): continue
                     if (i, j) in vias or s.via_ok(n, k, i, j): cand.append((l, i, j))
-            if not cand: fails.append(label); continue
+            if not cand: fails.append((label, cells)); continue
             path = s.astar(n, k, cells, cand, (l,), margin=reach + 6)
-            if path is None: fails.append(label); continue
+            if path is None: fails.append((label, cells)); continue
             e = path[-1]
             if (e[1], e[2]) not in vias:
                 v = pcbnew.PCB_VIA(s.b); v.SetPosition(V(e[1] * G, e[2] * G)); v.SetWidth(MM(VIA_D)); v.SetDrill(MM(VIA_H)); v.SetNet(ni); v.SetLayerPair(*LY); s.b.Add(v)
                 vias.append((e[1], e[2]))
                 for ll in (0, 1):
-                    s._disc(n, e[1], e[2], ll, VIA_D / 2); s.cu[ll][e[2] * s.nx + e[1]] = n
-            for (ll, i, j) in path: s.cu[ll][j * s.nx + i] = n
+                    s._disc(n, e[1], e[2], ll, VIA_D / 2); s.cu[ll][e[2] * s.nx + e[1]] = n; pc.add((ll, e[1], e[2]))
+            for (ll, i, j) in path: s.cu[ll][j * s.nx + i] = n; pc.add((ll, i, j))
             for (ll, i, j) in path[::2] + [path[-1]]: s._disc(n, i, j, ll, width / 2)
             s.emit(n, name, width, [path])
+        # fallback: join a pad that found no via site to copper of the same net that already reaches the plane
+        left = []
+        for label, cells in fails:
+            path = s.astar(n, k, cells, list(pc), (0, 1), margin=120) if pc else None
+            if path is None: left.append(label); continue
+            for a, b2 in zip(path, path[1:]):
+                if a[0] != b2[0]:
+                    for ll in (0, 1): s._disc(n, a[1], a[2], ll, VIA_D / 2)
+            for (ll, i, j) in path: s.cu[ll][j * s.nx + i] = n; pc.add((ll, i, j))
+            for (ll, i, j) in path[::2] + [path[-1]]: s._disc(n, i, j, ll, width / 2)
+            s.emit(n, name, width, [path])
+        fails = left
         return fails

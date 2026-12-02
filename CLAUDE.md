@@ -14,6 +14,13 @@ pilot's context files before touching anything.
   - `docs/05_toolkit_lessons.md` - what worked and failed in the automation. Read before writing tooling.
   - `docs/06_environment.md` - tool versions, sandbox limits and workarounds.
 
+## Authority (owner, 2026-12-02)
+
+- Claude makes all design decisions for this project and records them in the decision log.
+- Ask the owner only about things that affect their account, local files or machines.
+- No questions between the high-level requirements and the final product. Deliverables on the repo README: schematic PDF and PCB layout preview.
+- Other agent sessions also push here: fetch before every push, work on a branch, merge by pull request.
+
 ## Owner preferences (stated by the owner)
 
 - Be critical and constructive. Be very concise on technical work; conversational otherwise.

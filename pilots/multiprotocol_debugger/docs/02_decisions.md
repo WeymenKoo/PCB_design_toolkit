@@ -32,3 +32,9 @@ Newest decisions at the bottom. "Superseded" entries are kept so the reasoning t
 | 26 | 11-27 | Isolators/transformers on shared columns x = 42, 56, 70 mm (debug transformer 84) | Owner flagged misalignment on placement v1 | Owner markup `images/owner_markup_alignment.png` |
 | 27 | 11-27 | Custom lattice router instead of Freerouting for visible routing | Owner wants equal pitch and deliberate look; Freerouting cannot hold a pitch | Owner |
 | 28 | 11-27 | Stackup L1 signal, L2 ground planes (one per domain), L3 power planes, L4 signal + test points | | route_all.py |
+| 29 | 12-02 | Owner delegated all design decisions to Claude; owner input only for their account, files and machines | Owner instruction | Session log 27 |
+| 30 | 12-02 | Architecture kept as is (two MCUs, isolated). "Optimise for EMC, cost, functionality" is applied to finishing rev A; cost cuts are rev B candidates | Decisions 2 and 9 still hold: JTAG day one, untestable merged firmware, 14S pack | Session log 27 |
+| 31 | 12-02 | Vias 0.45 mm pad / 0.2 mm hole (was 0.6 / 0.3) | Smallest via with no JLCPCB surcharge; frees via sites in the dense USB block | jlcpcb.com/capabilities/pcb-capabilities (read 2026-12-02) |
+| 32 | 12-02 | Routing order: pairs, crystals, power loops, IC escape, plane fan-out, remaining signals, wide-window retry | Toolkit lesson 16; measured 70 -> 54 unconnected together with 31 and the fan-out fallback | `gen/route_r3.py`, `build/route_r3.json` |
+| 33 | 12-02 | Placement variant d (wider spacing, halo around dense ICs) rejected | Measured worse: 2 parts unplaced, 74 unconnected | `gen/gen_pcb.py d` |
+| 34 | 12-02 | Next: re-floorplan the USB block before more router work | Two routers (Freerouting, lattice) both stall at about 20 nets in the same area: capacity, not algorithm | Status file |

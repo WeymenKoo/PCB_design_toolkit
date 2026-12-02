@@ -11,6 +11,8 @@ Everything else is generated from it. Run from this folder.
 | Placement | `python3 gen_pcb.py a` | `../hardware/kicad/MPD_place_a.kicad_pcb`, `../build/place_a.json` | pcbnew SWIG (`/usr/bin/python3` with KiCad 7) |
 | Critical routing (r1) | `python3 route_a.py` | `MPD_auto_r1.kicad_pcb` | pcbnew |
 | Full routing | `python3 route_all.py r3` | `MPD_auto_r3.kicad_pcb/.kicad_pro/.kicad_dru`, `../build/route_r3.json` | pcbnew; ~3 min |
+| Routing r3 | `python3 route_r3.py r3 a` (delete `../build/prio_r3.json` first) | `MPD_auto_r3.*`; prints KiCad's unconnected count | pcbnew; ~4 min |
+| Connectivity | `python3 uncon.py <board>` | KiCad ratsnest count + per-net hint list | pcbnew |
 | Workbook | `python3 mkbook.py` then recalc in LibreOffice/Excel | `../docs/MPD_design_workbook.xlsx` | openpyxl |
 
 Files:

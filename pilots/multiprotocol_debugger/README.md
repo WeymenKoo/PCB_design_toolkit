@@ -4,7 +4,7 @@ One isolated USB tool for SWD, JTAG, USB-UART and two CAN FD channels, so the ow
 borrowing J-Link, ST-Link, IXXAT and PCAN dongles and hunting for adapters. It is the first
 project run end-to-end by Claude and the test case for the toolkit in this repository.
 
-**State on 2026-12-02: schematic done, layout about 85% routed, not fab-ready.**
+**State on 2026-12-02: schematic done, layout routing pass r3 leaves 54 connections open, not fab-ready.**
 Details: [docs/04_status_and_open_items.md](docs/04_status_and_open_items.md).
 
 ## Architecture
