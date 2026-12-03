@@ -1,4 +1,4 @@
-# Status and open items (2026-12-03, after r5)
+# Status and open items (2026-12-03, after r6)
 
 ## Stage status
 
@@ -10,32 +10,34 @@
 | Parts | Partly verified | Workbook BoM; see O-12 |
 | Power / thermal | Done, estimates flagged | Worst case 493 mA of 500 mA |
 | Schematic | Done | 220 parts, 123 nets; KiCad netlist == `gen/netlist_expected.json` |
-| Placement | v2 approved by owner; r5 uses variant g6 (board 126 x 54 mm, room around the RP2040) | `hardware/kicad/MPD_place_g6.kicad_pcb` |
-| Routing | **In progress, r5: 12 unconnected** (r4 withdrawn, decision 46) | `hardware/kicad/MPD_auto_r5.kicad_pcb`, `images/routing_r5.png` |
+| Placement | v2 approved by owner; r6 uses variant far6 (board 126 x 54 mm, room around the RP2040, "far" rule) | `hardware/kicad/MPD_place_far6.kicad_pcb` |
+| Routing | **In progress, r6: 7 unconnected** (r4 withdrawn, decision 46) | `hardware/kicad/MPD_auto_r6.kicad_pcb`, `images/routing_r6.png` |
 | Firmware | Not started | `firmware/README.md` |
 | Enclosure | Not started | |
 | Independent review | Not started | |
 
-## r5 result (2026-12-03, KiCad 7.0.11 headless DRC with project rules; KiCad 10 DRC not yet run)
+## r6 result (2026-12-03, KiCad 7.0.11 headless DRC with project rules; KiCad 10 DRC not yet run)
 
-| Measure | r3 | r4 (withdrawn) | r5 |
+| Measure | r3 | r5 | r6 |
 |---|---|---|---|
-| Board | 120 x 54 | 120 x 54 | **126 x 54** |
-| Unconnected | 54 | 13 | **12** |
+| Board | 120 x 54 | 126 x 54 | 126 x 54 |
+| Unconnected | 54 | 12 | **7** |
 | Clearance, isolation, keep-out violations | 4 / 0 / 0 | 0 | **0** |
-| Vias inside SMD pads | 0 | **264** | 22 (not yet classified; thermal-pad vias are fine, others are not) |
+| Vias inside SMD pads | 0 | 22 | 34: about 8 in test points (fine), the rest in R/C/IC pads from the signal router (not fine) |
 | Copper to edge | 14 | 14 | 14 |
 
-r4 looked better than it was: its plane vias were inside the pads. r5 bans that and is the honest number.
+Open on r6, all at the RP2040: `DBG_UART_TX`, `DBG_UART_RX`, `DBG_TDO`, `DBG_SWDIO_IN`, `DBG_AUX2`, `RP_XOUT`, `RP_RUN`.
 
-Open on r5 (all in the USB block, most at the RP2040): `DBG_TMS`, `DBG_TCK`, `DBG_UART_TX`, `DBG_AUX2`, `RP_XOUT`, `RP_RUN`,
-`QSPI_SD2`, `MCU_SYNC_RP`, `ST_USB_DP`, `CAN1_TX`, `VBUS`.
+**Diagnosis from the router's log (not inferred).**
+1. Long nets were hitting the router's 200,000-iteration search limit. Fixed (decision 52).
+2. The nets still open end with "no rippable blockers found / preexisting_blockers": the plane-via stubs placed in the
+   first step sit in front of U2's pads and the signal router may not move them. Routing signals first avoids that but
+   then 20+ power pads find no via site. Letting the cleanup pass rip plane stubs made it worse (16).
 
-**What the sweep showed.** Width 6 or 10 mm, halo 1.3 or 2.0 mm, three routing orders: 8 to 30 open with no trend, and the
-same configuration gave 8 once and 12 once. Global knobs are exhausted. The auto-placer scatters the RP2040's crystal,
-flash and decoupling by wire length; a routable QFN needs those parts at designed positions.
+Measured so far (open connections, no via-in-pad): planes-first 7-13, signals-first 17, escape-first 30 (before the
+iteration fix), wider board 10 mm 26, halo 2.0 mm 13, LDO moved 12. Run-to-run spread about 4.
 
-Not checked: KiCad 10 DRC, differential pairs, return paths, the 22 in-pad vias, the 14 edge pads, the look.
+Not checked: KiCad 10 DRC, differential pairs, return paths, the 14 edge pads, the look.
 
 ## r2 DRC for reference (KiCad 10.0.6)
 
@@ -54,11 +56,12 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 
 ## Next steps (Claude decides, decision 29)
 
-1. RP2040 cell: fixed relative positions for U2, crystal, flash, decoupling, series resistors (from the RP2040 hardware design guide), escape directions planned per side; place as one anchor block. Same for the STM32 and hub if they then become the limit.
-2. Make runs repeatable (fixed seeds / ordering) so a one-net change is a real signal.
-3. Classify the 22 in-pad vias; fix the edge pads; route pairs with the pair tool.
-4. KiCad 10 DRC. Then stitching, silkscreen, aesthetics.
-5. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
+1. Per-IC order: for each dense IC, route its signal escapes a short way out (fan-out stubs), then place its plane vias, then route everything else. The router has a fan-out tool (`bga_fanout.py`, QFN support to be checked) for the first step.
+2. Forbid or post-fix signal vias inside R/C/IC pads; count them in the gate.
+3. Repeatable runs, then re-test escape-first with the iteration fix.
+4. Edge pads; pairs with the pair tool; KiCad 10 DRC; stitching, silkscreen, aesthetics.
+5. If 1-3 stall: designed RP2040 cell (decision 50).
+6. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
 
 ## Open items
 
@@ -81,6 +84,6 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 | O-15 | ~~Schematic PDF in docs is the 190-part version~~ Regenerated 12-02 (220 parts, 7 pages) | Closed |
 | O-16 | r4 checked with KiCad 7 DRC only; KiCad 10 DRC outstanding | Medium |
 | O-17 | Routing no longer follows the fixed-pitch look (decision 40) | Low |
-| O-19 | 22 vias inside SMD pads on r5 not yet classified | Medium |
+| O-19 | r6: about 26 signal vias inside R/C/IC pads (router default); test-point ones are fine | Medium |
 | O-20 | Results not repeatable run to run (spread about 4 open connections) | Medium |
 | O-18 | KiCadRoutingTools is an external dependency at a moving version (v0.17.4 used); pin a commit in the toolkit | Medium |

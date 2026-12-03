@@ -101,6 +101,11 @@ if geom.DX:
     for _r in placed:
         _p = FPS[_r].GetPosition()
         if TOMM(_p.x) >= 29.5: FPS[_r].SetPosition(V(TOMM(_p.x) + geom.DX, TOMM(_p.y)))
+if _os.environ.get("MPD_U12"):               # move the 3V3 LDO out of the mouth of the gateway to the isolator strip
+    _x, _y = map(float, _os.environ["MPD_U12"].split(",")); put_center("U12", _x, _y, 0)
+    for _o in sorted(placed - {"U12"}):
+        ra, rb = bbox(FPS["U12"]), bbox(FPS[_o])
+        if ra[0] < rb[2] and rb[0] < ra[2] and ra[1] < rb[3] and rb[1] < ra[3]: print("ANCHOR OVERLAP U12", _o)
 # ---------------- collision helpers
 # variant d = a with routing room: wider part spacing and an escape halo around the dense ICs (status plan step 1)
 INFL = 0.45 if VARIANT == "d" else 0.25
@@ -132,19 +137,37 @@ for i, a in enumerate(_an):
         ra, rb = bbox(FPS[a]), bbox(FPS[b2])
         if ra[0] < rb[2] and rb[0] < ra[2] and ra[1] < rb[3] and rb[1] < ra[3]: print("ANCHOR OVERLAP", a, b2)
 SMALLPOS = {}
+# ---- "far" rule (MPD_FAR=1): parts that only need to be somewhere on a net (pull-ups, pull-downs, LED resistors, test
+# points) are placed at the net's other end, not at the dense IC, so the IC keeps its escape room for the parts that
+# must sit at the pin (decoupling, crystal and its caps, series terminations).
+FAR = _os.environ.get("MPD_FAR", "0") == "1"
+DENSE = {r for r, p in D.PARTS.items() if r.startswith("U") and len(p["pins"]) >= 40}
+def is_far(ref):
+    p = D.PARTS[ref]; nets = set(p["pins"].values()) - {"NC"}
+    if ref.startswith("TP"): return True
+    if p["lib"] != "Device:R": return False
+    return bool(nets & RAILS) or any(n.startswith("LED_") for n in nets)
+def netpads_far(net):
+    out = []
+    for r, pin in NETS[net]:
+        if r in placed and r not in DENSE:
+            pp = padpos(r)
+            if pin in pp: out.append(pp[pin])
+    return out or netpads(net)
 slots_used = set()
 def target(ref):
     p = D.PARTS[ref]; nets = [n for n in set(p["pins"].values()) if n != "NC"]
     sig = [n for n in nets if n not in RAILS]
+    far = FAR and is_far(ref)
     if sig:
-        pts = [q for n in sig for q in netpads(n)]
+        pts = [q for n in sig for q in (netpads_far(n) if far else netpads(n))]
         if not pts:
             pts = [q for n in nets if n not in GNDS and n not in sig for q in netpads(n)]
             if pts: return pts[0]
             return None
         seed = pts[0]; best = []
         for n in sig:
-            c = netpads(n)
+            c = netpads_far(n) if far else netpads(n)
             if c: best.append(min(c, key=lambda q: (q[0] - seed[0]) ** 2 + (q[1] - seed[1]) ** 2))
         return (sum(q[0] for q in best) / len(best), sum(q[1] for q in best) / len(best))
     rail = [n for n in nets if n not in GNDS]
