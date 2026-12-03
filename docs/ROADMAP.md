@@ -35,13 +35,34 @@ The skill that should have prevented this (`kicad-schematic-draft`) was never ap
    fab checks DRC lacks (via-in-pad, edge pads), and the style score.
 6. **The local model comes last** and only fills `board.yaml` from fixed menus.
 
+## Scope and definition of done (owner, 2026-12-03)
+
+The toolkit takes a project from requirements to **"ready to route"** without the owner:
+
+1. **Schematic**, captured automatically and drawn for a professional engineer to read: blocks, wired circuits,
+   power ports, decoupling next to its pin, left-to-right flow. Gate: `check-sch` 0 required failures and every
+   style metric inside the range of the owner's own sheets.
+2. **Rules**: stackup, net classes by name pattern, impedance-controlled classes with widths and gaps, fab floors,
+   isolation where needed. Gate: impedance widths confirmed with the fab calculator and recorded in `hwkit.toml`.
+3. **Placement** of the whole board, blocks as rigid groups, with each block's **local layout** done (decoupling,
+   crystal, regulator loop, connector escape). Gate: `check-pcb` 0 required failures, owner approves the preview.
+
+Target class: **4 layers, single-sided PCBA (JLCPCB), up to ~150 parts, USB 2.0 HS and slower** (CAN FD, SWD, UART,
+I2C/SPI, simple bucks and LDOs). Anything beyond that (DDR, >1 GHz, RF matching, high-voltage isolation, 6+ layers)
+is the owner's. Global routing of the remaining nets is optional output (autorouter as a draft), not the product.
+
+The hard part is item 1. Automatic placement of arbitrary netlists into readable sheets is unsolved; the plan
+does not try it. Readability comes from **blocks drawn once to the standard** and composed by `hwkit new`; the
+generator only places blocks on sheets and draws the short inter-block wiring and ports. A circuit with no block
+gets a block written first, reviewed once, then reused.
+
 ## Milestones (each has an acceptance test)
 
 | # | Deliverable | Accepted when |
 |---|---|---|
 | M0 | This plan; `docs/STANDARD.md`; `hwkit check-sch` with tests | Flags the pilot as machine-drawn; no false four-way junctions on LibreVNA; tests pass. **Done in this PR.** |
 | M1 | (in progress: `check-pcb` house-style rules and `profile` done 2026-12-03) `hwkit check` complete: `check-pcb` (DRC with project rules, via-in-pad, edge pads, router-log failure reasons), `check-parity` (schematic vs board netlist), one report | Finds every known defect on pilot r4/r7 without hand inspection |
-| M2 | KiCad 10 project template: A3 title block and front sheet, numbered sheets, net classes by name pattern, net colours by function, JLCPCB rule sets and stackups | A new project from the template passes `check` with 0 required failures |
+| M2 | (in progress: `hwkit rules` writes net classes, colours, .kicad_dru and impedance table from hwkit.toml, 2026-12-03) KiCad 10 project template: A3 title block and front sheet, numbered sheets, net classes by name pattern, net colours by function, JLCPCB rule sets and stackups | A new project from the template passes `check` with 0 required failures |
 | M3 | `hwkit draft`: draws a block from a netlist using the textbook templates (decoupling rungs, divider, LDO, buck, pull-ups, MCU core); calibrated on the owner's own sheets | Its sheets score at least as well as the owner's sheets on every metric; owner accepts 3 drafted blocks |
 | M4 | Block library (first 8: USB-C device, LDO, buck, STM32 core, RP2040 core, CAN FD port, Cortex debug header, status LEDs) and `hwkit new` from `board.yaml` | Pilot schematic rebuilt from blocks: netlist identical to `design.py`, 0 required failures, label-only pins under 20 % |
 | M5 | `hwkit place` (blocks as rigid groups) and `hwkit route` (generic wrapper, config instead of hardcoded nets) | Pilot: 0 unconnected, 0 DRC errors, 0 via-in-pad, same result on two runs |
@@ -55,5 +76,5 @@ toolkit, not by more board-specific scripts. Generic pieces written for it move 
 
 ## Inputs still needed from the owner
 
-- One or two KiCad (or Altium) projects the owner drew, as the style reference. They calibrate the checker's provisional
-  thresholds and become the first blocks. Altium projects can be read with altium-monkey.
+- Done: the owner's KiCad projects calibrated the checker (2026-12-03, docs/STANDARD.md).
+- Impedance widths: one run of the JLCPCB impedance calculator per class (account-side, owner).
