@@ -1,0 +1,31 @@
+# Projects
+
+One entry per board. Add a new entry at the end of every project (see `CLAUDE.md`).
+
+### FoC motor controller (KiCad, his) `[measured 2026-12-03]`
+6 layers, 70 × 70 mm, 212 parts, DRV8323 gate driver, CAN FD. 100 % 0/45/90 routing, vias 0.55/0.25, 38 test points
+on top without labels, 33 parts on the bottom. Schematic 27 % label-only pins, decoupling median 49 mm, 8 diagonal
+wires (the only required-rule failure).
+
+### PCB heart (KiCad, his) `[measured 2026-12-03]`
+4 layers, 60 × 53 mm, 64 parts, WS2812B-2020 LEDs, USB-C. 0603/0805 hand-solder footprints, vias 0.6/0.3, test points
+mostly bottom, unlabelled.
+
+### Sound-reactive lights (KiCad, his) `[measured 2026-12-03]`
+2 layers, ESP32-C3, 132 SK6805 LEDs, 01005 capacitors (below his 0402 house minimum: a project choice). Placed, not
+routed. Schematic 1 % label-only pins.
+
+### Power board rev 3 (Altium, his) `[measured 2026-12-03, altium-monkey]`
+129 components, 279 nets, 2434 tracks, 612 vias, 20 net classes, 46 rules. TPS5450 and LM5146 bucks, e-fuses.
+
+### Pilot 1: multiprotocol debugger (KiCad, Claude) — frozen
+Isolated SWD/JTAG + UART + 2 × CAN FD, RP2040 + STM32G0B1 behind a USB hub, 126 × 54 mm, 4 layers. Frozen at routing
+pass r7 with 3 open. Taught most of `08_lessons.md`; its schematic is the main entry in `03_dislikes.md`.
+Files: branch `archive/toolkit-v0.1`, `pilots/multiprotocol_debugger/`.
+
+### Pilot 2: CAN FD to USB adapter (KiCad, Claude) — ready to route
+`[stated 2026-12-03]` "A good CAN debugger. Just CAN to USB first." STM32G0B1 + TJA1051T/3, candleLight FD pin map,
+listen-only switch, switchable termination, DE-9 + JST-GH, 66 × 34 mm, 4 layers, 58 parts. Built end to end by
+`hwkit build`: netlist 0 mismatches, 0 required rule failures, 5 % label-only pins, 58/58 placed, 0 courtyard or
+clearance errors. Open: routing, silkscreen, ERC on KiCad 10, fab-confirmed impedance.
+Generator: `tools/examples/can_usb_adapter/board.py`. Generated files: branch `archive/toolkit-v0.1`.

@@ -13,7 +13,7 @@ says what was checked and what was not.
 | Need | Output | Method |
 |---|---|---|
 | Design record, decisions, literature notes, checklists, test records | reference deck (.pptx) or doc | `references/reference-deck.md` |
-| Repo results | README with schematic PDF, layout preview, gate table | `hwkit build` writes `docs/` (PDF, sheet PNGs, `layout_top.png`, `layout_bottom.png`, `report.md`, `bom.csv`) |
+| Repo results | README with schematic PDF, layout preview, gate table | `hwkit build` writes the board folder's `docs/` (PDF, sheet PNGs, `layout_top.png`, `layout_bottom.png`, `report.md`, `bom.csv`) |
 | Layout showcase from Gerbers | per-layer cards, composite, exploded stack | `references/pcb-layer-showcase.md` |
 | Product images | Blender renders from STEP + Gerbers | `references/pcb-product-renders.md` |
 | Send to a client or reviewer | zip that opens with every symbol, footprint, 3D model | `references/kicad-client-package.md` |
@@ -48,20 +48,26 @@ kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-st
 **hw-3-layout** · bringup-plan → **hw-4-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
 kicad-client-package → **hw-5-docs**. Each lives in that skill's `references/` under its old name.
 
-## hwkit (the user's toolkit)
+## The almanac (read first, update last)
 
-Repository: `github.com/WeymenKoo/PCB_design_toolkit` (AI-run; Claude maintains it). Clone it when the task touches
-KiCad files. `python3 -m hwkit <command>`; read `CLAUDE.md` and `docs/ROADMAP.md` there first.
+`github.com/WeymenKoo/PCB_design_toolkit` is the user's PCB almanac. Before work: `CLAUDE.md`, then
+`almanac/00`-`03` (profile, likes, **dislikes**) and the file for this stage. Never produce anything listed in
+`almanac/03_dislikes.md` without asking. When the user states a preference, rejects an output or finishes a board,
+record it in the almanac as `CLAUDE.md` describes and merge by pull request.
 
-| Command | Does | Proven on |
-|---|---|---|
-| `build <board.py>` | blocks → schematic → rules → placement → every gate → `docs/report.md` | pilot 2 (CAN FD to USB) |
-| `check-sch <root.kicad_sch>` | the user's schematic standard (`docs/STANDARD.md`) | 4 of the user's KiCad projects, LibreVNA |
-| `check-pcb <board.kicad_pcb>` | layout house rules and per-project choices | user's FoC and heart boards |
-| `rules <x.kicad_pro>` | net classes, colours, `.kicad_dru`, impedance table from `hwkit.toml` | pilot 2 |
-| `init <folder>` | `hwkit.toml` with the user's defaults | |
-| `profile <boards...>` | metrics table to compare boards | |
+## hwkit (optional helpers in the almanac's `tools/`)
 
-Per-project choices (test-point side and labels, assembly sides, value notation, active-low style, fab) live in
-`hwkit.toml`; undeclared choices report INFO, never FAIL. Altium files are read through `altium-monkey`
-(AGPL, optional; read is trusted, writes are not until Altium reopens the file).
+Run from `tools/` with `python3 -m hwkit <command>`.
+
+| Command | Does |
+|---|---|
+| `check-sch <root.kicad_sch>` | schematic against the user's standard (`almanac/04`) |
+| `check-pcb <board.kicad_pcb>` | layout house rules and per-project choices (`almanac/05`) |
+| `profile <boards...>` | measure a finished board for the almanac |
+| `rules <x.kicad_pro>` | net classes, colours, `.kicad_dru`, impedance table from `hwkit.toml` |
+| `init <folder>` | `hwkit.toml` with the user's defaults |
+| `build <board.py>` | blocks → schematic → rules → placement → gates (example: `examples/can_usb_adapter/`) |
+
+Per-project choices (test-point side and labels, assembly sides, notation, fab) live in the project's `hwkit.toml`;
+undeclared choices report INFO, never FAIL. Altium files are read through `altium-monkey` (AGPL, optional; reads are
+trusted, writes are not until Altium reopens the file).

@@ -1,0 +1,34 @@
+# Likes: what he asks for
+
+## Process
+- `[stated]` Stages in order, each with a checkpoint: requirements → napkin calcs → SPICE where useful → parts →
+  power/thermal → BoM consolidation → schematic review → layout.
+- `[stated]` Ask for requirements; do not invent them. If told to proceed, list assumptions in one block.
+- `[stated]` Every number has a source: datasheet section, app note, standard.
+- `[stated 2026-11-27]` Short multiple-choice questions on intent work well (target families, connectors, voltage).
+- `[stated 2026-12-03]` One unified way of working across KiCad and Altium; the method is the same, the tool differs.
+
+## Schematic
+- `[stated 2026-12-03]` Schematics drawn the way a professional engineer draws them, readable by the next engineer.
+  "The schematic is drawn not exactly the way I did before" was the reason to restart the tooling.
+- `[stated]` His Altium standard (REQ/REC/OPT, full table in `04_schematic_style.md`): 100 mil grid, three-way
+  junctions only, left-to-right flow, VDD top and GND bottom, decoupling next to its pin, engineering notation,
+  uppercase nets, `_P/_N` or `_H/_L` pairs, `CLK_<f>M`, `POK_<rail>`, rails as power ports, hierarchical sheets with
+  local labels, numbered sheet names, annotation by sheet, net colours by function.
+- `[stated 2026-12-03]` Test-point side and labels, assembly sides and notation (units, active-low style, sheet
+  numbering) are **per-project choices**, declared per project, not house rules.
+
+## Layout and routing
+- `[stated]` Routing must look **deliberate**: aligned parts, parallel traces at one common pitch (except
+  differential pairs), vias evenly spaced from neighbouring nets, no needless loops.
+- `[stated]` Smallest R/C 0402. Rework-friendly spacing. Single-sided assembly where possible.
+- `[stated]` Test points (house default) on the bottom, labelled on bottom silkscreen with the net name.
+- `[stated]` Debug, status and power LEDs on every board. Design with an enclosure in mind.
+- `[stated 2026-11-27]` Parts of the same kind on shared columns (he marked up misaligned isolators on a preview).
+- `[stated 2026-12-02]` Board size can be free when he says so; "around that big", and think of the end user.
+- `[stated]` Mixed-signal practice he collected: one GND net, solid ground next to every signal layer, power
+  islands, stitching vias, net classes by name pattern (see `05_layout_and_routing.md`).
+
+## Documentation
+- `[stated]` Markdown by default; PDF only when asked. Reference decks for design records he will reread.
+- `[stated 2026-12-02]` A public repository must say clearly when work is AI-generated.
