@@ -44,6 +44,10 @@ Schematic: [PDF](pilots/can_usb_adapter/docs/can_usb_adapter_schematic.pdf). Gat
 | Local layout | 34 part-to-pin tracks, 14 decoupling ground vias |
 | Routing, silkscreen, KiCad ERC, fab-confirmed impedance | Open |
 
+## Claude skill set (milestone 1)
+
+[`skills/`](skills/): `hw-planning`, `schematic-capture`, `pcb-layout`, `pcb-bringup`, `hw-documentation`.
+
 ## Status (2026-12-03)
 
 The plan was revised: the first pass spent too long tuning one board and its generated schematic was nothing like

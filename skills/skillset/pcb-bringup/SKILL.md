@@ -1,0 +1,68 @@
+---
+name: pcb-bringup
+description: Use when a new or revised board is about to be powered for the first time, or firmware is about to drive a power stage: pre-power checklist, staged tests with hard limits, measurement log, findings for the next revision.
+---
+
+# PCB bring-up
+
+Goal: learn everything the board can tell you without destroying it. Every step has a limit set before the step,
+and a measured value written down after it.
+
+## Inputs to gather first
+
+The schematic PDF, BoM, `hwkit` gate report if the board came from the toolkit (`docs/report.md`: what was and was
+not checked, which pins were not re-read from a datasheet), test-point list, firmware state, available instruments
+(current-limited supply, scope, e-load, thermal camera). Ask what is unknown; do not invent limits.
+
+## Phases (full method, templates and wording → `references/bringup-plan.md`)
+
+0. **Before power:** visual and microscope, rail-to-ground resistance on every rail (record, compare between
+   boards), polarity of polarised parts, orientation marks, the "not re-read" pins from the design record.
+1. **Rails only, current-limited:** set limit from the napkin budget (e.g. pilot 2: ~30 mA at 3.3 V plus the
+   transceiver's 70 mA max dominant from 5 V), ramp, measure every rail at its test point, thermal check.
+2. **MCU alive, outputs locked:** SWD connect, clock check, LEDs, bootloader path (DFU button, BOOT0 option bits).
+3. **Interfaces one at a time:** USB enumerate, then CAN in listen-only first, then termination, then transmit.
+   For power stages: staged actuation with caps on current, duty and time.
+
+## Measurement log
+
+One row per measurement: step, net/test point, expected (with source), measured, pass/fail, note. Keep it as a
+Sheet or CSV beside the project; it becomes the evidence for the next revision.
+
+## Output
+
+- Bring-up checklist (markdown or doc), staged with limits.
+- Measurement log template.
+- **Rev N+1 findings list**: each with symptom, cause, fix, and which toolkit rule or block must change so the
+  mistake cannot recur (feed it back to hwkit as a rule or a block docstring note).
+
+## KiCad / Altium
+
+Tool-agnostic. Test-point names come from the board (`hwkit` labels them with the net name on the declared side);
+export the list with `kicad-cli pcb export pos` or Altium's test-point report.
+## Old skill names
+
+These five skills replace nineteen. If a reference file says "load skill X", open it here instead:
+hw-design-flow, ltspice-package, hv-insulation → **hw-planning** · kicad-schematic-draft, kicad-schematic-relayout,
+altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **schematic-capture** ·
+kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →
+**pcb-layout** · bringup-plan → **pcb-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
+kicad-client-package → **hw-documentation**. Each lives in that skill's `references/` under its old name.
+
+## hwkit (the user's toolkit)
+
+Repository: `github.com/WeymenKoo/PCB_design_toolkit` (AI-run; Claude maintains it). Clone it when the task touches
+KiCad files. `python3 -m hwkit <command>`; read `CLAUDE.md` and `docs/ROADMAP.md` there first.
+
+| Command | Does | Proven on |
+|---|---|---|
+| `build <board.py>` | blocks → schematic → rules → placement → every gate → `docs/report.md` | pilot 2 (CAN FD to USB) |
+| `check-sch <root.kicad_sch>` | the user's schematic standard (`docs/STANDARD.md`) | 4 of the user's KiCad projects, LibreVNA |
+| `check-pcb <board.kicad_pcb>` | layout house rules and per-project choices | user's FoC and heart boards |
+| `rules <x.kicad_pro>` | net classes, colours, `.kicad_dru`, impedance table from `hwkit.toml` | pilot 2 |
+| `init <folder>` | `hwkit.toml` with the user's defaults | |
+| `profile <boards...>` | metrics table to compare boards | |
+
+Per-project choices (test-point side and labels, assembly sides, value notation, active-low style, fab) live in
+`hwkit.toml`; undeclared choices report INFO, never FAIL. Altium files are read through `altium-monkey`
+(AGPL, optional; read is trusted, writes are not until Altium reopens the file).
