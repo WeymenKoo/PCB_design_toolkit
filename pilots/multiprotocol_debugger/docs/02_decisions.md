@@ -38,3 +38,7 @@ Newest decisions at the bottom. "Superseded" entries are kept so the reasoning t
 | 32 | 12-02 | Routing order: pairs, crystals, power loops, IC escape, plane fan-out, remaining signals, wide-window retry | Toolkit lesson 16; measured 70 -> 54 unconnected together with 31 and the fan-out fallback | `gen/route_r3.py`, `build/route_r3.json` |
 | 33 | 12-02 | Placement variant d (wider spacing, halo around dense ICs) rejected | Measured worse: 2 parts unplaced, 74 unconnected | `gen/gen_pcb.py d` |
 | 34 | 12-02 | Next: re-floorplan the USB block before more router work | Two routers (Freerouting, lattice) both stall at about 20 nets in the same area: capacity, not algorithm | Status file |
+| 35 | 12-03 | Placement variant e (RP2040 at the gateway, flash below, LDO moved) rejected | Measured 78 unconnected vs 54, although wire length fell 14% (HPWL 3292 -> 2846 mm) | `gen/gen_pcb.py e`, `gen/route_r3.py r3e e` |
+| 36 | 12-03 | Decision 34 corrected: the limit is the router (fixed order, no rip-up), not the floorplan alone | 13 of 15 persistently failing nets route cleanly when routed first on the same placement | `gen/diag_alone.py` |
+| 37 | 12-03 | Next: test an existing rip-up router (KiCadRoutingTools CLI) on this board before writing a negotiated-congestion router | Borrow before build; rip-up is the missing capability | Toolkit lesson 26, 29 |
+| 38 | 12-03 | Pilot work must leave a toolkit artefact each step (tool, rule or measured lesson) | Owner: the pilot exists to test and iterate on the tooling | Session log 31 |

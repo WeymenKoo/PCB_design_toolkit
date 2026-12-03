@@ -13,6 +13,7 @@ Everything else is generated from it. Run from this folder.
 | Full routing | `python3 route_all.py r3` | `MPD_auto_r3.kicad_pcb/.kicad_pro/.kicad_dru`, `../build/route_r3.json` | pcbnew; ~3 min |
 | Routing r3 | `python3 route_r3.py r3 a` (delete `../build/prio_r3.json` first) | `MPD_auto_r3.*`; prints KiCad's unconnected count | pcbnew; ~4 min |
 | Connectivity | `python3 uncon.py <board>` | KiCad ratsnest count + per-net hint list | pcbnew |
+| Diagnosis | `python3 diag_alone.py` | per net: routes alone or not | pcbnew; ~1 min |
 | Workbook | `python3 mkbook.py` then recalc in LibreOffice/Excel | `../docs/MPD_design_workbook.xlsx` | openpyxl |
 
 Files:

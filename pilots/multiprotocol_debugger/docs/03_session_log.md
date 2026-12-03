@@ -47,3 +47,8 @@ Chronological record of the design conversation (claude.ai project "Random Proje
 28. Claude first wrote a from-scratch single-MCU brief, found this pilot already merged, discarded the brief unpushed (it repeated superseded decision 1).
 29. Routing r3 in the cloud sandbox (KiCad 7.0.11): added `uncon.py`, `route_r3.py`; smaller vias, fan-out fallback, new order. 70 -> 54 unconnected (KiCad ratsnest). Tried and rejected: failure promotion between runs (54 -> 64) and placement variant d (74).
 30. Schematic PDF regenerated for the 220-part design; netlist check still zero diffs. Layout preview and PDF linked from the repo README.
+
+## 2026-12-03
+
+31. Owner: "the goal of this pilot is to improve the PCB design tool... this project should be used to test and iterate on the tooling."
+32. Placement variant e tried (RP2040 at the gateway): 78 unconnected, rejected. `diag_alone.py` showed most failing nets route when taken first, so the floorplan diagnosis was wrong; the router's lack of rip-up is the limit.
