@@ -72,6 +72,25 @@ The owner's sheets also show where practice differs from the written standard: a
 (`nRST`, `DRV_nFAULT`) rather than `_B`, values often carry units (`100nF`), and sheet names have no number prefix.
 The checker reports these as written in the standard; the owner decides whether the standard or the practice changes.
 
+## Project choices (`hwkit.toml`)
+
+Owner, 2026-12-03: test-point side and labels, single- vs double-sided assembly and notation (units in values,
+numbered sheet names, active-low style) are design choices of each project, not house rules. A project declares
+them in `hwkit.toml` next to its `.kicad_pro` (`python3 -m hwkit init <folder>` writes one with the house
+defaults). Declared choices are checked; undeclared ones are reported as INFO with the measured value and never
+fail. Fab (`jlcpcb`, `pcbway-2oz`) and smallest passive are also set there.
+
+| Key | Values | Rule ids |
+|---|---|---|
+| `[layout] testpoints` | bottom, top, any | `tp-side` |
+| `[layout] testpoint_labels` | true, false | `tp-labelled` |
+| `[layout] assembly` | single, double | `assembly` |
+| `[layout] fab` | jlcpcb, pcbway-2oz | `via-fab`, `track-fab` |
+| `[layout] min_passive` | 0201, 0402, 0603 ... | `min-passive` |
+| `[schematic] value_units` | true (100nF), false (100n) | `value-units` |
+| `[schematic] sheet_numbers` | true, false | `sheet-prefix` |
+| `[schematic] active_low` | "_B", "n" | `active-low` |
+
 ## Layout rules (`python3 -m hwkit check-pcb`)
 
 From the owner's stated layout preferences (CLAUDE.md). House style only: electrical DRC stays with KiCad.
@@ -79,12 +98,12 @@ From the owner's stated layout preferences (CLAUDE.md). House style only: electr
 | Rule id | Level | Rule | Measured as |
 |---|---|---|---|
 | `min-passive` | REQ | Smallest R/C/L size 0402 | passive footprint size from the footprint name |
-| `tp-bottom` | REQ | Test points on the bottom side | TP footprints on B.Cu |
-| `tp-labelled` | REQ | Test points labelled on bottom silk with the net name | a B.SilkS text equal to the net name within 5 mm |
+| `tp-side` | choice | Test points on the declared side | TP footprints on B.Cu / F.Cu |
+| `tp-labelled` | choice | Test points labelled with the net name | a silk text on the TP's side equal to the net name within 5 mm |
 | `via-fab` | REQ | Vias at or above JLCPCB no-surcharge 0.45/0.2 mm | every via |
 | `track-fab` | REQ | Tracks at or above 0.09 mm (JLCPCB 1 oz) | every segment |
 | `leds` | REC | Power and status/debug LEDs on every board | LED footprints, at least 2 |
-| `single-sided` | REC | Single-sided assembly where possible | parts on B.Cu other than test points |
+| `assembly` | choice | Assembly sides as declared | parts on B.Cu other than test points |
 | `via-set` | REC | One or two via sizes | distinct size/drill pairs |
 | `width-set` | REC | Few track widths, one per class | top 3 widths carry at least 90 % of segments |
 | `angles` | REC | Routing at 0/45/90 degrees only | share of segments, at least 99 % |
@@ -115,8 +134,7 @@ board is placed but not routed and is left out. No owner files are stored here; 
 Read-out:
 - Track widths and angles separate human from generated routing: the owner is at 100 % 45/90 with 96-97 % of
   segments on three widths. The pilot's router leaves 4.7 % any-angle stubs, mostly on GND and supply nets.
-- The owner's own boards do not follow two stated preferences: test points sit on top (FoC) and none carry a
-  net-name label; both boards put parts on the bottom. The stated preferences stay REQ/REC because they are what
-  the owner asked for; the gap is reported, not hidden.
+- Test-point side, labels and assembly sides differ between the owner's boards by design; they are project
+  choices (see above), not house rules. The FoC sheets mix active-low styles (5 `n` prefix, 11 `_B`).
 - Via sizes differ per fab (0.55/0.25 and 0.6/0.3 on the owner's PCBWay-era boards, 0.45/0.2 JLCPCB on the
   pilot). `via-fab` uses the JLCPCB floor; larger vias pass.

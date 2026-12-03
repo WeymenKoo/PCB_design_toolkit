@@ -79,7 +79,8 @@ def tp_labelled(b, fp, radius=5.0):
     """A B.SilkS text equal to the test point's net name (hierarchy path stripped) within `radius` mm."""
     net = next((n for n in fp["pads"] if n), "")
     short = net.split("/")[-1].upper()
-    return bool(short) and any(t[1] == "B.SilkS" and t[0].upper().strip("/") in (short, net.upper())
+    silk = "B.SilkS" if fp["layer"] == "B.Cu" else "F.SilkS"
+    return bool(short) and any(t[1] == silk and t[0].upper().strip("/") in (short, net.upper())
                                and math.hypot(t[2] - fp["x"], t[3] - fp["y"]) < radius for t in b.texts)
 
 

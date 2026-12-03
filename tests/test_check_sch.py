@@ -32,3 +32,10 @@ def test_pilot_is_flagged_as_machine_drawn():
     f, st = by_id(PILOT)
     assert not f["wired-not-labelled"].ok and st["label_only_pin_share"] > 0.9
     assert not f["rails-as-ports"].ok
+
+
+def test_active_low_choice():
+    from hwkit import check_sch as C
+    from hwkit.check_sch import NPREFIX
+    assert NPREFIX.sub(r"\1", "DRV_nFAULT") == "DRV_FAULT" and NPREFIX.sub(r"\1", "nRST") == "RST"
+    assert not NPREFIX.search("enable")

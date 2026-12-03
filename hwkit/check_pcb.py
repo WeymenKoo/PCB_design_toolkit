@@ -3,14 +3,14 @@
 Geometry and house style only. Electrical DRC stays with KiCad (`kicad-cli pcb drc`); this file never
 claims a board is fab-ready.
 """
-from .check_sch import Finding, REQ, REC, OPT
-from . import pcb as P
-
-FAB = dict(name="JLCPCB", via_size=0.45, via_drill=0.2, track=0.09)   # 1 oz outer, no-surcharge via (decision log)
-MIN_PASSIVE = "0402"
+from .check_sch import Finding, REQ, REC, OPT, INFO, choice
+from . import pcb as P, project
 
 
-def check(path, fab=FAB):
+
+def check(path, cfg=None):
+    cfg = project.load(path) if cfg is None else cfg; L = cfg.get("layout", {})
+    fab = project.FABS[L.get("fab", "jlcpcb")]; MIN_PASSIVE = L.get("min_passive", "0402")
     b = P.Board(path); m = P.metrics(b); F = []
     parts = [f for f in b.footprints if not f["ref"].startswith("#")]
 
@@ -19,18 +19,21 @@ def check(path, fab=FAB):
     F.append(Finding("min-passive", REQ, f"Passives {MIN_PASSIVE} or larger", f"{len(small)} smaller", not small, small))
 
     tps = [f for f in parts if P.is_testpoint(f)]
-    top = [f["ref"] for f in tps if f["layer"] != "B.Cu"]
-    F.append(Finding("tp-bottom", REQ, "Test points on the bottom side", f"{m['testpoints_bottom']}/{len(tps)} on bottom", not top, top))
-    unl = [f["ref"] for f in tps if not P.tp_labelled(b, f)]
-    F.append(Finding("tp-labelled", REQ, "Test points labelled on bottom silk with the net name",
-                     f"{len(tps) - len(unl)}/{len(tps)} labelled", not unl, unl, "Label must be a B.SilkS text equal to the net name within 5 mm."))
+    side = L.get("testpoints", "any"); want = {"bottom": "B.Cu", "top": "F.Cu"}.get(side)
+    wrong = [f["ref"] for f in tps if want and f["layer"] != want]
+    F.append(choice(Finding("tp-side", REQ, f"Test points on the declared side ({side})", f"{m['testpoints_bottom']}/{len(tps)} on bottom", not wrong, wrong),
+                    cfg, "layout", "testpoints"))
+    unl = [f["ref"] for f in tps if not P.tp_labelled(b, f)] if L.get("testpoint_labels", True) else []
+    F.append(choice(Finding("tp-labelled", REQ, "Test points labelled with the net name on their silkscreen side",
+                     f"{len(tps) - len(unl)}/{len(tps)} labelled", not unl, unl, "Label must be a silkscreen text on the test point's side equal to the net name within 5 mm."), cfg, "layout", "testpoint_labels"))
 
     leds = [f["ref"] for f in parts if f["ref"].upper().startswith(("D", "LED")) and "LED" in f["name"].upper()]
     F.append(Finding("leds", REC, "Debug, status and power LEDs fitted", f"{len(leds)} LEDs", len(leds) >= 2, leds[:6],
                      "Needs at least power + status; debug is firmware-driven and counted the same."))
 
-    F.append(Finding("single-sided", REC, "Single-sided assembly where possible", f"{m['bottom_parts']} parts on bottom (test points excluded)",
-                     m["bottom_parts"] == 0, m["bottom_examples"]))
+    single = L.get("assembly", "single") == "single"
+    F.append(choice(Finding("assembly", REC, f"Assembly sides as declared ({L.get('assembly', 'undeclared')})", f"{m['bottom_parts']} parts on bottom (test points excluded)",
+                            not single or m["bottom_parts"] == 0, m["bottom_examples"] if single else []), cfg, "layout", "assembly"))
 
     bad_via = [f"{v['size']}/{v['drill']} at ({v['x']:.1f},{v['y']:.1f})" for v in b.vias
                if v["size"] < fab["via_size"] - 1e-6 or v["drill"] < fab["via_drill"] - 1e-6]
@@ -58,9 +61,10 @@ def report(path, as_json=False):
     F, m = check(path)
     if as_json:
         return json.dumps(dict(board=path, metrics=m, findings=[f.as_dict() for f in F]), indent=1)
-    lines = [f"{path}: {m['layers']} layers, {m['parts']} parts, {m['tracks']} segments, {m['vias']} vias, size {m['size_mm']} mm"]
+    cfg = project.load(path)
+    lines = [f"project choices: {cfg.get('_path', 'none (no hwkit.toml): choices reported as INFO')}", f"{path}: {m['layers']} layers, {m['parts']} parts, {m['tracks']} segments, {m['vias']} vias, size {m['size_mm']} mm"]
     for f in F:
-        lines.append(f"  [{'PASS' if f.ok else 'FAIL'}] {f.level} {f.rid:12s} {f.title}: {f.measured}")
+        lines.append(f"  [{'INFO' if f.level == INFO else 'PASS' if f.ok else 'FAIL'}] {f.level:4s} {f.rid:12s} {f.title}: {f.measured}")
         if not f.ok and f.examples: lines.append("         e.g. " + ", ".join(map(str, f.examples[:5])))
     lines.append(f"  required rules failed: {sum(1 for f in F if f.level == REQ and not f.ok)}  (house style only; run KiCad DRC separately)")
     return "\n".join(lines)

@@ -34,7 +34,8 @@ pilot's context files before touching anything.
 - Wants a layout preview before any routing, and staged approval (placement, critical nets, rest).
 - Routing must look deliberate: aligned parts, parallel traces at one common pitch (except
   differential pairs), vias evenly spaced from neighbouring nets, no needless loops.
-- Test points on the bottom side, labelled on bottom silkscreen with the net name.
+- Test-point side/labels, assembly sides and schematic notation are per-project choices, declared in the
+  project's `hwkit.toml` (house default: bottom, labelled with the net name, single-sided).
 - Debug, status and power LEDs on every board. Design with an enclosure in mind.
 - Schematic readability is not required if the circuit is functionally what the datasheets say.
   (A human-readable drafting stage is a toolkit goal, not a pilot blocker.)
