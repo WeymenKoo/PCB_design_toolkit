@@ -35,6 +35,10 @@
 
 ## From his own guide and logbook `[stated, How To Altium (AeroDesign) and EE logbook, read 2026-12-03]`
 
+`[stated 2026-12-03]` "How To Altium is old. A lot of what was said there was done before automation and AI."
+Only its principles and decisions are kept below; its manual procedures are not. A newer statement elsewhere in the
+almanac wins over anything here.
+
 Parts
 - Requirements, constraints and goals are written down before parts are chosen; selection runs with schematic capture.
 - Passive sizes: **0603 by default**, 0402 for compact boards and never smaller, 0805+ only for current, power or hand
@@ -51,21 +55,19 @@ Parts
 Schematic
 - Every net **named** with a net label (on its wire); napkin calculation behind every non-arbitrary value.
 - Large-IO symbols arranged logically (inputs left, outputs right), not in datasheet pin order.
-- Ground down, positive up; crossovers drawn as hops; never four wires on one junction.
+- Ground down, positive up; a crossing never mistakable for a connection; never four wires on one junction.
 - Components placed on the sheet as they will sit on the board.
-- Net colours by group (his guide: power red, ground black; his later Altium standard: power orange/red,
-  ground grey/brown); thicker wires for high current.
+- Net colours by group (scheme in `04_schematic_style.md`); thicker wires for high current.
 - Test points are symbols on the schematic. Signal ground used deliberately, distinct from power and chassis ground.
 - Notes on the sheet: max voltage/current, napkin numbers, critical specs (ADC resolution, I2C address, tolerance),
   assembly notes. Split dense sheets by function. MCU top sheet: port on top of the net label for cross-sheet pins;
   power: rail to port, port to the top-sheet terminal.
-- Title block optional for team work; A4 if printed.
 
 Layout and outputs
 - Trace width from IPC-2221 (10 °C rise default); check voltage drop and via current too.
-- Outputs from an Outjob (or one script) regenerated in one step; Gerbers checked in a viewer before every upload.
-- JLCPCB checkout: under 100 × 100 mm when possible, lead-free HASL, PCBA quantity 2, single-sided preferred,
-  every IC and diode orientation checked in the preview, duties-paid shipping.
+- Fab outputs regenerated together in one automated run; Gerbers looked at before every upload.
+- JLCPCB defaults: under 100 × 100 mm when possible, lead-free HASL, 2 assembled, single-sided preferred,
+  duties-paid shipping. Orientation of every IC and diode confirmed in the fab's preview (the one manual check left).
 
 Process
 - Change log: one row per change, Open until implemented **and tested**, never deleted; reviewed against the schematic

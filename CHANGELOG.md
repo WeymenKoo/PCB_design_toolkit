@@ -2,6 +2,11 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-03: He: How To Altium is old, written before automation and AI. Stored guide reduced to principles and
+  decisions; dropped menu paths, export dialogs, hand-typed BoM part numbers, checkout walkthroughs, KiCad import
+  and multi-board steps, sheet-size/title-block advice and red/black net colours. hw-7 rewritten around automated
+  outputs and checks; Altium menu paths removed from the schematic checklist note; rule added to CLAUDE.md.
+
 - 2026-12-03: His EE logbook notes (44) and "How To Altium The AeroDesign Way" added to the skills as references;
   rules distilled into almanac 02, 03, 06, 07, 09; new `10_library.md`; new skills hw-7-fab-order and hw-8-harness.
   Excluded: a company-internal ordering process, colleagues' names, copyrighted PDFs (listed in the library only).
