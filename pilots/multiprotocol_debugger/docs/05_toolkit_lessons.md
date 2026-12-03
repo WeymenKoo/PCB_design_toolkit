@@ -85,6 +85,10 @@ toolkit should do about it.
 41. **Auto-placing passives around a QFN does not give a routable cell.** Width, halo and order sweeps all stalled at the RP2040. This is the case for the block library: MCU cells with designed part positions and escape, placed as one unit. Global placement then only arranges blocks.
 42. **Parametric geometry pays off immediately.** `geom.py` (one width parameter) made "try a wider board" a one-variable change across placement, prep and finishing.
 
+43. **Read the tool's log before forming a theory.** Four placement experiments were run on guesses. The router's log had the causes in plain words: "No route found after 200000 iterations" and "preexisting_blockers". Toolkit: the wrapper parses the router log and reports failure reasons per net, by category, after every run.
+44. **Limits look like capacity.** A search-iteration cap produced the same symptom as a full board. Toolkit: report when any net ends on a budget limit and raise the limit before changing the design.
+45. **Not every part on an IC's net belongs at the IC.** Pull-ups, LED resistors and test points placed at the net's far end ("far" rule) freed escape room; must-be-close parts are decoupling, crystal network and series terminations. Toolkit: part roles (close / anywhere / far) are a field in the block definition.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.

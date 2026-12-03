@@ -6,7 +6,7 @@
 set -e
 REV=$1; PLACE=$2; KRT=$3; W=${4:-/tmp/krt_$REV}; HERE=$(cd "$(dirname "$0")" && pwd); K=$HERE/../hardware/kicad; FAB=$HERE/krt_fab.txt
 PL="GND GND_TGT GND_CAN +3V3 VTGT +5V_CAN"
-COMMON="--layers F.Cu B.Cu --track-width 0.15 --clearance 0.15 --via-size 0.45 --via-drill 0.2 --keepout --keepout-layer User.2 --board-edge-clearance 0.3 --fab-overrides $FAB"
+COMMON="--layers F.Cu B.Cu --track-width 0.15 --clearance 0.15 --via-size 0.45 --via-drill 0.2 --keepout --keepout-layer User.2 --board-edge-clearance 0.3 --fab-overrides $FAB --max-iterations 3000000"
 PWR='--power-nets VBUS +3V3_TGT VTGT_PROBE VSEC_* VLIM_TGT LIM_E PP?_? SEC?_? --power-nets-widths 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4'
 mkdir -p "$W"
 /usr/bin/python3 "$HERE/krt_prep.py" "$PLACE" "$W/in.kicad_pcb"
