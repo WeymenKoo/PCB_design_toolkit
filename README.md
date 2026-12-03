@@ -46,7 +46,7 @@ Schematic: [PDF](pilots/can_usb_adapter/docs/can_usb_adapter_schematic.pdf). Gat
 
 ## Claude skill set (milestone 1)
 
-[`skills/`](skills/): `hw-planning`, `schematic-capture`, `pcb-layout`, `pcb-bringup`, `hw-documentation`.
+[`skills/`](skills/): `hw-1-planning`, `hw-2-schematic`, `hw-3-layout`, `hw-4-bringup`, `hw-5-docs`.
 
 ## Status (2026-12-03)
 

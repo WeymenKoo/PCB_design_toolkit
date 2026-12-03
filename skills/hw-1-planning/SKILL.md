@@ -1,5 +1,5 @@
 ---
-name: hw-planning
+name: hw-1-planning
 description: Use for any new board, power stage or revision before schematic work starts, and for simulation and safety spacing: requirements, napkin calcs, SPICE, parts, thermal, BoM, standards, isolation. KiCad and Altium.
 ---
 
@@ -21,7 +21,7 @@ to skip ahead, and ask about requirements instead of inventing them. Every numbe
    package figure gave wrong STM32 pins; the table gave the right ones).
 5. **Power and thermal.** RθJA with the real copper, ceramic DC-bias derating, inductor saturation at peak.
 6. **BoM consolidation.** Merge values and families; keep a part when merging costs margin.
-7. **Hand-off** to schematic-capture with: block list, pin map per IC with sources, rails, assumptions.
+7. **Hand-off** to hw-2-schematic with: block list, pin map per IC with sources, rails, assumptions.
 
 ## Failure-mode checks (stage 2 and again before layout)
 
@@ -50,15 +50,15 @@ writing through altium-monkey is not yet proven).
 
 ## Output
 
-Markdown by default. A design record to keep → hw-documentation (reference deck or doc).
+Markdown by default. A design record to keep → hw-5-docs (reference deck or doc).
 ## Old skill names
 
-These five skills replace nineteen. If a reference file says "load skill X", open it here instead:
-hw-design-flow, ltspice-package, hv-insulation → **hw-planning** · kicad-schematic-draft, kicad-schematic-relayout,
-altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **schematic-capture** ·
+These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
+altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →
-**pcb-layout** · bringup-plan → **pcb-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
-kicad-client-package → **hw-documentation**. Each lives in that skill's `references/` under its old name.
+**hw-3-layout** · bringup-plan → **hw-4-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
+kicad-client-package → **hw-5-docs**. Each lives in that skill's `references/` under its old name.
 
 ## hwkit (the user's toolkit)
 
