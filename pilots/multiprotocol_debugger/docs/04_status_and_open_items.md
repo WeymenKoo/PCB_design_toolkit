@@ -30,10 +30,10 @@
 Still open on r3: `+1V1`, `VBUS`, `ST_USB_DM`, `SEC1_A/B`, `QSPI_SD1`, `CAN1/2_SILENT`, `LED_RX_A`, and nine `DBG_*` nets
 (RP2040 to the debug isolators). Clearance, edge, hole and mask counts are unknown until KiCad 10 DRC runs.
 
-**Diagnosis.** The failures sit in the USB block (x < 30 mm). The RP2040 is at the bottom of that block while its
-isolators are reached through a 14 mm gateway at x = 30, y = 14-28, next to the hub, the LDO and the STM32's CAN
-signals. Freerouting and the lattice router both stall at about 20 nets there, more spacing made it worse, and
-re-ordering does not converge. This is a floorplan limit, not a router bug.
+**Diagnosis (corrected 2026-12-03).** The first reading was "floorplan limit in the USB block". Moving the RP2040 to
+the gateway (variant e) made it worse (78), and `gen/diag_alone.py` shows 13 of 15 persistently failing nets route
+cleanly when they go first. So the placement has the capacity; the router does not find it, because it routes in a
+fixed order and cannot rip up. Two nets (`DBG_SWDIO_OE_N`, `QSPI_SD1`) fail even early: likely RP2040 pad-escape geometry.
 
 ## r2 DRC for reference (KiCad 10.0.6)
 
@@ -52,12 +52,12 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 
 ## Next steps (Claude decides, decision 29)
 
-1. Re-floorplan the USB block: RP2040 next to the gateway so its debug nets enter the isolator strip directly; LDO out of the gateway corner; STM32's CAN nets on the upper half. New placement variant, old one kept.
-2. Explicit breakout templates for the four uncoupled pairs (USB-C entry, RP2040, both CAN transceivers).
-3. Route, then KiCad 10 DRC; loop until unconnected = 0 and clearance = 0.
-4. Aesthetic pass (loops, via spacing), ground stitching per domain, bottom silkscreen check.
-5. Close O-6, O-12, O-4 (pinouts from PDFs, JLCPCB numbers, USB budget).
-6. Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
+1. Try KiCadRoutingTools (open-source A* router with rip-up, CLI) on `MPD_place_a`; compare unconnected count with r3.
+2. If it cannot hold the owner's look or the isolation rules: give `route.py` removable occupancy and negotiated rip-up.
+3. Fix the two pad-escape failures at the RP2040 (QFN breakout template).
+4. Breakout templates for the four uncoupled pairs.
+5. KiCad 10 DRC; loop until unconnected = 0 and clearance = 0. Then aesthetics, stitching, silkscreen.
+6. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
 
 ## Open items
 

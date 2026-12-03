@@ -69,15 +69,18 @@ def shift_along(ref, axis, val):
     if axis == "x": fp.SetPosition(V(TOMM(p.x) + val - (b[0] + b[2]) / 2, TOMM(p.y)))
     else: fp.SetPosition(V(TOMM(p.x), TOMM(p.y) + val - (b[1] + b[3]) / 2))
 shift_along("J1", "y", 27); shift_along("J5", "y", 27); shift_along("J8", "x", 103.1); shift_along("J6", "x", 114.9); shift_along("J9", "x", 103.1); shift_along("J7", "x", 114.9)
-iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70), "d": (42, 56, 70)}[VARIANT]
+iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70), "d": (42, 56, 70), "e": (42, 56, 70)}[VARIANT]
 for ref, x in zip(("U5", "U6", "U7"), iso_x): A(ref, put, x, 30, 270)
 A("T2", put, 84, 30, 270); A("U8", put, 42, 12, 90); A("U9", put, 56, 12, 90); A("T1", put, 70, 12, 90)
 A("U10", put_center, 70, 20.5, 0); A("U11", put_center, 84, 21.5, 180)
 A("U21", put_center, 42, 21, 0); A("U22", put_center, 56, 21, 0)
 hub_y = 27 if VARIANT != "c" else 27
 A("U1", put_center, 13.5 if VARIANT != "c" else 14.5, hub_y, 90 if VARIANT != "c" else 270)
-A("U2", put_center, 21, 41, 0 if VARIANT != "c" else 90); A("U3", put_center, 9.0, 37.2, 90); A("U4", put_center, 20.5, 12.5, 0 if VARIANT != "c" else 90)
-A("U12", put_center, 25, 27, 0 if VARIANT != "b" else 180)
+if VARIANT == "e":      # re-floorplan (decision 34): RP2040 at the gateway to the isolator strip, flash below it, LDO out of the gateway corner
+    A("U2", put_center, 23.5, 24.5, 0); A("U3", put_center, 21.5, 34.5, 0); A("U4", put_center, 20.5, 12.5, 0); A("U12", put_center, 12.0, 38.0, 0)
+else:
+    A("U2", put_center, 21, 41, 0 if VARIANT != "c" else 90); A("U3", put_center, 9.0, 37.2, 90); A("U4", put_center, 20.5, 12.5, 0 if VARIANT != "c" else 90)
+    A("U12", put_center, 25, 27, 0 if VARIANT != "b" else 180)
 for ref, x in (("SW2", 10.5), ("SW3", 21.5), ("SW4", 81), ("SW5", 90.5)):
     A(ref, put_edge, 180, 1.55, 0); shift_along(ref, "x", x)
 A("SW1", put_edge, 0, 1.55, 0); shift_along("SW1", "x", 86)

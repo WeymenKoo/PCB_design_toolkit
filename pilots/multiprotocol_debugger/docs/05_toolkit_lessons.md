@@ -66,6 +66,11 @@ toolkit should do about it.
 27. **More spacing is not more capacity.** Wider part spacing in a full region left parts unplaced and routed worse (74). When two different routers stall in the same area, change the floorplan.
 28. **Check the repo before designing.** A second agent session had already merged this pilot; a from-scratch brief was written and discarded. Toolkit: agents fetch and read the decision log first, always.
 
+29. **Diagnose before re-planning.** A "route these nets alone" test (`gen/diag_alone.py`, one minute) separates congestion from
+    geometry. It would have saved two placement experiments (variants d and e) run on a wrong diagnosis. Toolkit: run it automatically on every failed net and report "fails alone" vs "fails in order".
+30. **Shorter wire length did not mean more routable.** Variant e cut HPWL 14% and routed worse. Placement candidates must be scored by a trial route, not by wire length.
+31. **Keep-if-better works as a gate.** Each experiment was measured with `uncon.py` and discarded when it lost; the main branch only ever holds the best measured board.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.
