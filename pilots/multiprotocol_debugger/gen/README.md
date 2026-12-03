@@ -13,7 +13,8 @@ Everything else is generated from it. Run from this folder.
 | Full routing | `python3 route_all.py r3` | `MPD_auto_r3.kicad_pcb/.kicad_pro/.kicad_dru`, `../build/route_r3.json` | pcbnew; ~3 min |
 | Routing r3 | `python3 route_r3.py r3 a` (delete `../build/prio_r3.json` first) | `MPD_auto_r3.*`; prints KiCad's unconnected count | pcbnew; ~4 min |
 | Connectivity | `python3 uncon.py <board>` | KiCad ratsnest count + per-net hint list | pcbnew |
-| **Routing r4 (current)** | `sh route_krt.sh r4 ../hardware/kicad/MPD_place_a.kicad_pcb <KiCadRoutingTools dir>` | `MPD_auto_r4.*`; prints unconnected and DRC counts | pcbnew 7; KiCadRoutingTools v0.17.4 with its Rust module built (`python3 build_router.py`); scipy, shapely; ~2 min |
+| **Routing r5 (current)** | `MPD_DX=6 python3 gen_pcb.py f ../hardware/kicad/MPD_place_g6.kicad_pcb` then `MPD_DX=6 ORDER=planes-first sh route_krt.sh r5 ../hardware/kicad/MPD_place_g6.kicad_pcb <KiCadRoutingTools dir>` | `MPD_auto_r4.*`; prints unconnected and DRC counts | pcbnew 7; KiCadRoutingTools v0.17.4 with its Rust module built (`python3 build_router.py`); scipy, shapely; ~2 min |
+| Sweep | `sh sweep.sh <KiCadRoutingTools dir> "name DX HALO ORDER" ...` | one score line per configuration, run in parallel | as above |
 | DRC | `python3 drc7.py <board>` | counts by type, report beside the board | pcbnew 7 |
 | Diagnosis | `python3 diag_alone.py` | per net: routes alone or not | pcbnew; ~1 min |
 | Workbook | `python3 mkbook.py` then recalc in LibreOffice/Excel | `../docs/MPD_design_workbook.xlsx` | openpyxl |
@@ -30,6 +31,8 @@ Files:
 
 - `route_krt.sh` + `krt_prep.py`, `krt_addzones.py`, `krt_fab.txt`, `route_finish.py` - r4 pipeline around the external router: prep (edge nudge, grown keep-outs), signals, zone injection, plane vias, rip-up cleanup pass, then labels, rules and DRC.
 - `drc7.py`, `uncon.py`, `diag_alone.py` - checks.
+
+- `geom.py` - shared board geometry; `MPD_DX` widens the USB block and the board. Use the same value for every step.
 
 Known issues: see `../docs/04_status_and_open_items.md` and `../docs/05_toolkit_lessons.md`.
 The domain of a net is decided by its name prefix (`dom()` in gen_pcb.py and route_all.py); keep net names consistent.

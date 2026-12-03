@@ -2,11 +2,13 @@
 import pcbnew, sys
 MM = pcbnew.FromMM; V = lambda x, y: pcbnew.VECTOR2I(MM(x), MM(y))
 src, out = sys.argv[1], sys.argv[2]
-GAPS = [(30, 0, 34, 14), (30, 10, 96, 14), (92, 10, 96, 54), (30, 28, 92, 32), (30, 28, 34, 54)]
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import geom
+GAPS = geom.GAPS
 b = pcbnew.LoadBoard(src)
 for fp in b.GetFootprints():
     if fp.GetReference() in ("SW1", "SW2", "SW3", "SW4", "SW5", "J6", "J7"):
-        p = fp.GetPosition(); x, y = pcbnew.ToMM(p.x), pcbnew.ToMM(p.y); d = {"l": x, "r": 120 - x, "t": y, "b": 54 - y}; e = min(d, key=d.get)
+        p = fp.GetPosition(); x, y = pcbnew.ToMM(p.x), pcbnew.ToMM(p.y); d = {"l": x, "r": geom.W - x, "t": y, "b": 54 - y}; e = min(d, key=d.get)
         dx, dy = {"l": (.35, 0), "r": (-.35, 0), "t": (0, .35), "b": (0, -.35)}[e]; fp.SetPosition(V(x + dx, y + dy))
 KO = 0.4      # the router keeps track centres out of the polygon; grow it so copper edges and the 4 mm rule hold too
 for x1, y1, x2, y2 in GAPS:

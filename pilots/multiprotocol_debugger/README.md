@@ -4,7 +4,7 @@ One isolated USB tool for SWD, JTAG, USB-UART and two CAN FD channels, so the ow
 borrowing J-Link, ST-Link, IXXAT and PCAN dongles and hunting for adapters. It is the first
 project run end-to-end by Claude and the test case for the toolkit in this repository.
 
-**State on 2026-12-02: schematic done, layout routing pass r4 leaves 13 connections open (all at the RP2040), not fab-ready.**
+**State on 2026-12-02: schematic done, layout routing pass r5 leaves 12 connections open (around the RP2040), not fab-ready.**
 Details: [docs/04_status_and_open_items.md](docs/04_status_and_open_items.md).
 
 ## Architecture
@@ -19,7 +19,7 @@ Isolated power: SN6505B + Wurth 760390014 (1:1.3) + LDO per domain. 4 mm spacing
 - CAN plugs: CAN1 DB9 (CiA pinout) + 3-way terminal; CAN2 2x JST-GH 4-pin (DroneCAN) + 3-way terminal.
 - Slide switches: CAN termination x2, hardware listen-only x2, target power TARGET/PROBE.
 - LEDs: power, VCP, DAP, CAN RX/TX, two firmware debug LEDs, VTGT, CAN 5 V.
-- Board: 120 x 54 mm, 4 layers, all parts top side, 34+ labelled test points bottom side.
+- Board: 126 x 54 mm (r5; was 120 x 54), 4 layers, all parts top side, 34+ labelled test points bottom side.
 
 ![block diagram placement](docs/images/placement_v2.png)
 

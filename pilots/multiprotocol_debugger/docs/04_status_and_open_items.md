@@ -1,4 +1,4 @@
-# Status and open items (2026-12-03, after r4)
+# Status and open items (2026-12-03, after r5)
 
 ## Stage status
 
@@ -10,33 +10,32 @@
 | Parts | Partly verified | Workbook BoM; see O-12 |
 | Power / thermal | Done, estimates flagged | Worst case 493 mA of 500 mA |
 | Schematic | Done | 220 parts, 123 nets; KiCad netlist == `gen/netlist_expected.json` |
-| Placement | Approved by owner (v2) | `hardware/kicad/MPD_place_a.kicad_pcb`, `images/placement_v2.png` |
-| Routing | **In progress, r4: 13 unconnected, rule-clean otherwise** | `hardware/kicad/MPD_auto_r4.kicad_pcb`, `images/routing_r4.png` |
+| Placement | v2 approved by owner; r5 uses variant g6 (board 126 x 54 mm, room around the RP2040) | `hardware/kicad/MPD_place_g6.kicad_pcb` |
+| Routing | **In progress, r5: 12 unconnected** (r4 withdrawn, decision 46) | `hardware/kicad/MPD_auto_r5.kicad_pcb`, `images/routing_r5.png` |
 | Firmware | Not started | `firmware/README.md` |
 | Enclosure | Not started | |
 | Independent review | Not started | |
 
-## r4 result (2026-12-03, KiCad 7.0.11 headless DRC with project rules; KiCad 10 DRC not yet run)
+## r5 result (2026-12-03, KiCad 7.0.11 headless DRC with project rules; KiCad 10 DRC not yet run)
 
-| Measure | r2 | r3 | r4 |
+| Measure | r3 | r4 (withdrawn) | r5 |
 |---|---|---|---|
-| Router | own lattice | own lattice | KiCadRoutingTools + own finishing |
-| Unconnected | 70 | 54 | **13** |
-| Clearance violations | 4 (KiCad 10) | 4 | **0** |
-| Isolation (4 mm) and keep-out violations | 0 | 0 | **0** |
+| Board | 120 x 54 | 120 x 54 | **126 x 54** |
+| Unconnected | 54 | 13 | **12** |
+| Clearance, isolation, keep-out violations | 4 / 0 / 0 | 0 | **0** |
+| Vias inside SMD pads | 0 | **264** | 22 (not yet classified; thermal-pad vias are fine, others are not) |
 | Copper to edge | 14 | 14 | 14 |
-| Dangling tracks | 14 | 15 | 0 |
-| Run time | ~3 min | ~4 min | ~2 min |
 
-What is still open on r4: all at the RP2040 (U2). Pads 2, 13, 17, 28 (`DBG_UART_TX`, `DBG_SWDIO_OE_N`, `DBG_TDO`, `DBG_AUX2`),
-`DBG_UART_RX`, `+1V1` pads 45 and 50, and plane vias for a few `+3V3` / `GND` pads beside it (R16 and neighbours).
-The 14 edge items are no-net shell pads of the slide switches and JST-GH mounting pads at the board edge.
+r4 looked better than it was: its plane vias were inside the pads. r5 bans that and is the honest number.
 
-**Diagnosis.** With rip-up the board routes except for the RP2040 QFN-56 escape. Its decoupling and series parts sit
-too close for every pad to get out and for every power pad to get a via. Board size is free (decision 44), so the
-fix is room around U2, not more router work.
+Open on r5 (all in the USB block, most at the RP2040): `DBG_TMS`, `DBG_TCK`, `DBG_UART_TX`, `DBG_AUX2`, `RP_XOUT`, `RP_RUN`,
+`QSPI_SD2`, `MCU_SYNC_RP`, `ST_USB_DP`, `CAN1_TX`, `VBUS`.
 
-Not checked: KiCad 10 DRC, differential-pair coupling and length, return paths, anything on the look of the routing.
+**What the sweep showed.** Width 6 or 10 mm, halo 1.3 or 2.0 mm, three routing orders: 8 to 30 open with no trend, and the
+same configuration gave 8 once and 12 once. Global knobs are exhausted. The auto-placer scatters the RP2040's crystal,
+flash and decoupling by wire length; a routable QFN needs those parts at designed positions.
+
+Not checked: KiCad 10 DRC, differential pairs, return paths, the 22 in-pad vias, the 14 edge pads, the look.
 
 ## r2 DRC for reference (KiCad 10.0.6)
 
@@ -55,12 +54,11 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 
 ## Next steps (Claude decides, decision 29)
 
-1. Give the RP2040 room: escape halo around U2 and a wider USB block (board may grow a few mm), then rerun `gen/route_krt.sh`. Target 0 unconnected.
-2. Move the slide switches and JST-GH so their pads clear the edge by 0.2 mm, or confirm the footprints are edge-mount by design.
-3. Differential pairs: route USB and CAN pairs with the router's pair tool (`route_diff.py`) before the single-ended pass.
-4. KiCad 10 DRC on the owner's machine (needs a connected folder) or a KiCad 10 build in the sandbox.
-5. Ground stitching per domain, bottom silkscreen check, aesthetic pass.
-6. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
+1. RP2040 cell: fixed relative positions for U2, crystal, flash, decoupling, series resistors (from the RP2040 hardware design guide), escape directions planned per side; place as one anchor block. Same for the STM32 and hub if they then become the limit.
+2. Make runs repeatable (fixed seeds / ordering) so a one-net change is a real signal.
+3. Classify the 22 in-pad vias; fix the edge pads; route pairs with the pair tool.
+4. KiCad 10 DRC. Then stitching, silkscreen, aesthetics.
+5. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
 
 ## Open items
 
@@ -83,4 +81,6 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 | O-15 | ~~Schematic PDF in docs is the 190-part version~~ Regenerated 12-02 (220 parts, 7 pages) | Closed |
 | O-16 | r4 checked with KiCad 7 DRC only; KiCad 10 DRC outstanding | Medium |
 | O-17 | Routing no longer follows the fixed-pitch look (decision 40) | Low |
+| O-19 | 22 vias inside SMD pads on r5 not yet classified | Medium |
+| O-20 | Results not repeatable run to run (spread about 4 open connections) | Medium |
 | O-18 | KiCadRoutingTools is an external dependency at a moving version (v0.17.4 used); pin a commit in the toolkit | Medium |

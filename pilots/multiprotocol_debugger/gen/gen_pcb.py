@@ -7,7 +7,8 @@ MM, TOMM = pcbnew.FromMM, pcbnew.ToMM
 V = lambda x, y: pcbnew.VECTOR2I(MM(x), MM(y))
 VARIANT = sys.argv[1] if len(sys.argv) > 1 else "a"
 OUT = sys.argv[2] if len(sys.argv) > 2 else _os.path.join(KICAD, f"MPD_place_{VARIANT}.kicad_pcb")
-W, H = 120.0, 54.0
+import geom
+W, H = geom.W, geom.H
 LIB = "/usr/share/kicad/footprints/"; PRJ = KICAD + "/"
 NETS = json.load(open(_os.path.join(HERE, "netlist_expected.json"))); PINNET = {(r, p): n for n, pl in NETS.items() for r, p in pl}
 GNDS = {"GND", "GND_TGT", "GND_CAN"}
@@ -16,8 +17,9 @@ def dom(net):
     if net.startswith(("T_", "VTGT", "GND_TGT", "+3V3_TGT", "VSEC_TGT", "VLIM_TGT", "LIM_", "SEC2_", "LED_VTGT")): return "TGT"
     if net.startswith(("GND_CAN", "+5V_CAN", "VSEC_CAN", "SEC1_", "CAN_SHIELD", "LED_CAN_A")) or re.match(r"CAN[12]_(H|L|TM|TSW)$", net): return "CAN"
     return "USB"
-REGION = {"USB": [(0.6, 0.6, 29.6, 53.4), (29, 14.4, 91.6, 27.6)], "TGT": [(34.4, 32.4, 91.6, 53.4)], "CAN": [(34.4, 0.6, 119.4, 9.6), (96.4, 0.6, 119.4, 53.4)]}
-GAPS = [(30, 0, 34, 14), (30, 10, 96, 14), (92, 10, 96, 54), (30, 28, 92, 32), (30, 28, 34, 54)]
+_R = {"USB": [(0.6, 0.6, 29.6, 53.4), (29, 14.4, 91.6, 27.6)], "TGT": [(34.4, 32.4, 91.6, 53.4)], "CAN": [(34.4, 0.6, 119.4, 9.6), (96.4, 0.6, 119.4, 53.4)]}
+REGION = {k: [(geom.X(a), b, geom.X(c), d) for a, b, c, d in v] for k, v in _R.items()}
+GAPS = geom.GAPS
 board = pcbnew.BOARD(); board.SetCopperLayerCount(4)
 netobj = {}
 for n in sorted(NETS):
@@ -57,6 +59,7 @@ def put_edge(ref, rot, overhang, _unused=0, along=27.0):
     elif rot == 90: dx, dy = (W + overhang) - b[2], along - (b[1] + b[3]) / 2
     else: dx, dy = (0 - overhang) - b[0], along - (b[1] + b[3]) / 2
     put(ref, px + dx, py + dy, rot)
+W = 120.0                                    # anchors below are written for the 120 mm board ...
 placed = set()
 def A(ref, fn, *a):
     fn(ref, *a); placed.add(ref)
@@ -69,7 +72,7 @@ def shift_along(ref, axis, val):
     if axis == "x": fp.SetPosition(V(TOMM(p.x) + val - (b[0] + b[2]) / 2, TOMM(p.y)))
     else: fp.SetPosition(V(TOMM(p.x), TOMM(p.y) + val - (b[1] + b[3]) / 2))
 shift_along("J1", "y", 27); shift_along("J5", "y", 27); shift_along("J8", "x", 103.1); shift_along("J6", "x", 114.9); shift_along("J9", "x", 103.1); shift_along("J7", "x", 114.9)
-iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70), "d": (42, 56, 70), "e": (42, 56, 70)}[VARIANT]
+iso_x = {"a": (42, 56, 70), "b": (70, 56, 42), "c": (42, 56, 70), "d": (42, 56, 70), "e": (42, 56, 70), "f": (42, 56, 70)}[VARIANT]
 for ref, x in zip(("U5", "U6", "U7"), iso_x): A(ref, put, x, 30, 270)
 A("T2", put, 84, 30, 270); A("U8", put, 42, 12, 90); A("U9", put, 56, 12, 90); A("T1", put, 70, 12, 90)
 A("U10", put_center, 70, 20.5, 0); A("U11", put_center, 84, 21.5, 180)
@@ -93,10 +96,15 @@ for i, (x, y) in enumerate(((2.2, 14.5), (2.6, 36.6), (106.5, 27))): A(f"FID{i+1
 # LED row along the bottom edge of the USB block, resistors placed by the auto-placer
 LEDROW = [r for r, p in D.PARTS.items() if p["lib"] == "Device:LED" and all(dom(n) == "USB" for n in p["pins"].values())]
 for i, r in enumerate(LEDROW): A(r, put_center, 8.5 + i * 3.0, 51.6, 90)
+W = geom.W                                   # ... then everything right of the USB block moves by DX
+if geom.DX:
+    for _r in placed:
+        _p = FPS[_r].GetPosition()
+        if TOMM(_p.x) >= 29.5: FPS[_r].SetPosition(V(TOMM(_p.x) + geom.DX, TOMM(_p.y)))
 # ---------------- collision helpers
 # variant d = a with routing room: wider part spacing and an escape halo around the dense ICs (status plan step 1)
 INFL = 0.45 if VARIANT == "d" else 0.25
-HALO = {"U2": 1.4, "U4": 1.2, "U1": 1.0, "U12": 0.8} if VARIANT == "d" else {}
+HALO = {"U2": 1.4, "U4": 1.2, "U1": 1.0, "U12": 0.8} if VARIANT == "d" else {"U2": float(_os.environ.get("MPD_HALO_U2", "1.3"))} if VARIANT == "f" else {}    # f = a + escape room around the RP2040 only
 def rect(ref):
     b = bbox(FPS[ref]); m = HALO.get(ref, INFL); return (b[0] - m, b[1] - m, b[2] + m, b[3] + m)
 def overlap(a, b): return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
