@@ -140,7 +140,7 @@ def check_sheets(sheets, root_name=None):
         per[sh.name] = dict(parts=len(real), wires=len(segs), labels=len(sh.labels), label_only_pins=sheet_lone, pins=sheet_pins)
     lo = label_only / pins_total if pins_total else 0.0
     F += [
-        Finding("grid-100", REQ, "Everything on the 100 mil grid", f"{pts_100}/{pts_all} points ({100 * pts_100 / max(1, pts_all):.1f} %)", pts_all and pts_100 / pts_all >= 0.99, [], "50 mil (KiCad) grid: %d/%d" % (pts_50, pts_all)),
+        Finding("grid-100", OPT, "Everything on the 100 mil grid (Altium rule; informational in KiCad)", f"{pts_100}/{pts_all} points ({100 * pts_100 / max(1, pts_all):.1f} %)", pts_all and pts_100 / pts_all >= 0.99, [], "Owner's KiCad projects sit at 20-30 %% on 100 mil; the KiCad rule is off-grid (50 mil). 50 mil: %d/%d" % (pts_50, pts_all)),
         Finding("off-grid", REQ, "Nothing off KiCad's 50 mil grid (connection risk)", f"{pts_all - pts_50} points", pts_all == pts_50, off_ex),
         Finding("junction-3way", REQ, "Only three-way junctions", f"{len(four)} four-way points", not four, four),
         Finding("no-diagonals", REQ, "No diagonal wires", f"{len(diag)} diagonal segments", not diag, diag),
@@ -148,8 +148,8 @@ def check_sheets(sheets, root_name=None):
         Finding("net-uppercase", REQ, "Net and port names uppercase", f"{len(lower)} names", not lower, lower),
         Finding("leading-decimal", REQ, "No leading decimal in values (.1u)", f"{len(values_dot)} values", not values_dot, values_dot),
         Finding("diff-suffix", REQ, "Differential nets end _P/_N or _H/_L", f"{len(diffbad)} names", not diffbad, diffbad),
-        Finding("wired-not-labelled", REC, "Pins wired to their circuit, not one label per pin", f"{label_only}/{pins_total} pins reach their net only through a label ({100 * lo:.0f} %)", lo <= 0.35, lone_ex,
-                "Threshold 35 % is provisional until calibrated on the owner's own sheets."),
+        Finding("wired-not-labelled", REC, "Pins wired to their circuit, not one label per pin", f"{label_only}/{pins_total} pins reach their net only through a label ({100 * lo:.0f} %)", lo <= 0.30, lone_ex,
+                "Limit 30 %: owner's sheets 1-27 %, LibreVNA 12 %, generated pilot 96 % (calibration 2026-12-03)."),
         Finding("global-labels", REC, "Hierarchy with local labels and ports, few global labels", f"{glob_all} global labels", glob_all <= 5 * max(1, len(sheets)), []),
         Finding("gnd-down", REC, "Ground symbols point down", f"{len(gnd_rot)} rotated", not gnd_rot, gnd_rot),
         Finding("value-units", REC, "Units omitted in values (100n, not 100nF)", f"{len(values_unit)} values", not values_unit, values_unit),
@@ -157,8 +157,9 @@ def check_sheets(sheets, root_name=None):
         Finding("annotation-by-sheet", REC, "References numbered by sheet (2xx on sheet 2)", f"{sum(1 for a in annot if a[1] >= 0.9)}/{len(annot)} sheets use one hundreds block", all(a[1] >= 0.9 for a in annot) and len({a[0] for a in annot}) == len(annot), [f"{a[0]}: {a[2]} blocks" for a in annot if a[1] < 0.9]),
     ]
     if decap_d:
-        med = statistics.median(d for d, _ in decap_d); far = [e for d, e in sorted(decap_d, reverse=True) if d > 25]
-        F.append(Finding("decap-adjacent", REC, "Decoupling drawn next to the power pin it serves", f"median {med:.0f} mm, {len(far)} caps > 25 mm", not far, far))
+        med = statistics.median(d for d, _ in decap_d); far = [e for d, e in sorted(decap_d, reverse=True) if d > 100]
+        F.append(Finding("decap-adjacent", REC, "Decoupling drawn next to the power pin it serves", f"median {med:.0f} mm (limit 60), {len(far)} caps > 100 mm", med <= 60, far,
+                         "Owner's sheets: median 29-49 mm; generated pilot 152 mm (calibration 2026-12-03)."))
     stats = dict(sheets=len(sheets), parts=parts, wires=wires, wires_per_part=round(wires / max(1, parts), 2), label_only_pin_share=round(lo, 3), per_sheet=per)
     return F, stats
 

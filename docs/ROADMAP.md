@@ -40,7 +40,7 @@ The skill that should have prevented this (`kicad-schematic-draft`) was never ap
 | # | Deliverable | Accepted when |
 |---|---|---|
 | M0 | This plan; `docs/STANDARD.md`; `hwkit check-sch` with tests | Flags the pilot as machine-drawn; no false four-way junctions on LibreVNA; tests pass. **Done in this PR.** |
-| M1 | `hwkit check` complete: `check-pcb` (DRC with project rules, via-in-pad, edge pads, router-log failure reasons), `check-parity` (schematic vs board netlist), one report | Finds every known defect on pilot r4/r7 without hand inspection |
+| M1 | (in progress: `check-pcb` house-style rules and `profile` done 2026-12-03) `hwkit check` complete: `check-pcb` (DRC with project rules, via-in-pad, edge pads, router-log failure reasons), `check-parity` (schematic vs board netlist), one report | Finds every known defect on pilot r4/r7 without hand inspection |
 | M2 | KiCad 10 project template: A3 title block and front sheet, numbered sheets, net classes by name pattern, net colours by function, JLCPCB rule sets and stackups | A new project from the template passes `check` with 0 required failures |
 | M3 | `hwkit draft`: draws a block from a netlist using the textbook templates (decoupling rungs, divider, LDO, buck, pull-ups, MCU core); calibrated on the owner's own sheets | Its sheets score at least as well as the owner's sheets on every metric; owner accepts 3 drafted blocks |
 | M4 | Block library (first 8: USB-C device, LDO, buck, STM32 core, RP2040 core, CAN FD port, Cortex debug header, status LEDs) and `hwkit new` from `board.yaml` | Pilot schematic rebuilt from blocks: netlist identical to `design.py`, 0 required failures, label-only pins under 20 % |
