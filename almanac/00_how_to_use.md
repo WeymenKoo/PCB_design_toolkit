@@ -17,6 +17,12 @@ actually drawn and laid out, and what every project taught. Claude reads it befo
 apply the stated rule, unless the project's `hwkit.toml` declares otherwise. Never turn a learned lesson into a
 stated preference.
 
+## Old material
+
+His older notes and guides were written before automation and AI. When importing or applying one: keep the
+principle, the decision and the reason; drop the click-by-click procedure if a tool or Claude now does that step;
+and let a newer statement win over an older one. Say in the changelog what was dropped.
+
 ## Files
 
 | File | Holds |
