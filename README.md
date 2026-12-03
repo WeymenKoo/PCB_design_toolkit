@@ -31,7 +31,7 @@ the owner's style. The toolkit now comes first and the pilot board is a test cas
 | Milestone | State |
 |---|---|
 | M0 plan, standard, schematic checker | **Done** |
-| M1 full `check` (board, parity, fab) | Next |
+| M1 full `check` (board, parity, fab) | In progress: `check-pcb` house-style rules done; DRC wrapper and parity next |
 | M2 project template | Planned |
 | M3 schematic drafter | Planned |
 | M4 block library, `hwkit new` | Planned |
@@ -42,6 +42,8 @@ the owner's style. The toolkit now comes first and the pilot board is a test cas
 
 ```
 python3 -m hwkit check-sch path/to/root.kicad_sch          # summary, exit code 1 if a required rule fails
+python3 -m hwkit check-pcb path/to/board.kicad_pcb         # layout house style (test points, sizes, angles)
+python3 -m hwkit profile a.kicad_pcb b.kicad_pcb           # metrics table to compare boards
 python3 -m hwkit check-sch path/to/root.kicad_sch --json   # machine-readable
 python3 -m pytest -q tests                                 # tests
 ```
