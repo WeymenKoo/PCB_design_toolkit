@@ -1,12 +1,18 @@
 # Instructions for AI agents working in this repository
 
+**Read `docs/ROADMAP.md` first.** The toolkit (`hwkit/`) is the product; the pilot board is a frozen test case.
+Every change lands as a reusable tool, rule or block with a test. No board-specific tuning without a reusable result.
+Schematic output must pass `python3 -m hwkit check-sch` with 0 required failures; never generate label-per-pin sheets.
+
 This repository is an AI-run experiment (see README.md). Claude writes the tooling; the owner,
 Weymen Koo, sets goals, reviews and does final board polish. Read this file first, then the
 pilot's context files before touching anything.
 
 ## Where the context lives
 
-- `pilots/multiprotocol_debugger/` - the pilot project the toolkit is being built from.
+- `docs/ROADMAP.md` - plan and milestones. `docs/STANDARD.md` - the owner's schematic rules in checkable form.
+- `hwkit/` - the toolkit. `tests/` - its tests (`python3 -m pytest -q tests`).
+- `pilots/multiprotocol_debugger/` - the pilot project, frozen at r7 as a regression case.
   - `README.md` - what it is, status, how to regenerate everything.
   - `docs/03_session_log.md` - what happened, in order, including the owner's instructions.
   - `docs/02_decisions.md` - every design decision and why. Do not reverse one silently.
