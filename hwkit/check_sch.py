@@ -4,7 +4,16 @@ Pure file parsing: works on any KiCad version, needs no KiCad install."""
 import re, math, statistics, collections
 from . import sch as M
 
-REQ, REC, OPT = "REQ", "REC", "OPT"
+REQ, REC, OPT, INFO = "REQ", "REC", "OPT", "INFO"
+NPREFIX = re.compile(r"(^|_)n(?=[A-Z0-9])")       # nRST, DRV_nFAULT: active-low n prefix
+
+
+def choice(f, cfg, section, key):
+    """Turn a rule into a project choice: checked only when hwkit.toml declares it, else INFO."""
+    if key not in cfg.get(section, {}):
+        f.level, f.ok = INFO, True
+        f.note = (f.note + " " if f.note else "") + f"Project choice: set [{section}] {key} in hwkit.toml to check it."
+    return f
 RAIL = re.compile(r"^(\+[\dVv]|[+-]?\d+V\d*|V(BUS|CC|DD|SS|IN|BAT)\b|GND|AGND|DGND|PGND|VREF)", re.I)
 GNDNAME = re.compile(r"GND", re.I)
 
@@ -59,8 +68,8 @@ def sheet_graph(sh):
     for l in sh.labels: uf.u(("L", l[0], l[1], l[2], l[3]), ("P",) + _key(l[2], l[3]))
     return uf, deg, segs
 
-def check_sheets(sheets, root_name=None):
-    F = []; per = {}
+def check_sheets(sheets, root_name=None, cfg=None):
+    cfg = cfg or {}; sc = cfg.get("schematic", {}); F = []; per = {}; act_n = []; act_b = []
     pts_all = pts_100 = pts_50 = 0; off_ex = []
     diag = []; four = []; glob_rail = []; glob_all = 0; lower = []; diffbad = []; values_dot = []; values_unit = []
     label_only = pins_total = 0; lone_ex = []; wires = parts = 0; gnd_rot = []; decap_d = []
@@ -86,7 +95,9 @@ def check_sheets(sheets, root_name=None):
                 glob_all += 1
                 if RAIL.match(text): glob_rail.append(f"{sh.name}: {text}")
             base = re.sub(r"\{[^}]*\}", "", text)
-            if any(c.islower() for c in base): lower.append(f"{sh.name}: {text}")
+            if NPREFIX.search(base): act_n.append(f"{sh.name}: {text}")
+            if re.search(r"_B$", base): act_b.append(f"{sh.name}: {text}")
+            if any(c.islower() for c in NPREFIX.sub(r"\1", base)): lower.append(f"{sh.name}: {text}")
             if re.search(r"(D[PM]|[+-]|_DP|_DM)$", base) and not re.search(r"_(P|N|H|L)$", base): diffbad.append(f"{sh.name}: {text}")
         # wired vs label-only pins
         groups = collections.defaultdict(lambda: {"pins": 0, "labels": 0, "power": 0})
@@ -152,10 +163,14 @@ def check_sheets(sheets, root_name=None):
                 "Limit 30 %: owner's sheets 1-27 %, LibreVNA 12 %, generated pilot 96 % (calibration 2026-12-03)."),
         Finding("global-labels", REC, "Hierarchy with local labels and ports, few global labels", f"{glob_all} global labels", glob_all <= 5 * max(1, len(sheets)), []),
         Finding("gnd-down", REC, "Ground symbols point down", f"{len(gnd_rot)} rotated", not gnd_rot, gnd_rot),
-        Finding("value-units", REC, "Units omitted in values (100n, not 100nF)", f"{len(values_unit)} values", not values_unit, values_unit),
-        Finding("sheet-prefix", REC, "Sheet names start with a number", f"{sum(1 for n in sheetnames if re.match(r'^\d', n))}/{len(sheetnames)}", all(re.match(r"^\d", n) for n in sheetnames), [n for n in sheetnames if not re.match(r"^\d", n)]),
+        choice(Finding("value-units", REC, "Value notation as declared (" + ("100nF" if sc.get("value_units") else "100n") + ")", f"{len(values_unit)} values carry units", not values_unit or sc.get("value_units") is True, [] if sc.get("value_units") else values_unit), cfg, "schematic", "value_units"),
+        choice(Finding("sheet-prefix", REC, "Sheet names start with a number" + ("" if sc.get("sheet_numbers", True) else " (declared off)"), f"{sum(1 for n in sheetnames if re.match(r'^\d', n))}/{len(sheetnames)}", sc.get("sheet_numbers") is False or all(re.match(r"^\d", n) for n in sheetnames), [n for n in sheetnames if not re.match(r"^\d", n)]), cfg, "schematic", "sheet_numbers"),
         Finding("annotation-by-sheet", REC, "References numbered by sheet (2xx on sheet 2)", f"{sum(1 for a in annot if a[1] >= 0.9)}/{len(annot)} sheets use one hundreds block", all(a[1] >= 0.9 for a in annot) and len({a[0] for a in annot}) == len(annot), [f"{a[0]}: {a[2]} blocks" for a in annot if a[1] < 0.9]),
     ]
+    want = sc.get("active_low")
+    wrong = act_b if want and want.lstrip("_").lower().startswith("n") else act_n
+    F.append(choice(Finding("active-low", REC, f"Active-low names use one style ({want or 'undeclared'})",
+                            f"{len(act_n)} n-prefix, {len(act_b)} _B suffix", not wrong, wrong), cfg, "schematic", "active_low"))
     if decap_d:
         med = statistics.median(d for d, _ in decap_d); far = [e for d, e in sorted(decap_d, reverse=True) if d > 100]
         F.append(Finding("decap-adjacent", REC, "Decoupling drawn next to the power pin it serves", f"median {med:.0f} mm (limit 60), {len(far)} caps > 100 mm", med <= 60, far,
@@ -163,5 +178,6 @@ def check_sheets(sheets, root_name=None):
     stats = dict(sheets=len(sheets), parts=parts, wires=wires, wires_per_part=round(wires / max(1, parts), 2), label_only_pin_share=round(lo, 3), per_sheet=per)
     return F, stats
 
-def check(root_path):
-    return check_sheets(M.load_hierarchy(root_path))
+def check(root_path, cfg=None):
+    from . import project
+    return check_sheets(M.load_hierarchy(root_path), cfg=project.load(root_path) if cfg is None else cfg)
