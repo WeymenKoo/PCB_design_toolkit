@@ -79,6 +79,12 @@ toolkit should do about it.
 36. **Keep-outs are centre-line rules in some tools.** Grow them by half the widest track plus clearance or the isolation rule fails by fractions of a millimetre.
 37. **DRC rules are version-sensitive.** The isolation rule written for KiCad 10 produced hundreds of false hits in KiCad 7 until it required both items to have a net. Toolkit: test custom rules on a known-clean and a known-bad board in each KiCad version used.
 
+38. **DRC-clean is not manufacturable.** r4 passed DRC with 264 vias inside SMD pads. Toolkit: add fab-process checks DRC lacks (via-in-pad count, vias under parts, edge pads) to the gate, and look at a close-up render of the densest area before reporting.
+39. **Check a borrowed tool's defaults.** The plane tool's CLI default allows via-in-pad; its GUI default does not. Toolkit: every external-tool option that affects manufacturability is set explicitly in the wrapper.
+40. **Sweeps need repeatability first.** The same configuration scored 8 and 12. Without fixed seeds a sweep measures noise. Toolkit: deterministic runs, or score each configuration over several runs.
+41. **Auto-placing passives around a QFN does not give a routable cell.** Width, halo and order sweeps all stalled at the RP2040. This is the case for the block library: MCU cells with designed part positions and escape, placed as one unit. Global placement then only arranges blocks.
+42. **Parametric geometry pays off immediately.** `geom.py` (one width parameter) made "try a wider board" a one-variable change across placement, prep and finishing.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.

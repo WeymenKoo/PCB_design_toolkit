@@ -9,7 +9,8 @@ from route import Router, G
 import design as D
 MODE = sys.argv[3] if len(sys.argv) > 3 else "both"      # fanout-only | finish-only | zones-only | finish-nozones | both
 SRC = sys.argv[2]; REV = sys.argv[1] if len(sys.argv) > 1 else "r3"; OUT = _os.path.join(KICAD, f"MPD_auto_{REV}")
-GAPS = [(30, 0, 34, 14), (30, 10, 96, 14), (92, 10, 96, 54), (30, 28, 92, 32), (30, 28, 34, 54)]
+import geom
+GAPS = geom.GAPS
 MM = pcbnew.FromMM; V = lambda x, y: pcbnew.VECTOR2I(MM(x), MM(y))
 NETS = json.load(open(_os.path.join(HERE, "netlist_expected.json")))
 def dom(net):
@@ -17,7 +18,7 @@ def dom(net):
     if net.startswith(("GND_CAN", "+5V_CAN", "VSEC_CAN", "SEC1_", "CAN_SHIELD", "LED_CAN_A")) or re.match(r"CAN[12]_(H|L|TM|TSW)$", net): return "CAN"
     return "USB"
 b = pcbnew.LoadBoard(SRC)
-R = Router(b, 120.0, 54.0, GAPS); log = {"pairs": {}, "fail": {}, "fanout_fail": {}}; t00 = time.time()
+R = Router(b, geom.W, geom.H, GAPS); log = {"pairs": {}, "fail": {}, "fanout_fail": {}}; t00 = time.time()
 print("existing copper:", R.load_existing())
 PLANES = {"GND": "USB", "GND_TGT": "TGT", "GND_CAN": "CAN", "+3V3": "USB", "VTGT": "TGT", "+5V_CAN": "CAN"}
 for name in (PLANES if MODE in ("both", "fanout-only") else ()):
@@ -39,6 +40,7 @@ def zone(pts, layer=None, net=None, keepout=False):
     b.Add(z)
 POLY = {"USB": [(0.3, 0.3), (30, 0.3), (30, 14), (92, 14), (92, 28), (30, 28), (30, 53.7), (0.3, 53.7)], "TGT": [(34, 32), (92, 32), (92, 53.7), (34, 53.7)],
         "CAN": [(34, 0.3), (119.7, 0.3), (119.7, 53.7), (96, 53.7), (96, 10), (34, 10)]}
+POLY = {k: [(geom.X(x), y) for x, y in v] for k, v in POLY.items()}
 if MODE != "finish-nozones":
     for x1, y1, x2, y2 in GAPS: zone([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], keepout=True)
     for net, d in PLANES.items(): zone(POLY[d], pcbnew.In1_Cu if net.startswith("GND") else pcbnew.In2_Cu, net)
