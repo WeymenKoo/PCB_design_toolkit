@@ -1,0 +1,59 @@
+# Roadmap: the KiCad toolkit (revised 2026-12-03)
+
+## What went wrong in the first pass
+
+The pilot board took over. Seven routing passes (r1 to r7) were spent tuning one board, and the scripts written for it
+hardcode that board's parts, nets and isolation gaps. Little of it is reusable.
+
+The schematic was the clearest failure. It was generated with one global label on every pin: electrically correct,
+but nothing like the owner's sheets. Measured with `hwkit check-sch` (below):
+
+| | Pilot (generated) | LibreVNA (drawn by a person) |
+|---|---|---|
+| Pins that reach their net only through a label | **96 %** | 11 % |
+| Power rails drawn as labels instead of power ports | **274** | 0 |
+| Decoupling cap to the pin it serves, median | **152 mm** | 37 mm |
+| Required rules of the owner's standard failed | 4 | 4 (different ones) |
+
+The skill that should have prevented this (`kicad-schematic-draft`) was never applied.
+
+## Principles
+
+1. **The toolkit is the product. The pilot is a test case.** Every piece of work lands as a reusable tool, rule or block
+   with a test. Board-specific tuning without a reusable result is not done.
+2. **The owner's standard is the spec.** `docs/STANDARD.md` turns the owner's Altium Standard, the Henkel/Nguyen benchmark
+   and the ThunderScope placement patterns into machine-checkable rules. `hwkit check` enforces them. The checker comes
+   first because every generator is judged by it.
+3. **Blocks are drawn, not generated.** A block is a schematic sheet drawn to the standard once (by the owner, or by
+   Claude and then reviewed), plus a hand-routed layout snippet, plus a small `block.yaml` (parameters, ports, part roles,
+   pins checked against which datasheet page, firmware status). A project schematic is a hierarchy of block sheets and a
+   top sheet that wires their ports. Nothing is ever drawn as label-per-pin again.
+4. **Layout reuses the blocks.** Each block's layout snippet is placed as a rigid group; placement arranges blocks, not
+   parts. Routing wraps the open-source router (KiCadRoutingTools) with the order learned on the pilot: IC fan-out,
+   plane vias, signals, cleanup.
+5. **Gates decide, not impressions.** A step counts only when its gate passes: ERC, schematic-to-board parity, DRC,
+   fab checks DRC lacks (via-in-pad, edge pads), and the style score.
+6. **The local model comes last** and only fills `board.yaml` from fixed menus.
+
+## Milestones (each has an acceptance test)
+
+| # | Deliverable | Accepted when |
+|---|---|---|
+| M0 | This plan; `docs/STANDARD.md`; `hwkit check-sch` with tests | Flags the pilot as machine-drawn; no false four-way junctions on LibreVNA; tests pass. **Done in this PR.** |
+| M1 | `hwkit check` complete: `check-pcb` (DRC with project rules, via-in-pad, edge pads, router-log failure reasons), `check-parity` (schematic vs board netlist), one report | Finds every known defect on pilot r4/r7 without hand inspection |
+| M2 | KiCad 10 project template: A3 title block and front sheet, numbered sheets, net classes by name pattern, net colours by function, JLCPCB rule sets and stackups | A new project from the template passes `check` with 0 required failures |
+| M3 | `hwkit draft`: draws a block from a netlist using the textbook templates (decoupling rungs, divider, LDO, buck, pull-ups, MCU core); calibrated on the owner's own sheets | Its sheets score at least as well as the owner's sheets on every metric; owner accepts 3 drafted blocks |
+| M4 | Block library (first 8: USB-C device, LDO, buck, STM32 core, RP2040 core, CAN FD port, Cortex debug header, status LEDs) and `hwkit new` from `board.yaml` | Pilot schematic rebuilt from blocks: netlist identical to `design.py`, 0 required failures, label-only pins under 20 % |
+| M5 | `hwkit place` (blocks as rigid groups) and `hwkit route` (generic wrapper, config instead of hardcoded nets) | Pilot: 0 unconnected, 0 DRC errors, 0 via-in-pad, same result on two runs |
+| M6 | Local model fills `board.yaml` (Ollama, JSON schema, one decision per call) | 18 of 20 test specs give a valid, correct block list |
+
+## What happens to the pilot
+
+Frozen at r7 as a regression case (`pilots/multiprotocol_debugger/`). It is rebuilt at M4 and M5 from blocks, through the
+toolkit, not by more board-specific scripts. Generic pieces written for it move into `hwkit` as they are needed:
+`drc7.py`, `uncon.py`, `kicad_pcb_scan.py`, the router pipeline and parametric geometry.
+
+## Inputs still needed from the owner
+
+- One or two KiCad (or Altium) projects the owner drew, as the style reference. They calibrate the checker's provisional
+  thresholds and become the first blocks. Altium projects can be read with altium-monkey.
