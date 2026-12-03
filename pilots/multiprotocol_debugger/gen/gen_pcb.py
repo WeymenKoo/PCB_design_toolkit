@@ -101,6 +101,8 @@ if geom.DX:
     for _r in placed:
         _p = FPS[_r].GetPosition()
         if TOMM(_p.x) >= 29.5: FPS[_r].SetPosition(V(TOMM(_p.x) + geom.DX, TOMM(_p.y)))
+if _os.environ.get("MPD_U2ROT"):             # turn the RP2040 so its debug GPIO side faces the gateway to the isolators
+    _p = FPS["U2"].GetPosition(); _b = bbox(FPS["U2"]); put_center("U2", (_b[0] + _b[2]) / 2, (_b[1] + _b[3]) / 2, float(_os.environ["MPD_U2ROT"]))
 if _os.environ.get("MPD_U12"):               # move the 3V3 LDO out of the mouth of the gateway to the isolator strip
     _x, _y = map(float, _os.environ["MPD_U12"].split(",")); put_center("U12", _x, _y, 0)
     for _o in sorted(placed - {"U12"}):
