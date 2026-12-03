@@ -44,6 +44,8 @@ def libsym(lib_id):
     if lib_id in CUSTOM: return CUSTOM[lib_id]
     ln, sn = lib_id.split(":"); L = _lib(ln)
     def get(n): return next(s for s in find(L, "symbol") if s[1] == n)
+    if ln == "power" and not any(s[1] == sn for s in find(L, "symbol")):
+        return power_symbol(sn)
     s = get(sn); ext = first(s, "extends")
     if not ext: return ["symbol", Q(lib_id)] + s[2:]
     base = get(ext[1]); out = ["symbol", Q(lib_id)]
@@ -57,7 +59,8 @@ def libsym(lib_id):
 def pins(symdef):
     out = []
     for u in find(symdef, "symbol"):
-        unit = int(re.match(r".*_(\d+)_(\d+)$", u[1]).group(1))
+        m = re.match(r".*_(\d+)_(\d+)$", u[1]); unit, style = int(m.group(1)), int(m.group(2))
+        if style > 1: continue          # De Morgan alternate body: KiCad draws style 1 unless told otherwise
         for p in find(u, "pin"):
             at = first(p, "at")
             out.append(dict(unit=unit, type=p[1], x=float(at[1]), y=float(at[2]), ang=int(float(at[3])) if len(at) > 3 else 0,
@@ -118,6 +121,22 @@ def box_symbol(lib_id, ref, left=(), right=(), top=(), bottom=(), width=None, fo
         for i, p in enumerate(lst):
             if p: pin(p, round((x0 + i * 5.08) / 2.54) * 2.54, y, ang)
     s.append(u); CUSTOM[lib_id] = s
+    return s
+
+
+def power_symbol(net):
+    """Power port for a rail KiCad's power library does not have (an isolated ground, a domain supply):
+    KiCad's GND symbol for ground-like names, its VCC symbol otherwise, renamed so the port carries `net`."""
+    base = libsym("power:GND" if "GND" in net else "power:VCC"); old = str(base[1]).split(":")[1]
+
+    def ren(x):
+        if isinstance(x, list):
+            if x and x[0] == "property" and x[1] == "Value": return ["property", Q("Value"), Q(net)] + x[3:]
+            if x and x[0] == "name": return ["name", Q(net)] + x[2:]
+            if x and x[0] == "symbol" and isinstance(x[1], Q): return ["symbol", Q(str(x[1]).replace(old, net, 1))] + [ren(i) for i in x[2:]]
+            return [ren(i) for i in x]
+        return x
+    s = ren(base); s[1] = Q("power:" + net); CUSTOM["power:" + net] = s
     return s
 
 

@@ -30,6 +30,13 @@ listen-only switch, switchable termination, DE-9 + JST-GH, 66 × 34 mm, 4 layers
 clearance errors. Open: routing, silkscreen, ERC on KiCad 10, fab-confirmed impedance.
 Generator: `tools/examples/can_usb_adapter/board.py`. Generated files: branch `archive/toolkit-v0.1`.
 
+### Multiprotocol debugger rev B (KiCad, Claude) — schematic drafted, not reviewed
+`[stated 2026-12-03]` Compose from open designs. Debug half from steppenprobe (FT2232HL MPSSE, stock OpenOCD config,
+no custom firmware), CAN half from candleLight FD (STM32G0B1, 2 × FDCAN), isolation and power from pilot 1. Both
+sources CERN-OHL-1.2: keep the credits. 7 sheets, 193 parts: netlist 0 mismatches, 0 required rule failures,
+8 % label-only pins. Open: FT2232H current (USB budget), LCSC numbers, ERC on KiCad 10, layout.
+Generator: `tools/examples/mpd_rev_b/board.py`, notes in its `README.md`.
+
 ### Wiring Hub and power distribution (Altium, his, UBC AeroDesign 2023-24) `[stated, show-and-tell]`
 Carrier for a CubeOrange plus a 16.4 V → 5 V, 10-15 A ISL8117A synchronous buck on **2 layers** (JLCPCB cost, no
 controlled impedance), dual battery input with reverse-polarity protection and MOSFET ideal-diode ORing, servo tail

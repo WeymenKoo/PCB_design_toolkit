@@ -14,6 +14,10 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned]` A single source of truth (parts + pin→net) and a parity check against KiCad's own netlister catch
   everything the drawing gets wrong. KiCad joins wires only at their ends: split at every pin and tee.
 - `[learned]` Resolve symbol pins by number, then name, and assert on unassigned or unknown pins.
+- `[learned 2026-12-03]` Library symbols can have off-grid pins (KiCad 7 74LVC1G332 at -12.698 mm) and De Morgan
+  alternate units: wires never connect. Parity catches it; fix with a box symbol, and skip alternate body styles.
+- `[learned 2026-12-03]` Auto-placed rail ports collide on dense parts (ISO6741 EN/IN rows, connector GND pins,
+  SPDT throws) and short rails together. Parity found 6 such shorts; tie those pins with explicit wires.
 
 ## Layout
 - `[learned]` Alignment must be part of placement, not a later fix.

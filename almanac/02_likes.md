@@ -7,6 +7,8 @@
 - `[stated]` Every number has a source: datasheet section, app note, standard.
 - `[stated 2026-11-27]` Short multiple-choice questions on intent work well (target families, connectors, voltage).
 - `[stated 2026-12-03]` One unified way of working across KiCad and Altium; the method is the same, the tool differs.
+- `[stated 2026-12-03]` "See if there are open source projects like this online": look for open designs to compose
+  from before drawing a board from scratch (MPD rev B: steppenprobe + candleLight FD, chosen over rev A's RP2040).
 
 ## Schematic
 - `[stated 2026-12-03]` Schematics drawn the way a professional engineer draws them, readable by the next engineer.

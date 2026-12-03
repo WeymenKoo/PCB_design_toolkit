@@ -7,7 +7,7 @@ K.box_symbol("hwkit:USBLC6-2SC6", "U", top=[((1, 6), "I/O1", "passive")], bottom
              right=[None, None, (2, "GND", "passive"), None, None], footprint="Package_TO_SOT_SMD:SOT-23-6", datasheet="https://www.st.com/resource/en/datasheet/usblc6-2.pdf")
 
 
-def usb_c_device(sh, x=18, y=30):
+def usb_c_device(sh, x=18, y=30, ports=True):
     """USB-C device port, USB 2.0: CC pull-downs, ESD array across the data pair, shield RC.
     Rd = 5.1 k on each CC pin (USB Type-C spec, sink). Connector pin names are KiCad's USB_C_Receptacle_USB2.0_16P;
     footprint HRO TYPE-C-31-M-12 (LCSC C165948). USBLC6-2SC6 pin numbers (1/6 I/O1, 3/4 I/O2, 2 GND, 5 VBUS) are
@@ -25,7 +25,8 @@ def usb_c_device(sh, x=18, y=30):
     n, p = J["B7"], J["B6"]; ex = x + 24
     sh.wire("USB_D_N", J["A7"], J["A7"].go(2, 0), n.go(2, 0)); sh.wire("USB_D_N", n, (ex, n.g[1])); sh.wire("USB_D_N", U[1], (U[1].g[0], n.g[1]))
     sh.wire("USB_D_P", J["A6"], J["A6"].go(3, 0), p.go(3, 0)); sh.wire("USB_D_P", p, p.go(5, 0), (p.g[0] + 5, y + 10), (ex, y + 10)); sh.wire("USB_D_P", U[3], (U[3].g[0], y + 10))
-    sh.port("USB_D_N", (ex, n.g[1]), "bidirectional", stub=5, dir="right"); sh.port("USB_D_P", (ex, y + 10), "bidirectional", stub=5, dir="right")
+    if ports:      # ports=False: the pair continues on this sheet (a hub drawn beside the connector)
+        sh.port("USB_D_N", (ex, n.g[1]), "bidirectional", stub=5, dir="right"); sh.port("USB_D_P", (ex, y + 10), "bidirectional", stub=5, dir="right")
     s1 = J["S1"]; sh.wire("USB_SHIELD", s1, s1.go(0, 1), s1.go(-4, 1))
     sh.R("1M", "USB_SHIELD", "GND", at=s1.go(0, 1), near=("J", "S1")); sh.C("4.7n", "USB_SHIELD", "GND", at=s1.go(-4, 1), fp=FP["c0603"], near=("J", "S1"))
     return J
