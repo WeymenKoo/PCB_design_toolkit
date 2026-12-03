@@ -13,7 +13,21 @@ mkdir -p "$W"
 /usr/bin/python3 "$HERE/route_finish.py" "$REV" "$W/in.kicad_pcb" zones-only >/dev/null 2>&1
 cd "$KRT"
 set -f
-if [ "${ORDER:-escape-first}" = "escape-first" ]; then
+if [ "${ORDER:-fanout-first}" = "fanout-first" ]; then
+  # 1) short escape stubs on the signal pins of the dense ICs (reserves the pad exits), 2) plane vias outside pads,
+  # 3) signals, 4) rip-up cleanup
+  cp "$W/in.kicad_pcb" "$W/fo.kicad_pcb"
+  for IC in ${FANOUT_ICS:-U2 U4}; do
+    M=stub; case " ${UNDERPAD_ICS:-} " in *" $IC "*) M=underpad;; esac
+    python3 qfn_fanout.py "$W/fo.kicad_pcb" --component $IC --output "$W/fo_next.kicad_pcb" --layer F.Cu --width ${FANOUT_W:-0.15} --extension ${FANOUT_EXT:-0.5} --clearance 0.127 \
+      --nets "*" "!GND" "!GND_TGT" "!GND_CAN" "!+3V3" "!VTGT" "!+5V_CAN" --escape-method $M --via-size 0.45 --via-drill 0.2 --fab-overrides "$FAB" >> "$W/krt_fo.log" 2>&1 && mv "$W/fo_next.kicad_pcb" "$W/fo.kicad_pcb"
+  done
+  python3 "$HERE/krt_addzones.py" "$K/MPD_auto_${REV}_zones.kicad_pcb" "$W/fo.kicad_pcb" "$W/foz.kicad_pcb"
+  python3 route_planes.py "$W/foz.kicad_pcb" "$W/pl.kicad_pcb" --nets $PL --plane-layers In1.Cu In1.Cu In1.Cu In2.Cu In2.Cu In2.Cu --skip-existing-zones --same-net-pad-clearance 0.1 \
+    --via-size 0.45 --via-drill 0.2 --track-width 0.25 --clearance 0.15 --layers F.Cu B.Cu --board-edge-clearance 0.3 --fab-overrides "$FAB" > "$W/krt2.log" 2>&1
+  python3 route.py "$W/pl.kicad_pcb" "$W/pl1.kicad_pcb" --nets "*" "!GND" "!GND_TGT" "!GND_CAN" "!+3V3" "!VTGT" "!+5V_CAN" $COMMON $PWR > "$W/krt1.log" 2>&1
+  python3 route.py "$W/pl1.kicad_pcb" "$W/pl2.kicad_pcb" --nets "*" $COMMON $PWR --rip-existing-nets "*" "!GND" "!GND_TGT" "!GND_CAN" "!+3V3" "!VTGT" "!+5V_CAN" --max-ripup 8 > "$W/krt3.log" 2>&1 || cp "$W/pl1.kicad_pcb" "$W/pl2.kicad_pcb"
+elif [ "$ORDER" = "escape-first" ]; then
   # 1) nets touching the dense ICs escape first, 2) plane vias (never inside pads), 3) remaining signals, 4) rip-up cleanup
   python3 route.py "$W/in.kicad_pcb" "$W/esc.kicad_pcb" --nets "*" "!GND" "!GND_TGT" "!GND_CAN" "!+3V3" "!VTGT" "!+5V_CAN" --component ${ESCAPE:-U2} $COMMON $PWR > "$W/krt0.log" 2>&1
   python3 "$HERE/krt_addzones.py" "$K/MPD_auto_${REV}_zones.kicad_pcb" "$W/esc.kicad_pcb" "$W/escz.kicad_pcb"

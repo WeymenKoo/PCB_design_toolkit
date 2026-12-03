@@ -89,6 +89,10 @@ toolkit should do about it.
 44. **Limits look like capacity.** A search-iteration cap produced the same symptom as a full board. Toolkit: report when any net ends on a budget limit and raise the limit before changing the design.
 45. **Not every part on an IC's net belongs at the IC.** Pull-ups, LED resistors and test points placed at the net's far end ("far" rule) freed escape room; must-be-close parts are decoupling, crystal network and series terminations. Toolkit: part roles (close / anywhere / far) are a field in the block definition.
 
+46. **Reserve pin exits before anything else lands near a fine-pitch IC.** Fan-out stubs first, then plane vias, then signals: 7 -> 3 open with no placement change. Toolkit routing order: IC fan-out -> plane vias -> signals -> cleanup.
+47. **Rip-up can trade, not solve.** Forcing the last three nets through with aggressive rip-up left seven open. Toolkit: a cleanup pass is kept only if the total goes down (already the gate), and the report says which nets were traded.
+48. **Grid and pad pitch must agree.** A 0.1 mm routing grid cannot give every pin of a 0.4 mm-pitch QFN with off-grid pad centres its own exit. Toolkit: choose the grid from the finest pad pitch on the board, or snap fine-pitch parts so pad centres land on the grid.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.
