@@ -1,0 +1,67 @@
+---
+name: hw-documentation
+description: Use to document or present a hardware design: design records and reference decks, schematic PDFs and README results, layout and layer showcases, photoreal renders, and client or reviewer packages. KiCad and Altium.
+---
+
+# Hardware documentation and presentation
+
+Documentation is for future-you and for a reader without the CAD tool. Every claim cites its source; every result
+says what was checked and what was not.
+
+## Pick the output
+
+| Need | Output | Method |
+|---|---|---|
+| Design record, decisions, literature notes, checklists, test records | reference deck (.pptx) or doc | `references/reference-deck.md` |
+| Repo results | README with schematic PDF, layout preview, gate table | `hwkit build` writes `docs/` (PDF, sheet PNGs, `layout_top.png`, `layout_bottom.png`, `report.md`, `bom.csv`) |
+| Layout showcase from Gerbers | per-layer cards, composite, exploded stack | `references/pcb-layer-showcase.md` |
+| Product images | Blender renders from STEP + Gerbers | `references/pcb-product-renders.md` |
+| Send to a client or reviewer | zip that opens with every symbol, footprint, 3D model | `references/kicad-client-package.md` |
+
+## Rules for any hardware document
+
+1. **State the status honestly.** "Ready to route", "placed", "routed, DRC 0" — never "fab-ready" unless the user
+   has signed it off.
+2. **Gate table, not adjectives.** Each claim is a measured number with the tool that measured it.
+3. **Sources split in two:** read this session (with section/table) and carried over or library-only ("not
+   re-read"). The second list is the bring-up checklist's first page.
+4. **Assumptions in one block** at the top, each one the user can overturn.
+5. **What the toolkit learned:** every board's record ends with the rules or blocks it changed.
+6. Look at every image before publishing (render the PDF pages; open the PNGs).
+
+## KiCad
+
+`kicad-cli sch export pdf`, `kicad-cli pcb export svg` → `rsvg-convert` (hwkit `preview.py`), STEP via
+`kicad-cli pcb export step`. Client package checks run on KiCad 8+.
+
+## Altium
+
+Schematic PDF and Gerbers from the user's OutJob (Windows, Altium open). Showcases and renders work from the exported
+Gerbers and STEP on any machine. altium-monkey can render SVG from SchDoc/PcbDoc for quick previews (font fallback
+may overlap text; check before publishing).
+## Old skill names
+
+These five skills replace nineteen. If a reference file says "load skill X", open it here instead:
+hw-design-flow, ltspice-package, hv-insulation → **hw-planning** · kicad-schematic-draft, kicad-schematic-relayout,
+altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **schematic-capture** ·
+kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →
+**pcb-layout** · bringup-plan → **pcb-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
+kicad-client-package → **hw-documentation**. Each lives in that skill's `references/` under its old name.
+
+## hwkit (the user's toolkit)
+
+Repository: `github.com/WeymenKoo/PCB_design_toolkit` (AI-run; Claude maintains it). Clone it when the task touches
+KiCad files. `python3 -m hwkit <command>`; read `CLAUDE.md` and `docs/ROADMAP.md` there first.
+
+| Command | Does | Proven on |
+|---|---|---|
+| `build <board.py>` | blocks → schematic → rules → placement → every gate → `docs/report.md` | pilot 2 (CAN FD to USB) |
+| `check-sch <root.kicad_sch>` | the user's schematic standard (`docs/STANDARD.md`) | 4 of the user's KiCad projects, LibreVNA |
+| `check-pcb <board.kicad_pcb>` | layout house rules and per-project choices | user's FoC and heart boards |
+| `rules <x.kicad_pro>` | net classes, colours, `.kicad_dru`, impedance table from `hwkit.toml` | pilot 2 |
+| `init <folder>` | `hwkit.toml` with the user's defaults | |
+| `profile <boards...>` | metrics table to compare boards | |
+
+Per-project choices (test-point side and labels, assembly sides, value notation, active-low style, fab) live in
+`hwkit.toml`; undeclared choices report INFO, never FAIL. Altium files are read through `altium-monkey`
+(AGPL, optional; read is trusted, writes are not until Altium reopens the file).

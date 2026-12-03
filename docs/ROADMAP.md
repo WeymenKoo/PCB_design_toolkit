@@ -100,6 +100,13 @@ blocks (M4), placement with local layout (first half of M5). Still to do before 
 KiCad ERC in the loop (needs KiCad 8+), schematic-vs-board parity, block layout snippets instead of rule-placed
 satellites, placement on a common grid, silkscreen. Routing stays out of scope except as an optional draft.
 
+## Milestone 1 skill set (2026-12-03)
+
+[`skills/`](../skills/): five consolidated Claude skills (planning, schematic capture, PCB layout, bring-up,
+documentation), each with KiCad and Altium sections and the hwkit commands and gates. They replace nineteen
+separate skills, which live on unchanged as reference files. The open item from 2026-12-02 (consolidate into
+five) is closed.
+
 ## Milestones (each has an acceptance test)
 
 | # | Deliverable | Accepted when |
