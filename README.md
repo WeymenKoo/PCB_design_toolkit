@@ -32,6 +32,7 @@ the owner's style. The toolkit now comes first and the pilot board is a test cas
 |---|---|
 | M0 plan, standard, schematic checker | **Done** |
 | M1 full `check` (board, parity, fab) | In progress: `check-pcb` house-style rules done; DRC wrapper and parity next |
+| U1-U3 unified model, Altium read side, parity | Next (feasibility proven on an owner Altium project) |
 | M2 project template | In progress: `hwkit rules` (net classes, DRC rules, impedance) |
 | M3 schematic drafter | Planned |
 | M4 block library, `hwkit new` | Planned |

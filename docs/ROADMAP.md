@@ -56,6 +56,43 @@ does not try it. Readability comes from **blocks drawn once to the standard** an
 generator only places blocks on sheets and draws the short inter-block wiring and ports. A circuit with no block
 gets a block written first, reviewed once, then reused.
 
+## One tool, two CAD backends (owner, 2026-12-03)
+
+hwkit is one tool for KiCad and Altium. Nothing above the file format is written twice.
+
+| Layer | What lives there | Tool-specific? |
+|---|---|---|
+| Spec | `hwkit.toml`, `board.yaml`, `block.yaml`, `docs/STANDARD.md`, fab and stackup presets, impedance | No |
+| Model | `hwkit.model`: sheets, symbols, pins with connection points, wires, labels, ports, power ports; board footprints, pads, tracks, vias, zones, texts, rules | No |
+| Engine | `check-sch`, `check-pcb`, `check-parity`, `rules`, `new`, `place`: all operate on the model | No |
+| Backend | `hwkit.backends.kicad` (own S-expression reader/writer, `kicad-cli` for ERC/DRC/PDF) and `hwkit.backends.altium` (altium-monkey for SchDoc/PcbDoc/PrjPcb) | Yes |
+
+Decisions:
+- **Checks first, generation second, per backend.** Reading is trusted; writing is not until the real tool reopens the file.
+- **A block is native per tool, bound by one `block.yaml`.** The owner's Altium sheets (TPS5450 buck, LM5146 buck, e-fuse)
+  and KiCad sheets (FoC) are the block sources. A block may exist in one tool or both; where both exist,
+  `check-parity` must prove the two sheets are the same circuit. No automatic KiCad-to-Altium drawing conversion:
+  symbols and libraries differ, and converted sheets are what the owner rejected in the pilot.
+- **Altium has no headless mode.** hwkit's own checks and parity run anywhere; Altium ERC/DRC and output jobs run only
+  on the owner's Windows machine with Altium open. Every Altium milestone therefore ends with an owner-side open-and-check.
+- **altium-monkey is AGPL-3.0**, hwkit core is not tied to it: the Altium backend is an optional install, imported
+  only when an Altium file is given. Pin its version (date-versioned, near-daily releases).
+
+Feasibility (2026-12-03, altium-monkey 2026.11.26, Linux, no Altium): the owner's Power Board Rev3 project loads and
+compiles to 129 components and 279 nets; a sheet exposes pin connection points, wire vertices, power ports and net
+labels (everything `check-sch` needs); the PcbDoc exposes 2434 tracks, 612 vias, 20 net classes and 46 rules.
+
+| # | Deliverable | Accepted when |
+|---|---|---|
+| U1 | `hwkit.model` + KiCad backend refactor (no behaviour change) | All existing tests pass unchanged through the model |
+| U2 | Altium backend, read side: `check-sch`, `check-pcb`, `profile` on `.PrjPcb` | Runs on all 9 of the owner's Altium project folders; thresholds recalibrated on them (Altium is most of the owner's work) |
+| U3 | `check-parity` on the shared netlist shape, within a project and across tools | 0 false mismatches on Power Board Rev3 and FoC |
+| U4 | `hwkit rules --tool altium`: net classes, width/gap/clearance rules, stackup | Owner opens the copy in Altium: rules present, DRC runs |
+| U5 | Block library harvested from the owner's sheets in both tools; `hwkit new --tool kicad|altium` | Same `board.yaml` gives a KiCad project and an Altium project with identical netlists |
+| U6 | Placement with local layout in both backends | KiCad: automated gate. Altium: owner opens the copy, components and local routes present |
+
+U1-U3 come before M3. M4 and M5 become U5 and U6.
+
 ## Milestones (each has an acceptance test)
 
 | # | Deliverable | Accepted when |
