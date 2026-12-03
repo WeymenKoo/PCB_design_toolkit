@@ -1,5 +1,0 @@
-# JLCPCB no-surcharge floors (capabilities page read 2026-12-02); pins the router so it never escalates to costly vias
-via_diameter = 0.45
-via_drill = 0.20
-clearance = 0.127
-track_width = 0.127

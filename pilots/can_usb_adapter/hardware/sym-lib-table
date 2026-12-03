@@ -1,3 +1,0 @@
-(sym_lib_table
-  (lib (name "hwkit")(type "KiCad")(uri "${KIPRJMOD}/can_usb_adapter_symbols.kicad_sym")(options "")(descr "project symbols drawn by hwkit"))
-)

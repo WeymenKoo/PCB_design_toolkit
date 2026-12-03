@@ -1,0 +1,57 @@
+# Layout and routing
+
+## Rules he stated
+- `[stated]` Deliberate look: aligned parts, one common pitch for parallel traces (pairs excepted), evenly spaced
+  vias, no needless loops. 0/45/90 degrees.
+- `[stated]` 0402 minimum, rework-friendly spacing, single-sided assembly where possible, LEDs on every board,
+  enclosure in mind, test points on the declared side labelled with the net name.
+- `[stated]` Preview before routing; approve in stages: placement, critical nets, rest. DRC after every stage,
+  counts reported honestly. Never call a board fab-ready.
+- `[stated]` Mixed-signal references he chose: ThunderScope, LibreVNA. One GND net, solid ground next to every
+  signal layer, power islands, ~85 % ground stitching, net classes by name pattern.
+
+## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
+
+| metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |
+|---|---|---|---|
+| layers | 6 | 4 | 4 |
+| size_mm | (70.0, 70.0) | (59.6, 52.9) | (126.0, 54.0) |
+| parts | 212 | 64 | 220 |
+| smallest_passive | 0402 | 0402 | 0402 |
+| passive_sizes | {'0402': 54, '0805': 29, '0603': 21, '1210': 12, '2512': 3} | {'0603': 12, '0805': 6, '0402': 4} | {'0402': 92, '0603': 12, '0805': 10} |
+| handsolder_share | 0.32 | 1.0 | 0.0 |
+| bottom_parts | 33 | 9 | 0 |
+| testpoints | 38 | 12 | 34 |
+| testpoints_bottom | 0 | 10 | 34 |
+| testpoints_labelled | 0 | 0 | 34 |
+| via_sizes | {'0.55/0.25': 344} | {'0.6/0.3': 86} | {'0.45/0.2': 489} |
+| signal_width | 0.2 | 0.2 | 0.15 |
+| top3_width_share | 0.96 | 0.97 | 0.98 |
+| angle_45_90_share | 1.0 | 1.0 | 0.953 |
+
+(Third column is pilot 1, generated, for contrast.)
+
+Read-out:
+- His routing is **100 % on 0/45/90** with **96-97 % of segments on three widths**; signal 0.2 mm, power 0.3-1.0 mm.
+  Router output (95 % on 45/90) is the visible "machine" tell.
+- One via size per board (0.55/0.25 on PCBWay boards, 0.6/0.3 on the heart).
+- His boards do put parts on the bottom (FoC 33, heart 9) and test points on top (FoC) without net labels: these
+  are project choices, see `03_dislikes.md`.
+
+## Layout checks `[tools/hwkit check-pcb]`
+
+| Id | Level | Rule |
+|---|---|---|
+| `min-passive` | REQ | Passives 0402 or larger |
+| `via-fab`, `track-fab` | REQ | At or above the fab floor (JLCPCB 0.45/0.2 via, 0.09 track) |
+| `tp-side`, `tp-labelled`, `assembly` | project choice | As declared in `hwkit.toml` |
+| `leds` | REC | At least power + status |
+| `via-set` | REC | One or two via sizes |
+| `width-set` | REC | Top three widths ≥ 90 % of segments |
+| `angles` | REC | ≥ 99 % of segments on 0/45/90 |
+
+## Placement and routing order that worked `[learned 2026-12-03]`
+- Placement: connectors on edges and ICs from a floorplan a person decides; decoupling, crystal network and series
+  terminations next to their pin; pull-ups, LED resistors and test points at the far end of the net.
+- Routing: IC fan-out stubs → plane vias → signals → cleanup. Reserve fine-pitch exits before anything else.
+- Choose the routing grid from the finest pad pitch. Fill zones only on a saved, reloaded board.

@@ -1,3 +1,0 @@
-(fp_lib_table
-  (lib (name "MPD")(type "KiCad")(uri "${KIPRJMOD}/MPD.pretty")(options "")(descr "MPD project footprints"))
-)
