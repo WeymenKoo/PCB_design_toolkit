@@ -1,65 +1,48 @@
-# Instructions for AI agents working in this repository
+# Instructions for Claude: Weymen's PCB almanac
 
-**Read `docs/ROADMAP.md` first.** The toolkit (`hwkit/`) is the product; the pilot board is a frozen test case.
-Every change lands as a reusable tool, rule or block with a test. No board-specific tuning without a reusable result.
-Schematic output must pass `python3 -m hwkit check-sch` with 0 required failures; never generate label-per-pin sheets.
+This repository is a reference, not a product. It records how Weymen Koo designs PCBs, and it holds the Claude
+skills that apply that knowledge. Every PCB project reads it first and writes back to it last.
 
-This repository is an AI-run experiment (see README.md). Claude writes the tooling; the owner,
-Weymen Koo, sets goals, reviews and does final board polish. Read this file first, then the
-pilot's context files before touching anything.
+## Before PCB work (any project, any tool)
 
-## Where the context lives
+1. Read `almanac/00_how_to_use.md`, then `01_profile.md`, `02_likes.md`, `03_dislikes.md`.
+2. Read the almanac file for the stage you are in (schematic `04`, layout `05`, parts and fab `06`, checks `07`,
+   books `10`).
+3. Use the matching skill from `skills/`: hw-1 planning, hw-2 schematic, hw-3 layout, hw-4 bring-up, hw-5 docs,
+   hw-6 mechanical, hw-7 fab and ordering, hw-8 connectors and harnesses. If the skills are installed in Claude, the
+   installed copy should be the same text; if they differ, this repository wins.
+4. Anything in `03_dislikes.md` is never produced again without asking him first.
 
-- `docs/ROADMAP.md` - plan and milestones. `docs/STANDARD.md` - the owner's schematic rules in checkable form.
-- `hwkit/` - the toolkit. `tests/` - its tests (`python3 -m pytest -q tests`).
-- `pilots/can_usb_adapter/` - pilot 2, the board built end to end by `python3 -m hwkit build`. Its README holds
-  assumptions, sources and open items. Blocks live in `hwkit/blocks/`; a block states its sources in its docstring.
-- `pilots/multiprotocol_debugger/` - pilot 1, frozen at r7 as a regression case.
-  - `README.md` - what it is, status, how to regenerate everything.
-  - `docs/03_session_log.md` - what happened, in order, including the owner's instructions.
-  - `docs/02_decisions.md` - every design decision and why. Do not reverse one silently.
-  - `docs/04_status_and_open_items.md` - what is done, what is broken, what is next.
-  - `docs/05_toolkit_lessons.md` - what worked and failed in the automation. Read before writing tooling.
-  - `docs/06_environment.md` - tool versions, sandbox limits and workarounds.
+## Learning: what to record during a project
 
-## Authority (owner, 2026-12-02)
+Record, with the date, in the almanac file it belongs to:
+- **He states a preference or a rule** → `[stated]` in `02_likes.md` (or the stage file). His words, short.
+- **He rejects or corrects an output** → `[rejected]` in `03_dislikes.md`: what was produced, what he said, what he
+  wants instead. A correction that reverses an older entry: keep the old line, mark it `superseded by <date>`.
+- **He finishes a board of his own** (his routing, his schematic) → measure it and add a `[measured]` row:
+  `python3 -m hwkit profile <board.kicad_pcb>` and `python3 -m hwkit check-sch <root.kicad_sch>` from `tools/`.
+  Altium: read with altium-monkey and record the same numbers. Store numbers only, never his files.
+- **A part works on a built board** → add it to `06_parts_fab_stackup.md` with its LCSC number.
+- **Something failed or worked in the process** → `[learned]` in `08_lessons.md`, with evidence.
+- **Every project** → one entry in `09_projects.md`: what it was, what it taught, where its files live.
+- **He writes a new note in his logbook** that a skill should use → copy it into that skill's `references/notes/`
+  and add a line to the skill's notes table.
 
-- Claude makes all design decisions for this project and records them in the decision log.
-- Ask the owner only about things that affect their account, local files or machines.
-- No questions between the high-level requirements and the final product. Deliverables on the repo README: schematic PDF and PCB layout preview.
-- Other agent sessions also push here: fetch before every push, work on a branch, merge by pull request.
+Do not record: guesses about what he likes, your suggestions he did not adopt, anything from one board applied as a
+house rule (that is a project choice), secrets, company-internal processes, colleagues' names, his private files or
+copyrighted PDFs (public repo).
 
-## Owner preferences (stated by the owner)
+## Writing back
 
-- Be critical and constructive. Be very concise on technical work; conversational otherwise.
-- Fab: JLCPCB PCBA. Smallest R/C size 0402. Rework-friendly spacing. Single-sided assembly where possible.
-- Wants a layout preview before any routing, and staged approval (placement, critical nets, rest).
-- Routing must look deliberate: aligned parts, parallel traces at one common pitch (except
-  differential pairs), vias evenly spaced from neighbouring nets, no needless loops.
-- Test-point side/labels, assembly sides and schematic notation are per-project choices, declared in the
-  project's `hwkit.toml` (house default: bottom, labelled with the net name, single-sided).
-- Debug, status and power LEDs on every board. Design with an enclosure in mind.
-- Schematic readability is not required if the circuit is functionally what the datasheets say.
-  (A human-readable drafting stage is a toolkit goal, not a pilot blocker.)
-- Goal is capability, not imitation: open tools that do what PCAN/IXXAT/Segger do are fine;
-  matching their software is not a goal.
+1. `git fetch`, branch from `main` (`update/<project>-<date>`), edit, one line in `CHANGELOG.md`.
+2. Keep entries short; merge duplicates instead of adding near-copies. Stated beats measured beats learned.
+3. If a skill's method changed (not just a fact), edit `skills/<skill>/SKILL.md` and say so in the changelog; he
+   re-adds the skill in Claude himself.
+4. Open a pull request and merge it (other sessions push here too). Never force-push `main`.
 
-## House engineering rules (from the owner's hw-design-flow and hv-insulation skills)
+## Layout of the repository
 
-- Ask for requirements, do not invent them. State assumptions in one block if told to proceed.
-- Stages in order: napkin calcs, SPICE (where useful), parts search, power/thermal, BoM consolidation,
-  schematic review, layout. Each ends with a checkpoint.
-- Every number gets a source (datasheet section, app note, standard). Read pinouts from the PDF,
-  never from memory: on this pilot memory got ISO1042 pin 11 wrong.
-- Failure-mode checks: clamp sets the ceiling, gate charge vs driver, OCP that cannot trip,
-  shared boot/debug pins (BOOT0 shared with CAN RX cost the owner a revision), analog supply
-  isolation, hardware E-stop.
-- Isolation spacing comes from IEC 60664-1 via the calculator in
-  `pilots/multiprotocol_debugger/tools/iec60664_calc.py`, cross-checked with IPC-2221B, times 1.2 for fab tolerance.
-
-## Working rules
-
-- Never hand-write coordinates into `.kicad_pcb`. Geometry comes from scripts so it is reproducible.
-- Work on copies (`*_auto_rN.kicad_pcb`); never overwrite the owner's hand-edited board.
-- Every layout stage ends with DRC; report counts honestly. Never call a board fab-ready.
-- Vendor datasheet PDFs are not committed (public repo). Fetch them using `docs/datasheets.md`.
+- `almanac/`: the knowledge. `skills/`: the eight Claude skills, with his notes under `references/notes/`.
+  `tools/`: optional helpers (hwkit: checkers that measure his style, the schematic drafter, rules and placement;
+  run from `tools/` with `python3 -m hwkit`).
+- Branch `archive/toolkit-v0.1`: the earlier toolkit project with both pilots' full files and logs.

@@ -54,9 +54,19 @@ never hand-type coordinates into `.kicad_pcb`; never overwrite the user's hand-e
 Routing stays manual. altium-monkey reads PcbDoc (tracks, vias, pads, net classes, rules) for audits and can add
 vias/tracks to a **copy** (stitching); the user reopens it in Altium and runs DRC before anything is believed.
 Rules are delivered as a list to apply until rule writing is proven (roadmap U4).
+## His notes: layout
+
+His own notes, copied from his EE logbook. Open the one that answers the question in hand.
+
+| Note | Quick answer |
+|---|---|
+| `references/notes/ipc-2221-trace-width.md` | IPC-2221 sets trace width from current and allowable temperature rise. Use a calculator; check whether the trace is internal or external. |
+| `references/notes/ferrite-bead-placement.md` | A ferrite bead is a frequency-dependent resistor, not an inductor. Position on the cable does matter — put it where the noise is being coupled off. |
+| `references/notes/capacitive-grounding-and-ac-coupling.md` | A capacitor between two grounds shorts them together at high frequency while keeping them DC-isolated. |
+
 ## Old skill names
 
-These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+These skills (hw-1 to hw-8) replace nineteen older ones. If a reference file says "load skill X", open it here instead:
 hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
 altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →

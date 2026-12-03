@@ -51,9 +51,52 @@ writing through altium-monkey is not yet proven).
 ## Output
 
 Markdown by default. A design record to keep → hw-5-docs (reference deck or doc).
+## His notes: component and power design (by question)
+
+His own notes, copied from his EE logbook. Open the one that answers the question in hand.
+
+| Note | Quick answer |
+|---|---|
+| `references/notes/power-topology-selection.md` | Vout < Vin and efficiency matters → buck. Vout > Vin → boost. Small step-down, low noise, low current → LDO. |
+| `references/notes/synchronous-buck-converter.md` | Replace the freewheeling diode with a second FET to kill the diode drop. Switching frequency is the central trade: low fsw is efficient but needs bigger L and C. |
+| `references/notes/mosfet-power-losses.md` | Two buckets: conduction loss (I²·Rds(on), dominant at high current and low frequency) and switching loss (dominant at high frequency). Turn-on and turn-off are calculated separately. |
+| `references/notes/mosfet-ideal-diode-oring.md` | Replace an ORing Schottky with an N-channel MOSFET plus a controller. You lose the forward drop and the heatsink, you gain a control IC and some complexity. |
+| `references/notes/hot-swap-circuit-design.md` | Controls inrush when a board is connected to a live bus by ramping a series FET on slowly. The FET must survive that ramp inside its safe operating area. |
+| `references/notes/current-sense-topologies.md` | High-side sensing sees load current and catches shorts to ground but needs a common-mode-capable amplifier. Low-side is simpler but puts impedance in the ground return. |
+| `references/notes/fuse-selection-and-derating.md` | Pick trip time from what the load can survive, then derate current rating for ambient temperature. And ask first whether a fuse is the right answer at all. |
+| `references/notes/tvs-diode-key-specifications.md` | Set VRWM above your max operating voltage, IPP above your surge current, and VCLAMP below the protected part's absolute maximum. Those three, in that order. |
+| `references/notes/ceramic-capacitor-dielectric-codes.md` | C0G/NP0 = stable and low value, use for timing and precision. X7R/X7S = high value per volume but drifts with voltage, temperature and age — decoupling and bulk only. |
+| `references/notes/resistor-power-derating.md` | Spec a resistor rated for at least 1.5–2x the calculated dissipation, then check the manufacturer's temperature derating curve at your actual ambient. |
+| `references/notes/pulse-withstanding-resistors.md` | Laser-trimmed resistors that survive short high-energy pulses. Use them where inrush dumps energy into a small package — soft-start on a hot-swap, for example. |
+| `references/notes/voltage-divider-sizing.md` | Vout = Vin × R2/(R1+R2). Keep the pair in roughly 1k–100k: small enough that the load doesn't shift it, large enough that you aren't burning current. |
+| `references/notes/decoupling-capacitor-selection.md` | One capacitor per power pin, roughly 10 nF–1 µF, placed as close to the pin as physically possible. Add bulk electrolytic separately for load steps. |
+| `references/notes/through-hole-vs-surface-mount.md` | THT for high power, rework, and things you expect to break or swap. SMD for density, cost, assembly, and everything else. |
+| `references/notes/scope-creep.md` | A feature or modification introduced after the design cycle started — outside the original scope. Usually said as a warning. |
+| `references/notes/lm5069.md` | Hot-swap controller used for the Project Z power board inrush design. Sets soft-start ramp, current limit, and UVLO around an external series FET. |
+| `references/notes/isl8117a.md` | Synchronous buck controller used for the AeroDesign 16.4 V to 5 V power module. Switching frequency set by a resistor from RT to GND. |
+| `references/notes/ina214.md` | Current-sense amplifier used with a 0.5 mΩ shunt on the Power Monitor CAN board. |
+| `references/notes/mcp2551.md` | CAN transceiver on the Power Monitor CAN board. |
+| `references/notes/bno055.md` | 9-axis IMU used on the Simple Flight Controller. Onboard fusion outputs orientation directly. |
+
+### Worked examples from his FoC motor controller (read before a similar block)
+
+| Note | Use it for |
+|---|---|
+| `references/notes/motor-controller-input-protection-summary.md` | 60 V input protection, LM5069 hot-swap sizing, why two-stage TVS was ruled out |
+| `references/notes/esd-protection-design-notes.md` | TVS placement rules: before the ORing diode, return to chassis, reference rail = protected rail |
+| `references/notes/estop-design-summary.md` | Four-tier hardware e-stop on one signal, power sequencing, re-arm conditions |
+| `references/notes/inverter-stage-review-summary.md` | MOSFET napkin analysis, DRV8323 gate-drive settings, gate turn-off diode choice |
+| `references/notes/bulk-capacitance-summary.md` | DC-link bulk capacitance from ripple current, ESR and frequency |
+| `references/notes/brake-chopper-analysis.md` | When regeneration needs a brake chopper and when the bus can absorb it |
+| `references/notes/stm32g431-pin-assignment.md` | MCU pin assignment method and cautions |
+| `references/notes/foc-can-si-review-and-node-id.md` | CAN/SPI signal-integrity review, CAN node ID by resistor-divider strap |
+
+Component selection in his own guide (requirements, constraints, goals; package choice; JLCPCB Basic vs Extended):
+`../hw-7-fab-order/references/how-to-altium-aerodesign.md`, section "Component Selection".
+
 ## Old skill names
 
-These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+These skills (hw-1 to hw-8) replace nineteen older ones. If a reference file says "load skill X", open it here instead:
 hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
 altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →

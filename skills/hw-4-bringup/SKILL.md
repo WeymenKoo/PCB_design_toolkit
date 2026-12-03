@@ -40,9 +40,21 @@ Sheet or CSV beside the project; it becomes the evidence for the next revision.
 
 Tool-agnostic. Test-point names come from the board (`hwkit` labels them with the net name on the declared side);
 export the list with `kicad-cli pcb export pos` or Altium's test-point report.
+## His notes: test
+
+His own notes, copied from his EE logbook. Open the one that answers the question in hand.
+
+| Note | Quick answer |
+|---|---|
+| `references/notes/esd-test-setup-notes.md` | Grounding a metallic housing can make ESD results worse, not better. Test both configurations before assuming. |
+
+Debugging habits from his co-op work (`almanac/07_engineering_checks.md`): verify the measurement chain before
+believing a reading; when a protection part fails to protect, compare the RC time constants of the protection
+network and the part it protects.
+
 ## Old skill names
 
-These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+These skills (hw-1 to hw-8) replace nineteen older ones. If a reference file says "load skill X", open it here instead:
 hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
 altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →

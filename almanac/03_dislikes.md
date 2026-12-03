@@ -22,3 +22,14 @@ Each entry: what was produced, what he said, what he wants instead. Permanent un
 ## Things he tolerates but does not like
 - `[stated 2026-11-27]` A label-per-pin schematic was accepted for pilot 1 to move fast, then rejected as a
   toolkit output. Do not take an earlier acceptance as approval of the style.
+
+## Clarification `[2026-12-03]`
+His checklist asks for a **net label on every net**. That is naming every net on its wire, which he wants. What he
+rejected is pins joined to their nets **only** through labels, with no wiring. Both statements stand.
+
+## From his own retrospectives `[stated, UBC AeroDesign show-and-tell]`
+- **A fuse as a single point of failure in a flight-critical power path**, with an arbitrary trip time (Wiring Hub,
+  Littelfuse 0297005). Ask first whether the failure introduced is worse than the one prevented; prefer resettable
+  electronic limiting.
+- **Hardware without risk mitigation, FMEA, a system test plan, or validation**, and custom hardware that other
+  subteams were not brought along on.
