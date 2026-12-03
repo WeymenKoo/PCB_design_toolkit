@@ -10,6 +10,11 @@
 | Workbook | Cloud sandbox | openpyxl + LibreOffice recalculation |
 | Project files | Owner's Google Drive folder `Documents/Project/01 Hardware/Multiprotocol_Debugger` | Synced by copying from the sandbox |
 
+| Router (r4) | Cloud sandbox | KiCadRoutingTools v0.17.4 cloned from GitHub (MIT); `python3 build_router.py` built the Rust module from source in 40 s; needs scipy and shapely |
+| Headless DRC | Cloud sandbox | `pcbnew.WriteDRCReport` in KiCad 7 (`gen/drc7.py`) |
+
+KiCad 7 libraries: `apt-get install kicad-footprints kicad-symbols` (needed by `gen_pcb.py` and `gen_sch.py`).
+
 ## Datasheet fetching
 
 - `curl` to ti.com, st.com, raspberrypi.com, we-online.com fails from both the container and the device shell (egress allowlist).

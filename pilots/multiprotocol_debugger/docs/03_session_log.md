@@ -52,3 +52,5 @@ Chronological record of the design conversation (claude.ai project "Random Proje
 
 31. Owner: "the goal of this pilot is to improve the PCB design tool... this project should be used to test and iterate on the tooling."
 32. Placement variant e tried (RP2040 at the gateway): 78 unconnected, rejected. `diag_alone.py` showed most failing nets route when taken first, so the floorplan diagnosis was wrong; the router's lack of rip-up is the limit.
+33. Owner: "continue, keep in mind there is no constraint on board size, just that it has to be around that big and you get full design freedom for this. Obviously consider the potential end user."
+34. KiCadRoutingTools evaluated. First results looked better than they were: "2 unconnected" hid 58 shorts, because the router does not see tracks in a board re-saved by pcbnew 7. Found by adding a headless DRC (`drc7.py`). Pipeline rebuilt so router steps never read a re-saved board. Result r4: 13 unconnected, no clearance, isolation or keep-out violations (KiCad 7 DRC).

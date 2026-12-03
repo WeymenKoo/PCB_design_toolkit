@@ -29,6 +29,22 @@ class Router:
                     for l, i, j in cells: s.cu[l][j * s.nx + i] = n
                     s.padcells.setdefault(n, []).append((fp.GetReference() + "." + p.GetNumber(), cells, ctr))
                     fc = fp.GetPosition(); s.fpc[fp.GetReference()] = (TOMM(fc.x), TOMM(fc.y))
+    def load_existing(s):
+        """Mark tracks and vias already on the board (e.g. from an external router) so later passes route around them."""
+        LY = {pcbnew.F_Cu: 0, pcbnew.B_Cu: 1}; nt = nv = 0
+        for t in s.b.GetTracks():
+            name = t.GetNetname()
+            if not name: continue
+            n = s.net(name)
+            if t.GetClass() == "PCB_VIA":
+                q = t.GetPosition(); i, j = int(round(TOMM(q.x) / G)), int(round(TOMM(q.y) / G)); nv += 1
+                for l in (0, 1):
+                    s._disc(n, i, j, l, TOMM(t.GetWidth()) / 2)
+                    if 0 <= i < s.nx and 0 <= j < s.ny: s.cu[l][j * s.nx + i] = n; s.tree.setdefault(n, set()).add((l, i, j))
+            elif t.GetLayer() in LY:
+                a, b2 = t.GetStart(), t.GetEnd(); nt += 1
+                s.tree.setdefault(n, set()).update(s._markline(n, LY[t.GetLayer()], (TOMM(a.x), TOMM(a.y)), (TOMM(b2.x), TOMM(b2.y)), TOMM(t.GetWidth())))
+        return nt, nv
     def net(s, name):
         if name not in s.nid: s.nid[name] = len(s.nid); s.names[s.nid[name]] = name
         return s.nid[name]

@@ -1,4 +1,4 @@
-# Status and open items (2026-12-02, after r3)
+# Status and open items (2026-12-03, after r4)
 
 ## Stage status
 
@@ -11,29 +11,32 @@
 | Power / thermal | Done, estimates flagged | Worst case 493 mA of 500 mA |
 | Schematic | Done | 220 parts, 123 nets; KiCad netlist == `gen/netlist_expected.json` |
 | Placement | Approved by owner (v2) | `hardware/kicad/MPD_place_a.kicad_pcb`, `images/placement_v2.png` |
-| Routing | **In progress, r3: 54 unconnected** | `hardware/kicad/MPD_auto_r3.kicad_pcb`, `images/routing_r3.png` |
+| Routing | **In progress, r4: 13 unconnected, rule-clean otherwise** | `hardware/kicad/MPD_auto_r4.kicad_pcb`, `images/routing_r4.png` |
 | Firmware | Not started | `firmware/README.md` |
 | Enclosure | Not started | |
 | Independent review | Not started | |
 
-## r3 result (2026-12-02, KiCad 7.0.11 ratsnest in the sandbox; full KiCad 10 DRC not yet run on r3)
+## r4 result (2026-12-03, KiCad 7.0.11 headless DRC with project rules; KiCad 10 DRC not yet run)
 
-| Measure | r2 | r3 |
-|---|---|---|
-| Unconnected (KiCad ratsnest) | 70 | **54** |
-| Plane fan-out failures | not logged | 9 (+3V3) |
-| Signal nets failed | about 29 | 17 |
-| Differential pairs coupled | 2 of 6 | 2 of 6 (no change) |
-| Vias | 0.6 / 0.3 mm | 0.45 / 0.2 mm |
-| Schematic netlist vs database | 0 diffs | 0 diffs |
+| Measure | r2 | r3 | r4 |
+|---|---|---|---|
+| Router | own lattice | own lattice | KiCadRoutingTools + own finishing |
+| Unconnected | 70 | 54 | **13** |
+| Clearance violations | 4 (KiCad 10) | 4 | **0** |
+| Isolation (4 mm) and keep-out violations | 0 | 0 | **0** |
+| Copper to edge | 14 | 14 | 14 |
+| Dangling tracks | 14 | 15 | 0 |
+| Run time | ~3 min | ~4 min | ~2 min |
 
-Still open on r3: `+1V1`, `VBUS`, `ST_USB_DM`, `SEC1_A/B`, `QSPI_SD1`, `CAN1/2_SILENT`, `LED_RX_A`, and nine `DBG_*` nets
-(RP2040 to the debug isolators). Clearance, edge, hole and mask counts are unknown until KiCad 10 DRC runs.
+What is still open on r4: all at the RP2040 (U2). Pads 2, 13, 17, 28 (`DBG_UART_TX`, `DBG_SWDIO_OE_N`, `DBG_TDO`, `DBG_AUX2`),
+`DBG_UART_RX`, `+1V1` pads 45 and 50, and plane vias for a few `+3V3` / `GND` pads beside it (R16 and neighbours).
+The 14 edge items are no-net shell pads of the slide switches and JST-GH mounting pads at the board edge.
 
-**Diagnosis (corrected 2026-12-03).** The first reading was "floorplan limit in the USB block". Moving the RP2040 to
-the gateway (variant e) made it worse (78), and `gen/diag_alone.py` shows 13 of 15 persistently failing nets route
-cleanly when they go first. So the placement has the capacity; the router does not find it, because it routes in a
-fixed order and cannot rip up. Two nets (`DBG_SWDIO_OE_N`, `QSPI_SD1`) fail even early: likely RP2040 pad-escape geometry.
+**Diagnosis.** With rip-up the board routes except for the RP2040 QFN-56 escape. Its decoupling and series parts sit
+too close for every pad to get out and for every power pad to get a via. Board size is free (decision 44), so the
+fix is room around U2, not more router work.
+
+Not checked: KiCad 10 DRC, differential-pair coupling and length, return paths, anything on the look of the routing.
 
 ## r2 DRC for reference (KiCad 10.0.6)
 
@@ -52,11 +55,11 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 
 ## Next steps (Claude decides, decision 29)
 
-1. Try KiCadRoutingTools (open-source A* router with rip-up, CLI) on `MPD_place_a`; compare unconnected count with r3.
-2. If it cannot hold the owner's look or the isolation rules: give `route.py` removable occupancy and negotiated rip-up.
-3. Fix the two pad-escape failures at the RP2040 (QFN breakout template).
-4. Breakout templates for the four uncoupled pairs.
-5. KiCad 10 DRC; loop until unconnected = 0 and clearance = 0. Then aesthetics, stitching, silkscreen.
+1. Give the RP2040 room: escape halo around U2 and a wider USB block (board may grow a few mm), then rerun `gen/route_krt.sh`. Target 0 unconnected.
+2. Move the slide switches and JST-GH so their pads clear the edge by 0.2 mm, or confirm the footprints are edge-mount by design.
+3. Differential pairs: route USB and CAN pairs with the router's pair tool (`route_diff.py`) before the single-ended pass.
+4. KiCad 10 DRC on the owner's machine (needs a connected folder) or a KiCad 10 build in the sandbox.
+5. Ground stitching per domain, bottom silkscreen check, aesthetic pass.
 6. Close O-6, O-12, O-4. Then Gerbers/BoM/CPL, enclosure, independent review, bring-up plan.
 
 ## Open items
@@ -78,4 +81,6 @@ uncoupled routing (USB at connector, RP2040 side, both CAN pairs); loops around 
 | O-13 | PROBE position gives ~3.0 V, not 3.3 V; silkscreen it | Low |
 | O-14 | SLCAN support in CAN firmware (for DroneCAN GUI Tool on macOS) | Medium |
 | O-15 | ~~Schematic PDF in docs is the 190-part version~~ Regenerated 12-02 (220 parts, 7 pages) | Closed |
-| O-16 | r3 has had no KiCad 10 DRC; only the KiCad 7 ratsnest count | Medium |
+| O-16 | r4 checked with KiCad 7 DRC only; KiCad 10 DRC outstanding | Medium |
+| O-17 | Routing no longer follows the fixed-pitch look (decision 40) | Low |
+| O-18 | KiCadRoutingTools is an external dependency at a moving version (v0.17.4 used); pin a commit in the toolkit | Medium |
