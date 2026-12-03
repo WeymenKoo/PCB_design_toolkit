@@ -12,7 +12,9 @@ pilot's context files before touching anything.
 
 - `docs/ROADMAP.md` - plan and milestones. `docs/STANDARD.md` - the owner's schematic rules in checkable form.
 - `hwkit/` - the toolkit. `tests/` - its tests (`python3 -m pytest -q tests`).
-- `pilots/multiprotocol_debugger/` - the pilot project, frozen at r7 as a regression case.
+- `pilots/can_usb_adapter/` - pilot 2, the board built end to end by `python3 -m hwkit build`. Its README holds
+  assumptions, sources and open items. Blocks live in `hwkit/blocks/`; a block states its sources in its docstring.
+- `pilots/multiprotocol_debugger/` - pilot 1, frozen at r7 as a regression case.
   - `README.md` - what it is, status, how to regenerate everything.
   - `docs/03_session_log.md` - what happened, in order, including the owner's instructions.
   - `docs/02_decisions.md` - every design decision and why. Do not reverse one silently.

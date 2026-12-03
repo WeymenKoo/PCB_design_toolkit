@@ -93,6 +93,13 @@ labels (everything `check-sch` needs); the PcbDoc exposes 2434 tracks, 612 vias,
 
 U1-U3 come before M3. M4 and M5 become U5 and U6.
 
+## Progress (2026-12-03, pilot 2)
+
+`hwkit build` takes `pilots/can_usb_adapter/board.py` from blocks to a checked KiCad project: drafter (M3), four
+blocks (M4), placement with local layout (first half of M5). Still to do before "ready to route" is met in full:
+KiCad ERC in the loop (needs KiCad 8+), schematic-vs-board parity, block layout snippets instead of rule-placed
+satellites, placement on a common grid, silkscreen. Routing stays out of scope except as an optional draft.
+
 ## Milestones (each has an acceptance test)
 
 | # | Deliverable | Accepted when |

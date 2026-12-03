@@ -1,0 +1,47 @@
+Ref,Value,Footprint,LCSC,MPN,Fitted
+C201,4.7n,C_0603_1608Metric,,,yes
+C202,2.2u,C_0603_1608Metric,,,yes
+C203,10u,C_0805_2012Metric,,,yes
+C204,100n,C_0402_1005Metric,,,yes
+C301,100n,C_0402_1005Metric,,,yes
+C302,4.7u,C_0603_1608Metric,,,yes
+C303,100n,C_0402_1005Metric,,,yes
+C304,100n,C_0402_1005Metric,,,yes
+C305,1u,C_0402_1005Metric,,,yes
+C306,15p,C_0402_1005Metric,,,yes
+C307,15p,C_0402_1005Metric,,,yes
+C308,100n,C_0402_1005Metric,,,yes
+C401,100n,C_0402_1005Metric,,,yes
+C402,2.2u,C_0603_1608Metric,,,yes
+C403,100n,C_0402_1005Metric,,,yes
+C404,4.7n,C_0603_1608Metric,,,yes
+D201,green,LED_0603_1608Metric,,,yes
+D301,green,LED_0603_1608Metric,,,yes
+D302,red,LED_0603_1608Metric,,,yes
+D303,blue,LED_0603_1608Metric,,,yes
+D401,NUP2105L,SOT-23,,,no
+J201,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,yes
+J301,SWD 1.27mm,PinHeader_2x05_P1.27mm_Vertical_SMD,,,yes
+J401,DE-9 plug (CiA 303-1),DSUB-9_Male_Horizontal_P2.77x2.84mm_EdgePinOffset4.94mm_Housed_MountingHolesOffset7.48mm,,,yes
+J402,JST-GH DroneCAN,JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,C20584968,SM04B-GHS-TB,yes
+R201,5.1k,R_0402_1005Metric,,,yes
+R202,5.1k,R_0402_1005Metric,,,yes
+R203,1M,R_0402_1005Metric,,,yes
+R204,1k,R_0402_1005Metric,,,yes
+R301,1k,R_0402_1005Metric,,,yes
+R302,1k,R_0402_1005Metric,,,yes
+R303,1k,R_0402_1005Metric,,,yes
+R304,10k,R_0402_1005Metric,,,yes
+R305,1k,R_0402_1005Metric,,,yes
+R401,1k,R_0402_1005Metric,,,yes
+R402,10k,R_0402_1005Metric,,,yes
+R403,60.4,R_0805_2012Metric,,,yes
+R404,60.4,R_0805_2012Metric,,,yes
+SW301,BOOT,SW_SPST_TL3342,,,yes
+SW401,LISTEN/NORMAL,SW_SPDT_PCM12,,,yes
+SW402,TERM ON/OFF,SW_SPDT_PCM12,,,yes
+U201,USBLC6-2SC6,SOT-23-6,C7519,,yes
+U202,LDL1117S33R,SOT-223-3_TabPin2,C435835,,yes
+U301,STM32G0B1CBT6,LQFP-48_7x7mm_P0.5mm,C2847904,,yes
+U401,TJA1051T/3,SOIC-8_3.9x4.9mm_P1.27mm,C38695,TJA1051T/3/1J,yes
+Y301,8MHz,Crystal_SMD_3225-4Pin_3.2x2.5mm,C2682775,X32258MOB4SI,yes

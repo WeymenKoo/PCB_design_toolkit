@@ -23,36 +23,58 @@ A personal KiCad 10 toolkit that turns the owner's repeatable PCB work into chec
 
 Plan and milestones: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
+## Latest result: CAN FD to USB adapter, schematic to "ready to route" in one command
+
+[`pilots/can_usb_adapter/`](pilots/can_usb_adapter/) is the first board built end to end by the toolkit
+(`python3 -m hwkit build pilots/can_usb_adapter/board.py`). **Ready to route, not fab-ready.**
+Schematic: [PDF](pilots/can_usb_adapter/docs/can_usb_adapter_schematic.pdf). Gates: [report](pilots/can_usb_adapter/docs/report.md).
+
+| MCU sheet | CAN sheet |
+|---|---|
+| ![MCU sheet](pilots/can_usb_adapter/docs/sch-3.png) | ![CAN sheet](pilots/can_usb_adapter/docs/sch-4.png) |
+
+![placement preview](pilots/can_usb_adapter/docs/layout_top.png)
+
+| Gate | Result |
+|---|---|
+| Drawn netlist equals intended netlist (KiCad's own netlister) | 29 nets, 0 mismatches |
+| Owner's standard, required rules | 0 failed |
+| Pins that reach their net only through a label | 5 % (owner's sheets 1-27 %, pilot 1 was 96 %) |
+| Footprints placed, courtyard overlaps, clearance errors | 58 of 58, 0, 0 |
+| Local layout | 34 part-to-pin tracks, 14 decoupling ground vias |
+| Routing, silkscreen, KiCad ERC, fab-confirmed impedance | Open |
+
 ## Status (2026-12-03)
 
 The plan was revised: the first pass spent too long tuning one board and its generated schematic was nothing like
-the owner's style. The toolkit now comes first and the pilot board is a test case.
+the owner's style. The toolkit now comes first and boards are test cases.
 
 | Milestone | State |
 |---|---|
 | M0 plan, standard, schematic checker | **Done** |
-| M1 full `check` (board, parity, fab) | In progress: `check-pcb` house-style rules done; DRC wrapper and parity next |
+| M1 full `check` (board, parity, fab) | `check-pcb`, netlist parity against KiCad, DRC wrapper done; schematic-vs-board parity next |
+| M2 project template | `hwkit rules` done (net classes, DRC rules, impedance); title block and front sheet come from the drafter |
+| M3 schematic drafter | **Working** (`hwkit/draft.py`): wired sheets, power ports, hierarchy; proven on pilot 2 |
+| M4 block library, `hwkit new` | 4 blocks (USB-C device, 3.3 V LDO, STM32G0B1 core, CAN FD port); `hwkit build` runs a board file |
+| M5 place and route | Placement with local layout **working** (`hwkit/place.py`); routing not started |
 | U1-U3 unified model, Altium read side, parity | Next (feasibility proven on an owner Altium project) |
-| M2 project template | In progress: `hwkit rules` (net classes, DRC rules, impedance) |
-| M3 schematic drafter | Planned |
-| M4 block library, `hwkit new` | Planned |
-| M5 place and route | Planned |
 | M6 local model | Planned |
 
-### Try the checker
+### Commands
 
 ```
+python3 -m hwkit build pilots/can_usb_adapter/board.py     # schematic, rules, placement, every gate, report
 python3 -m hwkit check-sch path/to/root.kicad_sch          # summary, exit code 1 if a required rule fails
 python3 -m hwkit check-pcb path/to/board.kicad_pcb         # layout house style (test points, sizes, angles)
 python3 -m hwkit profile a.kicad_pcb b.kicad_pcb           # metrics table to compare boards
 python3 -m hwkit init my_project/ && python3 -m hwkit rules my_project/x.kicad_pro   # choices, net classes, DRC rules, impedance
-python3 -m hwkit check-sch path/to/root.kicad_sch --json   # machine-readable
 python3 -m pytest -q tests                                 # tests
 ```
 
-Pure Python, no KiCad install needed, reads any KiCad version's schematic files.
+The checkers are pure Python and read any KiCad version's files. `build` needs KiCad's symbol and footprint
+libraries, `kicad-cli` and the `pcbnew` Python module (KiCad 7 or newer).
 
-### Pilot board (frozen as a test case)
+### Pilot 1 (frozen as a regression case)
 
 [`pilots/multiprotocol_debugger/`](pilots/multiprotocol_debugger/): an isolated USB debug tool with SWD/JTAG, USB-UART
 and two CAN FD channels. Frozen at routing pass r7: 3 connections open, **not fab-ready**. It will be rebuilt from blocks

@@ -46,6 +46,15 @@ def table(stack="jlc04161h-7628", cfg=None):
     return rows
 
 
+def width_for(net, cfg=None, stack="jlc04161h-7628"):
+    """Track width of the impedance class a net name falls in (confirmed value if recorded), else None."""
+    import fnmatch
+    for row in table(stack, cfg):
+        if any(fnmatch.fnmatch(net, p) for p in row["patterns"]):
+            return row["confirmed"]["width"] if row["confirmed"] else row["width"]
+    return None
+
+
 def _netclass(name, track, clearance, via=(0.45, 0.2), gap=None, color=None):
     return {"bus_width": 12, "clearance": clearance, "diff_pair_gap": gap or 0.2, "diff_pair_via_gap": gap or 0.25,
             "diff_pair_width": track, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1, "name": name,
