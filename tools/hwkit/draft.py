@@ -95,7 +95,7 @@ class Sheet:
         s.uuid = design.uid("sheet", name); s.parts, s.syms, s.powers = [], [], []
         s.edges = defaultdict(set)          # net -> unit edges {frozenset(cell, cell)}
         s.labels, s.ports, s.texts, s.ncs, s.junctions, s.notes = [], [], [], [], [], []
-        s._n = defaultdict(int); s.hard = set(); s.soft = set(); s.unrouted = []
+        s._n = defaultdict(int); s.hard = set(); s.soft = set(); s.unrouted = []; s.island = set(); s._inner = []
 
     # ----------------------------------------------------------------- placing
     def _pt(s, at):
@@ -167,10 +167,14 @@ class Sheet:
         elif isinstance(at, Pin): at.handled = True
         s.ports.append(dict(net=net, c=b, out=out, shape=shape)); return b
 
-    def label(s, net, at, stub=2, dir=None):
+    def label(s, net, at, stub=2, dir=None, island=False):
+        """Net label on a stub from `at`. island=True: the stub stays apart from the routed wiring of the net (a
+        connector pin joined by name, the way a person labels a connector); the drafter then labels the routed part too."""
         out = at.out if isinstance(at, Pin) else WORD[dir]
         a = s._pt(at); b = (a[0] + out[0] * stub * 2, a[1] + out[1] * stub * 2)
-        if stub: s.wire(net, at, (b[0] / 2, b[1] / 2))          # stub=0 puts the label on an existing wire
+        if stub:
+            before = set(s.edges[net]); s.wire(net, at, (b[0] / 2, b[1] / 2))
+            if island: s.island |= {(net, e) for e in s.edges[net] - before}          # stub=0 puts the label on an existing wire
         if isinstance(at, Pin): at.labelled = True
         s.labels.append(dict(net=net, c=b, out=out)); return b
 
@@ -292,11 +296,12 @@ class Sheet:
             for p in ps:                         # stacked pins are one node
                 if p.c in seen or p.handled: seen.add(p.c); continue
                 seen.add(p.c); todo.append(p)
-            tree = {c for e in s.edges[net] for c in e}
+            tree = {c for e in s.edges[net] if (net, e) not in s.island for c in e}
             if not tree and len({p.c for p in ps}) == 1: continue      # pins touch: no wire needed
             if not tree and todo:
                 p = todo.pop(0); a = p.c; b = (a[0] + p.out[0] * 2, a[1] + p.out[1] * 2)
-                s.wire(net, p, (b[0] / 2, b[1] / 2)); tree = {c for e in s.edges[net] for c in e}
+                s.wire(net, p, (b[0] / 2, b[1] / 2)); tree = {c for e in s.edges[net] if (net, e) not in s.island for c in e}
+                if any(n == net for n, _ in s.island): s._inner.append(net)      # routed part is labelled after all routing
             while todo:
                 occ = s._occ(); done = None
                 todo.sort(key=lambda p: min(abs(p.c[0] - t[0]) + abs(p.c[1] - t[1]) for t in tree))
@@ -308,6 +313,7 @@ class Sheet:
                 if done is None:
                     s.unrouted += [(net, repr(p)) for p in todo]; break
                 todo.remove(done)
+        s._label_inner()
         occ = s._occ(); pc = defaultdict(set)
         for p in s._all_pins(): pc[p.c].add(id(p.part))
         for w in s.powers: pc[w["c"]].add(id(w))
@@ -315,6 +321,29 @@ class Sheet:
             for net, dirs in o.items():
                 if len(dirs) + len(pc.get(c, ())) >= 3: s.junctions.append(c)
         return s
+
+    def _label_inner(s):
+        """Label the routed (non-island) wiring of nets whose connector pins are joined by name: at a wire end or
+        corner that no other net touches, so the label can never join two nets."""
+        busy = defaultdict(set)
+        for n, es in s.edges.items():
+            for e in es:
+                for c in e: busy[c].add(n)
+        for p in s._all_pins(): busy[p.c].add(p.net)
+        for l in s.labels + s.ports: busy[l["c"]].add(l["net"])
+        for net in s._inner:
+            nb = defaultdict(set)
+            for e in s.edges[net]:
+                if (net, e) in s.island: continue
+                a, b = tuple(e); nb[a].add(b); nb[b].add(a)
+            best = None
+            for c, ns in sorted(nb.items(), key=lambda kv: (len(kv[1]), kv[0])):
+                if busy[c] - {net}: continue
+                n0 = next(iter(ns)); out = (c[0] - n0[0], c[1] - n0[1])
+                if len(ns) == 1 and not any(p.c == c for p in s._all_pins()): best = (c, out); break
+                if best is None and len(ns) == 2 and out in ((1, 0), (-1, 0), (0, 1), (0, -1)): best = (c, out)
+            if best: s.labels.append(dict(net=net, c=best[0], out=best[1]))
+            else: s.unrouted.append((net, "no free place for its label"))
 
     # ----------------------------------------------------------------- writing
     def _segments(s, net):

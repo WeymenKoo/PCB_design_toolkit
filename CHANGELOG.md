@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-03: MPD rev B schematic (composed from steppenprobe + candleLight FD) as `tools/examples/mpd_rev_b`; hwkit:
+  power ports for any rail, alternate body styles skipped, connector-pin label islands; almanac 02/08/09 entries.
 - 2026-12-03: He: How To Altium is old, written before automation and AI. Stored guide reduced to principles and
   decisions; dropped menu paths, export dialogs, hand-typed BoM part numbers, checkout walkthroughs, KiCad import
   and multi-board steps, sheet-size/title-block advice and red/black net colours. hw-7 rewritten around automated
