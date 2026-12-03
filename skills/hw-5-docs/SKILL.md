@@ -39,9 +39,20 @@ says what was checked and what was not.
 Schematic PDF and Gerbers from the user's OutJob (Windows, Altium open). Showcases and renders work from the exported
 Gerbers and STEP on any machine. altium-monkey can render SVG from SchDoc/PcbDoc for quick previews (font fallback
 may overlap text; check before publishing).
+## His notes: records and reviews
+
+His own notes, copied from his EE logbook. Open the one that answers the question in hand.
+
+| Note | Quick answer |
+|---|---|
+| `references/notes/change-log-discipline.md` | Every change is a row. Open until implemented and verified, then Closed — never delete a change that wasn't implemented. |
+| `references/notes/weekly-project-meeting-structure.md` | Split meetings by time horizon, not by topic. Track everything on one sheet with a fixed status vocabulary. |
+
+Design review against a change log: `../hw-2-schematic/references/notes/pcb-design-review-checklist.md`.
+
 ## Old skill names
 
-These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+These skills (hw-1 to hw-8) replace nineteen older ones. If a reference file says "load skill X", open it here instead:
 hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
 altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →

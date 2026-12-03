@@ -56,9 +56,25 @@ stacked pins need one power port, not one each; justification of rotated text ru
 
 Precision over coverage: a short list of real issues, each with pin and datasheet section. Power tree first, then
 each IC pin by pin against its datasheet, then known false positives. → `references/schematic-review.md`.
+## His notes: schematic checklist and review
+
+His own notes, copied from his EE logbook. Open the one that answers the question in hand.
+
+| Note | Quick answer |
+|---|---|
+| `references/notes/schematic-capture-checklist.md` | Run this before you call a schematic done. Net-label everything, sanity-check critical values, arrange for readability, and never leave 4 junctions on a node. |
+| `references/notes/conveying-design-intent-on-schematics.md` | The schematic is a communication document. If a design decision only lives in your head or the BOM, it will be undone by the next person. |
+| `references/notes/pcb-design-review-checklist.md` | Walk the change log against the schematic row by row. Confirm each change is present, correct, and tested. Sign and date. |
+
+His guide's schematic section (sheet formatting, design intent, "other things to do"):
+`../hw-7-fab-order/references/how-to-altium-aerodesign.md`, section "Schematic Capture".
+
+"Net label on every net" in his checklist means **naming** every net on its wire. It does not mean connecting pins
+only through labels: label-per-pin connectivity is in `almanac/03_dislikes.md`.
+
 ## Old skill names
 
-These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+These skills (hw-1 to hw-8) replace nineteen older ones. If a reference file says "load skill X", open it here instead:
 hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
 altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →

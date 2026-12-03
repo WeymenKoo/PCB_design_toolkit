@@ -30,4 +30,11 @@ stated preference.
 | `07_engineering_checks.md` | Failure-mode checks, sourcing rules, isolation method |
 | `08_lessons.md` | What automating his work taught (Claude's lessons) |
 | `09_projects.md` | One entry per board: what it was, what it taught, where the files are |
+| `10_library.md` | His books and standards, and which stage each one serves |
 | `CHANGELOG.md` (repo root) | One line per update |
+
+## His notes inside the skills
+
+His EE logbook notes (concepts, procedures, parts, FoC design notes) and his "How To Altium" guide are stored inside
+the skills that use them, under `skills/<skill>/references/`. The almanac holds the rules distilled from them; the
+notes hold the reasoning and worked examples.

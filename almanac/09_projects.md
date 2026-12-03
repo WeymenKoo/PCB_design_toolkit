@@ -29,3 +29,27 @@ listen-only switch, switchable termination, DE-9 + JST-GH, 66 × 34 mm, 4 layers
 `hwkit build`: netlist 0 mismatches, 0 required rule failures, 5 % label-only pins, 58/58 placed, 0 courtyard or
 clearance errors. Open: routing, silkscreen, ERC on KiCad 10, fab-confirmed impedance.
 Generator: `tools/examples/can_usb_adapter/board.py`. Generated files: branch `archive/toolkit-v0.1`.
+
+### Wiring Hub and power distribution (Altium, his, UBC AeroDesign 2023-24) `[stated, show-and-tell]`
+Carrier for a CubeOrange plus a 16.4 V → 5 V, 10-15 A ISL8117A synchronous buck on **2 layers** (JLCPCB cost, no
+controlled impedance), dual battery input with reverse-polarity protection and MOSFET ideal-diode ORing, servo tail
+module, daisy-chained battery pass-through. Worked; 5th overall. His retrospective: no FMEA, no system test plan,
+fuse as a single point of failure, cost never optimised, other subteams not brought along.
+
+### Power Monitor CAN (his, AeroDesign) `[stated]`
+0.5 mΩ shunt + INA214, 20k:2k voltage divider, MCP2551 CAN. Built to bring CAN into the avionics.
+
+### Simple Flight Controller (his first PCB) `[stated]`
+4 layers, BNO055 IMU, barometer, reverse-polarity protection, COTS regulator, state machine with attitude logging.
+
+### Project Z power and control units (co-op, not his design) `[stated]`
+Bring-up, revision mods tracked in change logs, LM5069 hot-swap design (18-60 V, 10 A), EMC campaign (conducted,
+radiated, EFT, ESD), design review that produced his review checklist.
+
+### DC electronic load (his) `[stated]`
+Two paralleled MOSFETs in linear mode, 150 W, forced air. Linear-mode paralleling needs per-FET degeneration or
+feedback (thermal runaway in current sharing).
+
+### FoC motor controller (KiCad, his) — design notes `[stated, logbook]`
+STM32G431, ISC030N10NM6 inverter with DRV8323, LM5069 input protection, four-tier hardware e-stop, DC-link bulk
+capacitance, brake-chopper analysis, connector architecture. Notes are in `skills/hw-1-planning/references/notes/`.

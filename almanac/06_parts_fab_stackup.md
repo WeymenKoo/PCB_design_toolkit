@@ -31,3 +31,20 @@
 | B5819WS | Schottky | C22624 | |
 | TPS5450, LM5146 | Bucks (power board rev 3, Altium) | | blocks to harvest |
 | DRV8323SRTAR | Gate driver (FoC) | | Qg x f_sw vs 25 mA charge pump |
+
+## From his logbook `[stated, EE logbook]`
+
+| Part | Use | Notes |
+|---|---|---|
+| LM5069 | Hot-swap controller, 18-60 V, 10 A (Project Z; FoC input) | SOA during soft-start is the binding constraint |
+| SIR580DP-T1-RE3 | Hot-swap FET | Chosen over SIR120DP (Rds(on)) and PSMN4R8-100BSEJ (cost) |
+| PMR25HZPFV4L00 | Hot-swap shunt | |
+| ISL8117A | Sync buck controller, 16.4 V → 5 V, 10-15 A, 2 layers (Wiring Hub) | fsw by RT resistor; check the vendor tool's values |
+| INA214 + 0.5 mΩ shunt | Current sense (Power Monitor CAN) | |
+| MCP2551 | CAN transceiver (Power Monitor CAN) | 5 V-only, classic CAN |
+| BNO055 | 9-axis IMU with fusion (Simple Flight Controller) | |
+| ISC030N10NM6 + DRV8323 | FoC inverter | |
+| PESD2CANFD24V-UX | CAN bus TVS, ~6 pF, 24 V standoff, 42 V clamp | Not for USB HS (needs ~2 pF) |
+| Murata DLW21SN900SQ2L (C97856) | CAN common-mode choke, 0805, JLCPCB Basic | |
+| Littelfuse 0297005 | Fuse on the Wiring Hub | **Rejected in hindsight**: single point of failure |
+- USBLC6-2SC6 and USBLC6-4SC6 share a footprint but are **not pin-compatible** (2-ch: pins 1/6 and 3/4 are one net each).

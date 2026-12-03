@@ -32,3 +32,43 @@
 ## Documentation
 - `[stated]` Markdown by default; PDF only when asked. Reference decks for design records he will reread.
 - `[stated 2026-12-02]` A public repository must say clearly when work is AI-generated.
+
+## From his own guide and logbook `[stated, How To Altium (AeroDesign) and EE logbook, read 2026-12-03]`
+
+Parts
+- Requirements, constraints and goals are written down before parts are chosen; selection runs with schematic capture.
+- Passive sizes: **0603 by default**, 0402 for compact boards and never smaller, 0805+ only for current, power or hand
+  soldering. (A 1206 part fits a 1210 footprint.)
+- **Avoid BGA and QFN** unless there is no alternative: they need a hot plate to rework and cannot be inspected.
+- Op-amps with an industry-standard pinout, so a better part can be swapped in later.
+- JLCPCB library first, **Basic parts** wherever possible; DigiKey only for critical, bulk or urgent parts.
+- One part per value and function across the board (BoM consolidation); voltage-rating consolidation is fine
+  (100 V everywhere if most caps are already 100 V).
+- Specialty parts (pulse-withstanding, low TCR) are marked on the schematic, not only in the BoM. Decide per part
+  whether to fix the MPN (exact behaviour) or specify the feature (second sources).
+- Standard E-series values; every part exists and is purchasable.
+
+Schematic
+- Every net **named** with a net label (on its wire); napkin calculation behind every non-arbitrary value.
+- Large-IO symbols arranged logically (inputs left, outputs right), not in datasheet pin order.
+- Ground down, positive up; crossovers drawn as hops; never four wires on one junction.
+- Components placed on the sheet as they will sit on the board.
+- Net colours by group (his guide: power red, ground black; his later Altium standard: power orange/red,
+  ground grey/brown); thicker wires for high current.
+- Test points are symbols on the schematic. Signal ground used deliberately, distinct from power and chassis ground.
+- Notes on the sheet: max voltage/current, napkin numbers, critical specs (ADC resolution, I2C address, tolerance),
+  assembly notes. Split dense sheets by function. MCU top sheet: port on top of the net label for cross-sheet pins;
+  power: rail to port, port to the top-sheet terminal.
+- Title block optional for team work; A4 if printed.
+
+Layout and outputs
+- Trace width from IPC-2221 (10 °C rise default); check voltage drop and via current too.
+- Outputs from an Outjob (or one script) regenerated in one step; Gerbers checked in a viewer before every upload.
+- JLCPCB checkout: under 100 × 100 mm when possible, lead-free HASL, PCBA quantity 2, single-sided preferred,
+  every IC and diode orientation checked in the preview, duties-paid shipping.
+
+Process
+- Change log: one row per change, Open until implemented **and tested**, never deleted; reviewed against the schematic
+  by two reviewers, signed and dated.
+- Write the test plan before the board. Do an FMEA and a system test plan for anything flight- or safety-critical.
+- Bring the people who will live with the hardware (other subteams) in early.
