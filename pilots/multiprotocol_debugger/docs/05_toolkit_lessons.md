@@ -71,6 +71,14 @@ toolkit should do about it.
 30. **Shorter wire length did not mean more routable.** Variant e cut HPWL 14% and routed worse. Placement candidates must be scored by a trial route, not by wire length.
 31. **Keep-if-better works as a gate.** Each experiment was measured with `uncon.py` and discarded when it lost; the main branch only ever holds the best measured board.
 
+32. **Borrow the router.** An existing open rip-up router (KiCadRoutingTools) took the same placement from 54 to 13 open
+    connections in 2 minutes; three sessions of work on the home-made router got from 70 to 54. Toolkit: `route` wraps an external router; own code does prep, rules, planes and checks.
+33. **An unconnected count without DRC is a lie.** One run showed "2 unconnected" and had 58 shorts. Toolkit gate: a result counts only if DRC shorts and clearance are zero. `gen/drc7.py` runs KiCad 7's DRC headless in seconds.
+34. **Tool hand-offs lose data silently.** The external router ignored tracks in a board re-saved by pcbnew 7 and routed over them. Rule: one tool owns the board file between its own steps; other content (zones) is injected as text (`gen/krt_addzones.py`). Toolkit: after every hand-off, DRC before the next step.
+35. **Pin the fab floor.** Left alone, the router escalated to 0.25/0.15 mm vias and 0.1 mm clearance. A floor file from the fab's capability page stops that.
+36. **Keep-outs are centre-line rules in some tools.** Grow them by half the widest track plus clearance or the isolation rule fails by fractions of a millimetre.
+37. **DRC rules are version-sensitive.** The isolation rule written for KiCad 10 produced hundreds of false hits in KiCad 7 until it required both items to have a net. Toolkit: test custom rules on a known-clean and a known-bad board in each KiCad version used.
+
 ## Environment
 
 22. Vendor datasheet sites are blocked from sandboxes; the owner's built-in browser can fetch them.
