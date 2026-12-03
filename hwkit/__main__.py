@@ -2,13 +2,19 @@
   python3 -m hwkit check-sch <root.kicad_sch> [--json]
   python3 -m hwkit check-pcb <board.kicad_pcb> [--json]
   python3 -m hwkit init <project folder>                  (writes hwkit.toml with house defaults)
+  python3 -m hwkit rules <project.kicad_pro>              (net classes, .kicad_dru, impedance.md from hwkit.toml)
   python3 -m hwkit profile <board.kicad_pcb> [<board> ...]     (markdown metrics table)"""
 import sys, json
 from . import check_sch
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("check-sch", "check-pcb", "profile", "init"):
+    if len(argv) < 2 or argv[0] not in ("check-sch", "check-pcb", "profile", "init", "rules"):
         print(__doc__); return 2
+    if argv[0] == "rules":
+        from . import rules
+        for r in rules.apply(argv[1]):
+            print(f"  {r['name']:9s} {r['target']} ohm: width {r['width']} mm gap {r['gap']}  {'confirmed' if r['confirmed'] else 'UNCONFIRMED estimate'}")
+        return 0
     if argv[0] == "init":
         from . import project; print("wrote", project.init(argv[1])); return 0
     if argv[0] == "profile":
