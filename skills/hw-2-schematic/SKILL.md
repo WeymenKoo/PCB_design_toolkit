@@ -1,5 +1,5 @@
 ---
-name: schematic-capture
+name: hw-2-schematic
 description: Use to draw, redraw, tidy, colour-code or review a schematic in KiCad or Altium so it reads like a professional engineer drew it, and to prove the drawing is the intended circuit (netlist parity, standard checks).
 ---
 
@@ -58,12 +58,12 @@ Precision over coverage: a short list of real issues, each with pin and datashee
 each IC pin by pin against its datasheet, then known false positives. → `references/schematic-review.md`.
 ## Old skill names
 
-These five skills replace nineteen. If a reference file says "load skill X", open it here instead:
-hw-design-flow, ltspice-package, hv-insulation → **hw-planning** · kicad-schematic-draft, kicad-schematic-relayout,
-altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **schematic-capture** ·
+These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
+altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →
-**pcb-layout** · bringup-plan → **pcb-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
-kicad-client-package → **hw-documentation**. Each lives in that skill's `references/` under its old name.
+**hw-3-layout** · bringup-plan → **hw-4-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
+kicad-client-package → **hw-5-docs**. Each lives in that skill's `references/` under its old name.
 
 ## hwkit (the user's toolkit)
 

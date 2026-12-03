@@ -1,5 +1,5 @@
 ---
-name: hw-documentation
+name: hw-5-docs
 description: Use to document or present a hardware design: design records and reference decks, schematic PDFs and README results, layout and layer showcases, photoreal renders, and client or reviewer packages. KiCad and Altium.
 ---
 
@@ -41,12 +41,12 @@ Gerbers and STEP on any machine. altium-monkey can render SVG from SchDoc/PcbDoc
 may overlap text; check before publishing).
 ## Old skill names
 
-These five skills replace nineteen. If a reference file says "load skill X", open it here instead:
-hw-design-flow, ltspice-package, hv-insulation → **hw-planning** · kicad-schematic-draft, kicad-schematic-relayout,
-altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **schematic-capture** ·
+These five skills (plus hw-6-mech-cad) replace nineteen. If a reference file says "load skill X", open it here instead:
+hw-design-flow, ltspice-package, hv-insulation → **hw-1-planning** · kicad-schematic-draft, kicad-schematic-relayout,
+altium-schematic-relayout, altium-schematic-color-coding, schematic-review → **hw-2-schematic** ·
 kicad-autolayout, kicad-staged-routing, mixed-signal-pcb-layout, kicad-ground-stitching, kicad-silkscreen →
-**pcb-layout** · bringup-plan → **pcb-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
-kicad-client-package → **hw-documentation**. Each lives in that skill's `references/` under its old name.
+**hw-3-layout** · bringup-plan → **hw-4-bringup** · reference-deck, pcb-layer-showcase, pcb-product-renders,
+kicad-client-package → **hw-5-docs**. Each lives in that skill's `references/` under its old name.
 
 ## hwkit (the user's toolkit)
 
