@@ -11,6 +11,11 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned]` Keep-if-better: measure every experiment, keep only the best measured result.
 
 ## Schematic
+- `[learned 2026-12-04]` hwkit: two neighbouring pins on one rail make a four-way point, and rails of different nets on
+  neighbouring pins short (each steps sideways onto the next pin's stub). Tie them with a short bus (`strap` in
+  `examples/one_port_debugger`) or give the middle-of-row connector ground its port on the pin.
+- `[learned 2026-12-04]` hwkit places every unit of a multi-unit KiCad symbol at one spot (UMH3N shorted itself):
+  draw such parts as one box symbol.
 - `[learned]` A single source of truth (parts + pin→net) and a parity check against KiCad's own netlister catch
   everything the drawing gets wrong. KiCad joins wires only at their ends: split at every pin and tee.
 - `[learned]` Resolve symbol pins by number, then name, and assert on unassigned or unknown pins.
@@ -32,6 +37,10 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned]` Search limits look like capacity; read the log before changing the design.
 
 ## Environment
+- `[learned 2026-12-04]` JLCPCB parts pages need JavaScript: read them in the built-in browser. DigiKey's bot check
+  blocks the built-in browser too; a web search still finds DigiKey product pages.
+- `[learned 2026-12-04]` A distributor's package name is not a footprint: JLC lists TRACO TEA 1-0505E as "SIP-4", its
+  datasheet shows a SIP-7 body with 4 pins. Read the module's drawing before claiming footprint compatibility.
 - `[learned]` Sandboxes run KiCad 7 headless; his machine runs KiCad 10. ERC and final DRC run on his machine.
 - `[learned]` Vendor datasheet sites are often blocked from sandboxes; his built-in browser can fetch them.
 - `[learned]` altium-monkey (AGPL) reads his Altium projects without Altium (Power Board Rev3: 129 parts, 279 nets);

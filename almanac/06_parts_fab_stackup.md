@@ -1,5 +1,13 @@
 # Parts, fab and stackup
 
+## Sourcing rule `[stated 2026-12-04]`
+- Every part: **Active, well stocked, and sold directly on both jlcpcb.com/parts and digikey.ca** (no DigiKey
+  Marketplace). His words: "this is to build strong supply chain".
+- Headers and connectors only need DigiKey: "As long as i can buy them on digikey its all good". Hobby headers are
+  good-quality DigiKey parts bought in bulk and hand-soldered.
+- Easy-to-assemble, non-critical modules (e.g. an isolated DC-DC): prioritise DigiKey, he hand-solders them.
+- Check JLCPCB's own parts pages (browser), not LCSC, for JLCPCB stock.
+
 ## Fab floors
 - `[source: jlcpcb.com/capabilities, read 2026-12-02]` JLCPCB smallest no-surcharge via **0.45 mm pad / 0.2 mm
   hole**; 1 oz multilayer track/space 0.09 mm. House net-class clearance 0.127 mm on dense boards, 0.15 mm default.
