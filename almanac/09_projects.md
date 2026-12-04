@@ -37,13 +37,14 @@ sources CERN-OHL-1.2: keep the credits. 7 sheets, 193 parts: netlist 0 mismatche
 8 % label-only pins. Open: FT2232H current (USB budget), LCSC numbers, ERC on KiCad 10, layout.
 Generator: `tools/examples/mpd_rev_b/board.py`, notes in its `README.md`.
 
-### One-port debugger (KiCad, Claude) — schematic drafted, not reviewed
+### One-port debugger (KiCad, Claude) — schematic rev B redrawn, not reviewed
 2026-12-04. Redirect of the MPD to a ~$50 tool for student firmware teams: one USB-C, one target port (SWD + UART
 + CAN FD), isolated for 60 V. ADuM3160 + TUSB2036 hub; RP2040 debugprobe (stock firmware, QFN accepted for this
 project); STM32G431 CANnectivity (candleLight has no G4 target; G0B1 failed DigiKey stock); TCAN1042HGV. Project
 choices: right-angle connectors, isolated builds only, 3D-printed case, hobby 1x7 always fitted, other headers
 optional; target supply an optional hand-soldered TRACO TEA 1-0505E (1 W, 200 mA). Taught: the both-sites sourcing
-rule, read JLCPCB directly, check module drawings. Files: `tools/examples/one_port_debugger`; plan
+rule, read JLCPCB directly, check module drawings. Rev A schematic rejected ("trash"); rev B redrawn to the
+benchmark on 10 sheets (top block diagram, one frame per block), same netlist, BOOTSEL = LCSC C318884 (his pick). Files: `tools/examples/one_port_debugger`; plan
 https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i.
 
 ### Wiring Hub and power distribution (Altium, his, UBC AeroDesign 2023-24) `[stated, show-and-tell]`

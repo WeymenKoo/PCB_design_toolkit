@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-04: One-port debugger schematic rev B redraw (frames, notes, centring, `look` overlap gate in `hwkit build`);
+  [rejected] rev A (03), [stated] no-overlap / centred / titles (02, 04), lessons (08), project (09).
 - 2026-12-04: One-port debugger schematic draft (`tools/examples/one_port_debugger`); [stated] both-sites sourcing
   rule (06); two [rejected] entries (03); hwkit and environment lessons (08); project entry (09).
 - 2026-12-03: MPD rev B schematic (composed from steppenprobe + candleLight FD) as `tools/examples/mpd_rev_b`; hwkit:

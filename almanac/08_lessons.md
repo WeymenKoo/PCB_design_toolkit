@@ -16,6 +16,11 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   `examples/one_port_debugger`) or give the middle-of-row connector ground its port on the pin.
 - `[learned 2026-12-04]` hwkit places every unit of a multi-unit KiCad symbol at one spot (UMH3N shorted itself):
   draw such parts as one box symbol.
+- `[learned 2026-12-04]` Gates that pass do not make a sheet readable: rev A passed parity and check-sch and was still
+  rejected. An overlap audit by script (`look`) found ~30 collisions per sheet on the redraw; iterate to 0, then look
+  at the PNG. Ground names are hidden (REC), or they collide everywhere.
+- `[learned 2026-12-04]` Text placement that holds: two-pin parts drawn horizontally need about 4 grid rows between
+  them; IC value short (MPN in its own field); a 3-pad jumper reads best vertical with labels on its outer pads.
 - `[learned]` A single source of truth (parts + pin→net) and a parity check against KiCad's own netlister catch
   everything the drawing gets wrong. KiCad joins wires only at their ends: split at every pin and tee.
 - `[learned]` Resolve symbol pins by number, then name, and assert on unassigned or unknown pins.

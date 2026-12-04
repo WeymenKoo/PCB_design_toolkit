@@ -4,6 +4,10 @@ Each entry: what was produced, what he said, what he wants instead. Permanent un
 
 - `[rejected 2026-12-04]` **"No isolated module on both sites" from LCSC listings standing in for JLCPCB stock.**
   He: "JLCPCB has traco power parts and recom parts in stock". Wants: JLCPCB's own parts search, read directly.
+- `[rejected 2026-12-04]` **One-port debugger schematic rev A** (parts scattered on A3 sheets, no block frames, text on
+  wires, design off-centre). He: "the schematic looks like trash". The Henkel / Nguyen benchmark was already in 04
+  and was not applied. Wants: the benchmark presentation, no overlapping elements, everything straight, centred,
+  titles. Redone as rev B (one frame per block, `look` gate).
 - `[rejected 2026-12-04]` **A custom debug header pinout.** He: "The pin for debug has to be standard" (ST-LINK or
   J-Link must fit). Wants: STDC14 / Cortex pinouts, plus footprints for standard harnesses (1.27 mm, JST-GH).
 

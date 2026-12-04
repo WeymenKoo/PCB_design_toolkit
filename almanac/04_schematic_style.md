@@ -43,7 +43,12 @@ From his *Altium Standard Draft* (6 July 2026), adapted to KiCad, plus the Henke
 | `annotation-by-sheet` | REC | References numbered by sheet: 2xx on sheet 2 | share of a sheet's references in one hundreds block |
 | | REC | One functional block per sheet; MCU GPIO grouped by peripheral | not automated |
 
-## Presentation (from the benchmark, not yet automated)
+## Presentation (from the benchmark)
+
+- `[stated 2026-12-04]` Nothing overlaps, everything straight, design centred on the page, sheet titles. Automated in
+  hwkit: `frame()` (black block frame, caption at the bottom, wires never cross it, nets leave by label), `note()`
+  (DESIGN / LAYOUT / VERIFY boxes), heading "[N] name", centring, labels on sized stubs in columns, and the `look`
+  gate (`hwkit/look.py`: 0 overlaps of text, wires, bodies, frames, title block). Example: `examples/one_port_debugger`.
 
 - A3 landscape by default; big centred sheet title; one body font and size.
 - Colour carries meaning, with a legend: power orange/red, ground grey/brown, analog/RF purple, clock yellow,

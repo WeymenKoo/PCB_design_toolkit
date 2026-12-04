@@ -96,6 +96,7 @@ class Sheet:
         s.edges = defaultdict(set)          # net -> unit edges {frozenset(cell, cell)}
         s.labels, s.ports, s.texts, s.ncs, s.junctions, s.notes = [], [], [], [], [], []
         s._n = defaultdict(int); s.hard = set(); s.soft = set(); s.unrouted = []; s.island = set(); s._inner = []
+        s.frames, s.boxes, s._pending = [], [], []         # block frames, note boxes, labels whose stub is sized at finish()
 
     # ----------------------------------------------------------------- placing
     def _pt(s, at):
@@ -167,9 +168,14 @@ class Sheet:
         elif isinstance(at, Pin): at.handled = True
         s.ports.append(dict(net=net, c=b, out=out, shape=shape)); return b
 
-    def label(s, net, at, stub=2, dir=None, island=False):
+    def label(s, net, at, stub=None, dir=None, island=False):
         """Net label on a stub from `at`. island=True: the stub stays apart from the routed wiring of the net (a
-        connector pin joined by name, the way a person labels a connector); the drafter then labels the routed part too."""
+        connector pin joined by name, the way a person labels a connector); the drafter then labels the routed part too.
+        stub=None: sized at finish() so the label text fits on its wire, one common length per side of a part
+        (labels in columns, text reading towards the pin, as in the Henkel and Nguyen benchmark sheets)."""
+        if stub is None:
+            if isinstance(at, Pin): at.labelled = True; at.handled = True
+            s._pending.append((net, at, dir, island)); return None
         out = at.out if isinstance(at, Pin) else WORD[dir]
         a = s._pt(at); b = (a[0] + out[0] * stub * 2, a[1] + out[1] * stub * 2)
         if stub:
@@ -179,6 +185,28 @@ class Sheet:
         s.labels.append(dict(net=net, c=b, out=out)); return b
 
     def text(s, string, at, size=1.27): s.texts.append((string, s._pt(at), size))
+
+    def frame(s, x0, y0, x1, y1, caption):
+        """Block frame (grid units) with its caption centred inside the bottom edge. Wires never cross a frame: a net
+        that leaves the block gets a label (or a hierarchical port) inside it."""
+        s.frames.append(dict(a=s._pt((x0, y0)), b=s._pt((x1, y1)), caption=caption))
+
+    def note(s, kind, text, at, w=24):
+        """Note box (DESIGN / LAYOUT / VERIFY) at `at` (top-left, grid units), w grid units wide; height from the text."""
+        import textwrap
+        n = max(8, int((w * 2.54 - 2.0) / 1.3)); lines = [kind + " NOTE:" if kind != "VERIFY" else "VERIFY BEFORE LAYOUT:"] + textwrap.wrap(text, n)
+        h = math.ceil((len(lines) * 2.2 + 2.0) / 2.54)
+        s.boxes.append(dict(a=s._pt(at), b=s._pt((at[0] + w, at[1] + h)), kind=kind, lines=lines)); return at[1] + h
+
+    def _frame_of(s, c):
+        best = None
+        for i, f in enumerate(s.frames):
+            (x0, y0), (x1, y1) = f["a"], f["b"]
+            if x0 < c[0] < x1 and y0 < c[1] < y1:
+                if best is None or (x1 - x0) * (y1 - y0) < s._farea(best): best = i
+        return best
+
+    def _farea(s, i): (x0, y0), (x1, y1) = s.frames[i]["a"], s.frames[i]["b"]; return (x1 - x0) * (y1 - y0)
 
     def child(s, sheet, at, size, pins):
         x, y = at[0] * 2.54, at[1] * 2.54
@@ -219,10 +247,24 @@ class Sheet:
             for dx in (-1, 0, 1):
                 for k in range(1, 4): s.hard.add((cx + dx, cy - k if up else cy + k))
             s.hard.add((cx - 1, cy)); s.hard.add((cx + 1, cy))
-        for l in s.ports + s.labels:
-            n = int(len(l["net"]) * 1.1 / CELL) + (4 if l in s.ports else 1); (cx, cy), (ox, oy) = l["c"], l["out"]
+        for l in s.ports:
+            n = int(len(l["net"]) * 1.1 / CELL) + 4; (cx, cy), (ox, oy) = l["c"], l["out"]
             for k in range(1, n + 1):
                 for j in (-1, 0, 1): s.hard.add((cx + ox * k + abs(oy) * j, cy + oy * k + abs(ox) * j))
+        for l in s.labels:                       # text lies above its own stub, reading towards the pin
+            n = int(len(l["net"]) * 1.05 / CELL) + 1; (cx, cy), (ox, oy) = l["c"], l["out"]
+            for k in range(0, n + 1): s.hard.add((cx - ox * k - abs(oy), cy - oy * k - abs(ox)))
+        for f in s.frames:
+            (x0, y0), (x1, y1) = f["a"], f["b"]
+            for x in range(x0, x1 + 1): s.hard |= {(x, y0), (x, y1)}
+            for y in range(y0, y1 + 1): s.hard |= {(x0, y), (x1, y)}
+            w = int(len(f["caption"]) * 2.0 / CELL / 2) + 2; mx = (x0 + x1) // 2
+            for x in range(mx - w, mx + w + 1):
+                for y in range(y1 - 4, y1): s.hard.add((x, y))
+        for b in s.boxes:
+            (x0, y0), (x1, y1) = b["a"], b["b"]
+            for x in range(x0 - 1, x1 + 2):
+                for y in range(y0 - 1, y1 + 2): s.hard.add((x, y))
 
     def _occ(s):
         occ = defaultdict(lambda: defaultdict(set))
@@ -277,10 +319,39 @@ class Sheet:
                     best[(n, nd)] = nc; prev[(n, nd)] = (c, d); heapq.heappush(pq, (nc, n, nd, f == "cross"))
         return None
 
+    def _resolve_labels(s):
+        """Auto-label every block (frame) a net touches when the net spans several blocks, then size every pending
+        label stub: longest label on that side of the part + 1.27 mm, so the labels of one side form a column."""
+        if s.frames:
+            nets = defaultdict(lambda: defaultdict(list))
+            for p in s._all_pins():
+                if p.net not in (None, NC) and p.net not in s.d.rails: nets[p.net][s._frame_of(p.c)].append(p)
+            anchored = defaultdict(set)
+            for l in s.ports + s.labels: anchored[l["net"]].add(s._frame_of(l["c"]))
+            for net, at, d, isl in s._pending:
+                anchored[net].add(s._frame_of(at.c if isinstance(at, Pin) else s._pt(at)))
+            for net, groups in nets.items():
+                if len(groups) + len(anchored[net] - set(groups)) < 2: continue
+                for g, ps in groups.items():
+                    if g in anchored[net]: continue
+                    cells = {p.c for p in ps}
+                    if len(cells) == 1: s.label(net, ps[0])
+                    else: s._inner.append((net, g))
+        side = defaultdict(int)
+        for net, at, d, isl in s._pending:
+            if isinstance(at, Pin): side[(id(at.part), at.out)] = max(side[(id(at.part), at.out)], len(net))
+        for net, at, d, isl in s._pending:
+            n = side[(id(at.part), at.out)] if isinstance(at, Pin) else len(net)
+            st = math.ceil((n * 1.05 + 1.27) / 2.54)
+            if isinstance(at, Pin): at.labelled = False; at.handled = False
+            s.label(net, at, stub=st, dir=d, island=isl)
+        s._pending = []
+
     def finish(s):
         for p in s._all_pins():                      # a pin that sits on a wire of its own net is connected
             if p.net not in (None, NC) and any(p.c in e for e in s.edges.get(p.net, ())): p.handled = True
         s._auto_rails()
+        s._resolve_labels()
         for p in s._all_pins():
             if p.net == NC: s.ncs.append(p.c)
         s._obstacles()
@@ -291,28 +362,33 @@ class Sheet:
         for p in s._all_pins():
             if p.net not in (NC, None) and p.net not in s.d.rails: nets[p.net].append(p)
         def span(ps): return (max(p.c[0] for p in ps) - min(p.c[0] for p in ps)) + (max(p.c[1] for p in ps) - min(p.c[1] for p in ps))
-        for net, ps in sorted(nets.items(), key=lambda kv: span(kv[1])):
-            todo = []; seen = set()
-            for p in ps:                         # stacked pins are one node
-                if p.c in seen or p.handled: seen.add(p.c); continue
-                seen.add(p.c); todo.append(p)
-            tree = {c for e in s.edges[net] if (net, e) not in s.island for c in e}
-            if not tree and len({p.c for p in ps}) == 1: continue      # pins touch: no wire needed
-            if not tree and todo:
-                p = todo.pop(0); a = p.c; b = (a[0] + p.out[0] * 2, a[1] + p.out[1] * 2)
-                s.wire(net, p, (b[0] / 2, b[1] / 2)); tree = {c for e in s.edges[net] if (net, e) not in s.island for c in e}
-                if any(n == net for n, _ in s.island): s._inner.append(net)      # routed part is labelled after all routing
-            while todo:
-                occ = s._occ(); done = None
-                todo.sort(key=lambda p: min(abs(p.c[0] - t[0]) + abs(p.c[1] - t[1]) for t in tree))
-                for p in todo:
-                    path = s._route(net, p.c, p.out, tree - {q.c for q in ps}, occ, pincells, W, H)
-                    if path:
-                        for a, b in zip(path, path[1:]): s.edges[net].add(frozenset((a, b)))
-                        tree |= set(path); p.handled = True; done = p; break
-                if done is None:
-                    s.unrouted += [(net, repr(p)) for p in todo]; break
-                todo.remove(done)
+        for net, allps in sorted(nets.items(), key=lambda kv: span(kv[1])):
+            groups = defaultdict(list)
+            for p in allps: groups[s._frame_of(p.c) if s.frames else None].append(p)
+            for g, ps in groups.items():
+                todo = []; seen = set()
+                for p in ps:                         # stacked pins are one node
+                    if p.c in seen or p.handled: seen.add(p.c); continue
+                    seen.add(p.c); todo.append(p)
+                def mytree():
+                    return {c for e in s.edges[net] if (net, e) not in s.island for c in e if not s.frames or s._frame_of(c) == g}
+                tree = mytree()
+                if not tree and len({p.c for p in ps}) == 1: continue      # pins touch: no wire needed
+                if not tree and todo:
+                    p = todo.pop(0); a = p.c; b = (a[0] + p.out[0] * 2, a[1] + p.out[1] * 2)
+                    s.wire(net, p, (b[0] / 2, b[1] / 2)); tree = mytree()
+                    if any(n == net for n, _ in s.island): s._inner.append((net, g))
+                while todo:
+                    occ = s._occ(); done = None
+                    todo.sort(key=lambda p: min(abs(p.c[0] - t[0]) + abs(p.c[1] - t[1]) for t in tree))
+                    for p in todo:
+                        path = s._route(net, p.c, p.out, tree - {q.c for q in ps}, occ, pincells, W, H)
+                        if path:
+                            for a, b in zip(path, path[1:]): s.edges[net].add(frozenset((a, b)))
+                            tree |= set(path); p.handled = True; done = p; break
+                    if done is None:
+                        s.unrouted += [(net, repr(p)) for p in todo]; break
+                    todo.remove(done)
         s._label_inner()
         occ = s._occ(); pc = defaultdict(set)
         for p in s._all_pins(): pc[p.c].add(id(p.part))
@@ -320,7 +396,30 @@ class Sheet:
         for c, o in occ.items():
             for net, dirs in o.items():
                 if len(dirs) + len(pc.get(c, ())) >= 3: s.junctions.append(c)
+        if s.frames: s._center()
         return s
+
+    def _center(s):
+        """Move the whole drawing (whole cells, so the grid holds) to the middle of the page: centred left to right,
+        and between the sheet heading and the title block top to bottom."""
+        W, H = PAPER[s.paper]
+        xs = [f["a"][0] for f in s.frames] + [f["b"][0] for f in s.frames]; ys = [f["a"][1] for f in s.frames] + [f["b"][1] for f in s.frames]
+        top, bot = 30.0, H - 10 - 34 - 3
+        dx = round((W / 2) / CELL - (min(xs) + max(xs)) / 2); dy = round(((top + bot) / 2) / CELL - (min(ys) + max(ys)) / 2)
+        dy = max(dy, math.ceil(top / CELL) - min(ys))
+        if dx or dy: s.translate(dx, dy)
+
+    def translate(s, dx, dy):
+        mv = lambda c: (c[0] + dx, c[1] + dy)
+        for q in s.parts + s.syms:
+            q.x += dx * CELL; q.y += dy * CELL; x0, y0, x1, y1 = q.box; q.box = (x0 + dx * CELL, y0 + dy * CELL, x1 + dx * CELL, y1 + dy * CELL)
+            for p in q.pins: p.c = mv(p.c)
+        for w in s.powers: w["c"] = mv(w["c"])
+        s.edges = defaultdict(set, {n: {frozenset(mv(c) for c in e) for e in es} for n, es in s.edges.items()})
+        s.island = {(n, frozenset(mv(c) for c in e)) for n, e in s.island}
+        for l in s.labels + s.ports: l["c"] = mv(l["c"])
+        s.texts = [(t, mv(c), z) for t, c, z in s.texts]; s.ncs = [mv(c) for c in s.ncs]; s.junctions = [mv(c) for c in s.junctions]
+        for f in s.frames + s.boxes: f["a"] = mv(f["a"]); f["b"] = mv(f["b"])
 
     def _label_inner(s):
         """Label the routed (non-island) wiring of nets whose connector pins are joined by name: at a wire end or
@@ -331,10 +430,11 @@ class Sheet:
                 for c in e: busy[c].add(n)
         for p in s._all_pins(): busy[p.c].add(p.net)
         for l in s.labels + s.ports: busy[l["c"]].add(l["net"])
-        for net in s._inner:
+        for net, g in s._inner:
             nb = defaultdict(set)
             for e in s.edges[net]:
                 if (net, e) in s.island: continue
+                if s.frames and s._frame_of(next(iter(e))) != g: continue
                 a, b = tuple(e); nb[a].add(b); nb[b].add(a)
             best = None
             for c, ns in sorted(nb.items(), key=lambda kv: (len(kv[1]), kv[0])):
@@ -376,6 +476,18 @@ class Sheet:
         return (x0, y0 - 3.5, x0 + 12, y0 - 0.5)
 
     def _props(s, q):
+        pos, ang = s._textpos(q)
+        allp = [("Reference", q.ref), ("Value", q.value), ("Footprint", q.fp), ("Datasheet", K.first_prop(q.sym, "Datasheet"))] + [(k, str(v)) for k, v in q.props.items() if not k.startswith("_")]
+        out = ""
+        for k, v in allp:
+            px, py, just = pos.get(k, (q.x, q.y, None)); hide = k in HIDDEN or s._hidden_value(q, k)
+            j = f" (justify {just})" if just else ""
+            out += f'\n    (property "{k}" "{v}" (at {px:.2f} {py:.2f} {ang if k in pos else 0}) {EFF}{j}{" hide" if hide else ""}))'
+        return out
+
+    def _hidden_value(s, q, k): return k == "Value" and len(q.pins) <= 1 and q.lib.startswith(("Connector:TestPoint", "Mechanical:"))
+
+    def _textpos(s, q):
         x0, y0, x1, y1 = q.box; rotated = q.rot in (90, 270); ang = 90 if rotated else 0
         W = lambda t: len(t) * 1.05
         # KiCad applies justification along the rotated axis, so rotated parts get centred text at a computed centre
@@ -404,13 +516,7 @@ class Sheet:
             elif not tops: val = L(x0, y0 - 1.5, q.value); ref = L(x0, y0 - 3.6, q.ref)
             else: val = Rj(min(bots) - 1.2, y1 + 2.0, q.value)
             pos = {"Reference": ref, "Value": val}
-        allp = [("Reference", q.ref), ("Value", q.value), ("Footprint", q.fp), ("Datasheet", K.first_prop(q.sym, "Datasheet"))] + [(k, str(v)) for k, v in q.props.items() if not k.startswith("_")]
-        out = ""
-        for k, v in allp:
-            px, py, just = pos.get(k, (q.x, q.y, None)); hide = k in HIDDEN or (k == "Value" and len(q.pins) <= 1 and q.lib.startswith(("Connector:TestPoint", "Mechanical:")))
-            j = f" (justify {just})" if just else ""
-            out += f'\n    (property "{k}" "{v}" (at {px:.2f} {py:.2f} {ang if k in pos else 0}) {EFF}{j}{" hide" if hide else ""}))'
-        return out
+        return pos, ang
 
     def write(s, outdir, root_uuid, path):
         U = s.d.uid; libs = {}; it = []; proj = s.d.name
@@ -427,7 +533,7 @@ class Sheet:
             val = "PWR_FLAG" if w.get("lib") else w["net"]
             it.append(f'  (symbol (lib_id "{lib}") (at {x:.2f} {y:.2f} 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid {U(s.name, w["ref"])})'
                       f'\n    (property "Reference" "{w["ref"]}" (at {x:.2f} {y:.2f} 0) {EFF} hide))'
-                      f'\n    (property "Value" "{val}" (at {x:.2f} {y - 3.56 if up else y + 3.81:.2f} 0) {EFF}))'
+                      f'\n    (property "Value" "{val}" (at {x:.2f} {y - 3.56 if up else y + 3.81:.2f} 0) {EFF}{" hide" if not up else ""}))'
                       f'\n    (property "Footprint" "" (at {x:.2f} {y:.2f} 0) {EFF} hide))\n    (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) {EFF} hide))'
                       f'\n    (pin "1" (uuid {U(s.name, w["ref"], "pin")}))\n    (instances (project "{proj}" (path "{path}" (reference "{w["ref"]}") (unit 1)))))')
         for net in sorted(s.edges):
@@ -441,11 +547,26 @@ class Sheet:
         for i, l in enumerate(s.ports):
             ang, just = LAB[l["out"]]
             it.append(f'  (hierarchical_label "{l["net"]}" (shape {l["shape"]}) (at {l["c"][0] * CELL:.2f} {l["c"][1] * CELL:.2f} {ang}) {EFF} (justify {just})) (uuid {U(s.name, "hl", i)}))')
+        IN = {(-1, 0): (0, "left"), (1, 0): (180, "right"), (0, -1): (270, "right"), (0, 1): (90, "left")}   # text over the stub, towards the pin
         for i, l in enumerate(s.labels):
-            ang, just = LAB[l["out"]]
+            ang, just = IN[l["out"]]
             it.append(f'  (label "{l["net"]}" (at {l["c"][0] * CELL:.2f} {l["c"][1] * CELL:.2f} {ang}) {EFF} (justify {just} bottom)) (uuid {U(s.name, "l", i)}))')
         for i, (t, c, size) in enumerate(s.texts):
             it.append(f'  (text "{t}" (at {c[0] * CELL:.2f} {c[1] * CELL:.2f} 0) (effects (font (size {size} {size})) (justify left bottom)) (uuid {U(s.name, "t", i)}))')
+        W, H = PAPER[s.paper]
+        if s.frames or s.boxes:
+            head = f"[{s.number}] {s.title.split(' ', 1)[1] if s.title[:1].isdigit() else s.title}"
+            it.append(f'  (text "{head}" (at {W / 2:.2f} 24.13 0) (effects (font (size 5.08 5.08) (thickness 1.016) bold)) (uuid {U(s.name, "head")}))')
+        for i, f in enumerate(s.frames):
+            (x0, y0), (x1, y1) = f["a"], f["b"]
+            it.append(f'  (polyline (pts (xy {x0 * CELL:.2f} {y0 * CELL:.2f}) (xy {x1 * CELL:.2f} {y0 * CELL:.2f}) (xy {x1 * CELL:.2f} {y1 * CELL:.2f}) (xy {x0 * CELL:.2f} {y1 * CELL:.2f}) (xy {x0 * CELL:.2f} {y0 * CELL:.2f}))'
+                      f' (stroke (width 0.508) (type solid) (color 0 0 0 1)) (uuid {U(s.name, "fr", i)}))')
+            it.append(f'  (text "{f["caption"]}" (at {(x0 + x1) / 2 * CELL:.2f} {(y1 - 2) * CELL:.2f} 0) (effects (font (size 2.032 2.032) (thickness 0.4064) bold)) (uuid {U(s.name, "frc", i)}))')
+        COL = {"DESIGN": "0 0 0 1", "LAYOUT": "0 0 194 1", "VERIFY": "194 0 0 1"}
+        for i, b in enumerate(s.boxes):
+            (x0, y0), (x1, y1) = b["a"], b["b"]; body = "\\n".join(t.replace('"', "'") for t in b["lines"])
+            it.append(f'  (text_box "{body}" (at {x0 * CELL:.2f} {y0 * CELL:.2f} 0) (size {(x1 - x0) * CELL:.2f} {(y1 - y0) * CELL:.2f})'
+                      f' (stroke (width 0.3048) (type solid) (color {COL[b["kind"]]})) (fill (type none)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid {U(s.name, "nb", i)}))')
         for y in s.syms:
             ch = y.child
             pins = "".join(f'\n    (pin "{p.name}" {p.shape} (at {p.c[0] * CELL:.2f} {p.c[1] * CELL:.2f} {180 if p.out[0] < 0 else 0}) {EFF} (justify {"left" if p.out[0] < 0 else "right"})) (uuid {U(s.name, ch.name, "sp", p.name)}))' for p in y.pins)
