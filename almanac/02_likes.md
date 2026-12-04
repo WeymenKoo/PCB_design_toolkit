@@ -17,6 +17,8 @@
   junctions only, left-to-right flow, VDD top and GND bottom, decoupling next to its pin, engineering notation,
   uppercase nets, `_P/_N` or `_H/_L` pairs, `CLK_<f>M`, `POK_<rail>`, rails as power ports, hierarchical sheets with
   local labels, numbered sheet names, annotation by sheet, net colours by function.
+- `[stated 2026-12-04]` "No overlapping elements on the schematic page, everything straightened, center the design in
+  the page. Titles and everything." Reference the Henkel Pi.MX8 and Nguyen Amulet schematics (04, Presentation).
 - `[stated 2026-12-03]` Test-point side and labels, assembly sides and notation (units, active-low style, sheet
   numbering) are **per-project choices**, declared per project, not house rules.
 

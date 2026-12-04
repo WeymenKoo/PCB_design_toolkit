@@ -7,6 +7,8 @@
   good-quality DigiKey parts bought in bulk and hand-soldered.
 - Easy-to-assemble, non-critical modules (e.g. an isolated DC-DC): prioritise DigiKey, he hand-solders them.
 - Check JLCPCB's own parts pages (browser), not LCSC, for JLCPCB stock.
+- `[stated 2026-12-04]` Tactile button he picked: LCSC C318884 (XKB TS-1187A-B-A-B, JLC Basic), used even though
+  DigiKey does not sell it directly: his explicit pick overrides the both-sites rule for that part.
 
 ## Fab floors
 - `[source: jlcpcb.com/capabilities, read 2026-12-02]` JLCPCB smallest no-surcharge via **0.45 mm pad / 0.2 mm

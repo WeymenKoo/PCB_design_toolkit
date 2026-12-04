@@ -127,7 +127,7 @@ def box_symbol(lib_id, ref, left=(), right=(), top=(), bottom=(), width=None, fo
 def power_symbol(net):
     """Power port for a rail KiCad's power library does not have (an isolated ground, a domain supply):
     KiCad's GND symbol for ground-like names, its VCC symbol otherwise, renamed so the port carries `net`."""
-    base = libsym("power:GND" if "GND" in net else "power:VCC"); old = str(base[1]).split(":")[1]
+    base = libsym(("power:GNDREF" if net != "GND" else "power:GND") if "GND" in net else "power:VCC"); old = str(base[1]).split(":")[1]   # second ground: other glyph
 
     def ren(x):
         if isinstance(x, list):
@@ -144,3 +144,24 @@ def first_prop(symdef, name):
     for p in find(symdef, "property"):
         if p[1] == name: return str(p[2])
     return ""
+
+
+def crystal_gnd_bottom(lib_id="hwkit:Crystal_GND24_B"):
+    """KiCad's Crystal_GND24 with both case grounds (pins 2 and 4) stacked at the bottom, so one ground port serves
+    the case and nothing points up from the crystal. Same pin numbers as the KiCad symbol."""
+    import copy
+    if lib_id in CUSTOM: return CUSTOM[lib_id]
+    base = copy.deepcopy(libsym("Device:Crystal_GND24")); name = lib_id.split(":")[1]
+    s = ["symbol", Q(lib_id)] + [i for i in base[2:] if not (isinstance(i, list) and i[0] == "symbol")]
+    for sub in find(base, "symbol"):
+        sub = copy.deepcopy(sub); sub[1] = Q(str(sub[1]).replace("Crystal_GND24", name))
+        keep = []
+        for g in sub[2:]:
+            if isinstance(g, list) and g[0] == "polyline":
+                ys = [float(xy[2]) for xy in find(first(g, "pts"), "xy")]
+                if min(ys) > 2.0: continue                                   # the top case-ground bracket and stub
+            if isinstance(g, list) and g[0] == "pin" and str(first(g, "number")[1]) == "2":
+                at = first(g, "at"); at[1:4] = ["0", "-5.08", "90"]; g.append("hide")
+            keep.append(g)
+        s.append(sub[:2] + keep)
+    CUSTOM[lib_id] = s; return s

@@ -31,6 +31,9 @@ def run(board_py):
     gate("schematic", "wired, not one label per pin (limit 30 %)", st["label_only_pin_share"] <= 0.30, f"{st['label_only_pin_share'] * 100:.0f} % of pins reach their net only through a label")
     dec = next((f for f in F if f.rid == "decap-adjacent"), None)
     if dec: gate("schematic", "decoupling drawn at its pin (median limit 60 mm)", dec.ok, dec.measured)
+    from . import look
+    ov = [(sh.name, x) for sh in d.sheets for x in look.audit(sh)]
+    gate("schematic", "look: nothing overlaps (text, wires, bodies, frames, title block)", not ov, f"{len(ov)} overlaps" + "".join(f"; {n}: {x}" for n, x in ov[:3]))
     gate("schematic", "KiCad ERC", False, "not run: needs KiCad 8 or newer (this sandbox has KiCad 7)", required=False)
     if shutil.which("kicad-cli"):
         pdf = os.path.join(docs, d.name + "_schematic.pdf"); subprocess.run(["kicad-cli", "sch", "export", "pdf", "-o", pdf, root], capture_output=True)
