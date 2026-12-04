@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-04: .gitignore for regenerated hwkit example outputs (hardware/, PNGs, BoM, report); the PDF stays tracked.
 - 2026-12-04: One-port debugger schematic rev B redraw (frames, notes, centring, `look` overlap gate in `hwkit build`);
   [rejected] rev A (03), [stated] no-overlap / centred / titles (02, 04), lessons (08), project (09).
 - 2026-12-04: One-port debugger schematic draft (`tools/examples/one_port_debugger`); [stated] both-sites sourcing
