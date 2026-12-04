@@ -2,6 +2,11 @@
 
 Each entry: what was produced, what he said, what he wants instead. Permanent until he reverses it.
 
+- `[rejected 2026-12-04]` **"No isolated module on both sites" from LCSC listings standing in for JLCPCB stock.**
+  He: "JLCPCB has traco power parts and recom parts in stock". Wants: JLCPCB's own parts search, read directly.
+- `[rejected 2026-12-04]` **A custom debug header pinout.** He: "The pin for debug has to be standard" (ST-LINK or
+  J-Link must fit). Wants: STDC14 / Cortex pinouts, plus footprints for standard harnesses (1.27 mm, JST-GH).
+
 - `[rejected 2026-12-03]` **Schematic with one global label on every pin** (pilot 1, `tools/tests/fixtures/disliked_label_per_pin`).
   Electrically correct, 96 % of pins reached their net only through a label, 274 rails drawn as labels, decoupling
   152 mm (median) from its pin. He: "the schematic is drawn not exactly the way I did before... you got lost in the

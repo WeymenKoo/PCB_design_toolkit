@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-04: One-port debugger schematic draft (`tools/examples/one_port_debugger`); [stated] both-sites sourcing
+  rule (06); two [rejected] entries (03); hwkit and environment lessons (08); project entry (09).
 - 2026-12-03: MPD rev B schematic (composed from steppenprobe + candleLight FD) as `tools/examples/mpd_rev_b`; hwkit:
   power ports for any rail, alternate body styles skipped, connector-pin label islands; almanac 02/08/09 entries.
 - 2026-12-03: He: How To Altium is old, written before automation and AI. Stored guide reduced to principles and

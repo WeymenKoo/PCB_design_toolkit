@@ -1,0 +1,12 @@
+# hwkit project choices. Delete a line to leave that choice undeclared (reported as INFO, not checked).
+[layout]
+fab = "jlcpcb"              # jlcpcb | pcbway-2oz
+min_passive = "0402"
+testpoints = "bottom"       # bottom | top | any
+testpoint_labels = true     # net name on the test point's silkscreen side
+assembly = "single"         # single | double
+
+[schematic]
+value_units = false         # false: 100n   true: 100nF
+sheet_numbers = true        # "2 power", "3-1 mcu power"
+active_low = "_B"           # _B suffix | n prefix (nRST)
