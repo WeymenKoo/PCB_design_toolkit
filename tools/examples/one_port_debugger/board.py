@@ -1,11 +1,11 @@
-"""One-port debugger: SWD + UART + CAN FD to one target port, one USB-C to the laptop, isolated to a 60 V system.
+"""One-port debugger rev C: ARM 20-pin JTAG/SWD, UART/ESP32, CAN FD and switched power out; one USB-C; isolated to 60 V.
 
-Plan (Weymen, 2026-12-04): https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i
+Plan (Weymen, 2026-12-04): https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i ; rev C: https://claude.ai/artifact/MGTUejGxWduuw3UMfSAnxc
   USB-C -> ADuM3160 (full-speed USB isolator) -> TUSB2036 hub (self-powered, 2 ports, no EEPROM)
      port 1: RP2040 + GD25Q16 running Raspberry Pi debugprobe (CMSIS-DAP v2 + CDC UART), PROBE_IO_OEN pin map
      port 2: STM32G431RBT6 running CANnectivity (Zephyr, gs_usb), FDCAN1 on PB8/PB9 as Zephyr's mks_canable_v20
   Supplies: tool supply SN6505B + Wurth 750315371 (always fitted); target supply TRACO TEA 1-0505E (optional, hand-soldered)
-  feeding a switched 3.3 V (and optional 5 V) powered output through TPS22950C load switches with reverse blocking.
+  feeding a TPS2553 100 mA budget limiter, then TPS22950C switches (+3V3_OUT, +5V_OUT) enabled by the RP2040 interlock.
   Domain A = laptop ground (GND). Domain B = target ground (GND_T): probe, CAN and powered output share it.
 Pin numbers of project symbols come from the datasheets listed beside each symbol (read 2026-12-04 through WebFetch).
 Run from tools/:  python3 -m hwkit build examples/one_port_debugger/board.py
@@ -26,8 +26,9 @@ FP = dict(B.FP, soic16w="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", lqfp32="Packag
           hobby7="Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Horizontal", jstgh6="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",
           term3="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
           sip7="Converter_DCDC:Converter_DCDC_TRACO_TEA1-xxxx_THT", xfmr="hwkit:Transformer_Wuerth_750315371", slide="Button_Switch_SMD:SW_SPDT_PCM12",
-          xtal_abm8="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", xtal_hc49="Crystal:Crystal_SMD_HC49-SD")
-RAILS = ("GND", "VBUS", "GND_T", "+5V_T", "+3V3_T", "+1V1_T", "+5V_TGT", "+3V3_TGT", "VTGT", "+5V_OUT")
+          idc20="Connector_IDC:IDC-Header_2x10_P2.54mm_Horizontal", h2x2="Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Horizontal",
+          h2x3="Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Horizontal", xtal_abm8="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", xtal_hc49="Crystal:Crystal_SMD_HC49-SD")
+RAILS = ("GND", "VBUS", "GND_T", "+5V_T", "+3V3_T", "+1V1_T", "+5V_TGT_RAW", "+5V_TGT", "+3V3_TGT", "VTREF", "+3V3_OUT", "+5V_OUT")
 
 # ---------------------------------------------------------------- project symbols (pin numbers from the named datasheet)
 # ADuM3160BRWZ SOIC-16W, ADI datasheet pin table: 1 VBUS1, 2/8 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 9/15 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 16 VBUS2.
@@ -38,9 +39,18 @@ K.box_symbol("hwkit:ADuM3160", "U", left=[(7, "UD+", "bidirectional"), (6, "UD-"
 # TCAN1042HGVDR SOIC-8, TI SLLSES7D: 1 TXD, 2 GND, 3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STB (high = standby).
 K.box_symbol("hwkit:TCAN1042V", "U", left=[(1, "TXD", "input"), (4, "RXD", "output"), (8, "STB", "input")], right=[(7, "CANH", "bidirectional"), (6, "CANL", "bidirectional")],
              top=[(3, "VCC", "power_in"), (5, "VIO", "power_in")], bottom=[(2, "GND", "power_in")], footprint=FP["soic8"], datasheet="https://www.ti.com/lit/gpn/tcan1042hgv")
+# TPS2553DBVR SOT-23-6 (DBV), TI SLVS841: 1 IN, 2 GND, 3 EN (active high), 4 FAULT (open drain), 5 ILIM, 6 OUT. Auto-retry current limit.
+K.box_symbol("hwkit:TPS2553", "U", left=[(1, "IN", "power_in"), (3, "EN", "input"), (5, "ILIM", "passive")], right=[(6, "OUT", "power_out"), (4, "~{FAULT}", "open_collector")],
+             bottom=[(2, "GND", "power_in")], footprint="Package_TO_SOT_SMD:SOT-23-6", datasheet="https://www.ti.com/lit/gpn/tps2553")
 # TPS22950CDDCR SOT-23-6 (DDC), TI SLVSFJ2B: 1 ON, 2 VIN, 3 GND, 4 ILIM, 5 VOUT, 6 FLT (open drain, low on thermal shutdown or reverse block).
 K.box_symbol("hwkit:TPS22950", "U", left=[(2, "VIN", "power_in"), (1, "ON", "input"), (4, "ILIM", "passive")], right=[(5, "VOUT", "power_out"), (6, "~{FLT}", "open_collector")],
              bottom=[(3, "GND", "power_in")], footprint=FP["sot236"], datasheet="https://www.ti.com/lit/gpn/tps22950")
+# ARM 20-pin JTAG/SWD, SEGGER J-Link pinout (kb.segger.com/20-pin_J-Link_Connector): 1 VTref (in), 2 NC, 3 nTRST, 5 TDI, 7 TMS,
+# 9 TCK, 11 RTCK, 13 TDO, 15 nRESET, 17 DBGRQ (NC), 19 5V-Supply (out), even 4-12 GND, 14/16/18/20 reserved (grounded here).
+K.box_symbol("hwkit:ARM_JTAG_20_SEGGER", "J", left=[(3, "~{nTRST}", "output"), (5, "TDI", "output"), (7, "TMS/SWDIO", "bidirectional"), (9, "TCK/SWCLK", "output"),
+             (11, "RTCK", "input"), (13, "TDO/SWO", "input"), (15, "~{nRESET}", "bidirectional"), (17, "DBGRQ", "passive")],
+             top=[None, None, (1, "VTREF", "input"), (2, "NC", "no_connect"), (19, "5V", "power_out")], bottom=[((4, 6, 8, 10, 12, 14, 16, 18, 20), "GND", "power_in")], width=30.48,
+             footprint="Connector_IDC:IDC-Header_2x10_P2.54mm_Horizontal", datasheet="https://kb.segger.com/20-pin_J-Link_Connector")
 # TPD4E1U06DCKR SC-70-6, TI SLVSBQ9D: 1 D1+, 2 GND, 3 D2+, 4 D2-, 5 NC, 6 D1- (four independent clamped lines, no VCC pin).
 K.box_symbol("hwkit:TPD4E1U06", "U", left=[(1, "IO1", "passive"), (6, "IO2", "passive"), (3, "IO3", "passive"), (4, "IO4", "passive")], right=[None, (5, "NC", "no_connect")],
              bottom=[(2, "GND", "power_in")], footprint=FP["sc70_6"], datasheet="https://www.ti.com/lit/gpn/tpd4e1u06")
@@ -91,7 +101,7 @@ _mcu_box("hwkit:STM32G431RBT6", "MCU_ST_STM32G4:STM32G431RBTx",
 
 LCSC = dict(adum="C284149", hub="C43665", rp="C2040", flash="C2904431", g431="C431633", tcan="C124014", ldo="C404027", load="C7587833", t1="C7843", t2="C15741",
             umh3n="C123008", tpd="C194628", usblc6="C7519", nup="C14486", usbc="C3025063", gh4="C189895", gh6="C133065", sn6505="C74518", tea="C5204793",
-            schottky="C22624")
+            schottky="C22624", limit="C55266")
 
 
 
@@ -157,7 +167,7 @@ def usb_iso(sh):
     sh.frame(0, 0, 40, 46, "USB-C input and ESD")
     J = sh.part("J", "Connector:USB_C_Receptacle_USB2.0_16P", "USB-C", FP["usbc"], at=(8, 22), LCSC=LCSC["usbc"], MPN="GCT USB4105-GF-A-060",
                 pins={"VBUS": "VBUS", "GND": "GND", "CC1": "USB_CC1", "CC2": "USB_CC2", "D+": "USB_D_P", "D-": "USB_D_N", "SBU1": NC, "SBU2": NC, "SHIELD": "USB_SHIELD"})
-    sh.wire("VBUS", J["A4"], (16, 16), (16, 7)); caps(sh, "VBUS", "GND", (16, 7), ["10u"], dir=1, first=4, tail=7); sh.flag("VBUS", (18, 7))
+    sh.wire("VBUS", J["A4"], (16, 16), (16, 7)); caps(sh, "VBUS", "GND", (16, 7), ["1u"], dir=1, first=4, tail=7); sh.flag("VBUS", (18, 7))
     sh.wire("USB_CC1", J["A5"], (18, 18), (18, 12), (21, 12)); r = sh.R("5.1k", "USB_CC1", "GND", at=(21, 12), dir="right"); sh.wire("GND", r[2], (25, 12), (25, 13)); sh.power("GND", (25, 13))
     sh.wire("USB_CC2", J["B5"], (19, 19), (19, 15), (21, 15)); r = sh.R("5.1k", "USB_CC2", "GND", at=(21, 15), dir="right"); sh.wire("GND", r[2], (25, 15), (25, 16)); sh.power("GND", (25, 16))
     sh.wire("USB_D_N", J["B7"], (15, 22), (15, 21)); sh.wire("USB_D_N", J["A7"], (15, 21), (36, 21))
@@ -168,9 +178,9 @@ def usb_iso(sh):
     s1 = J["S1"]; sh.wire("USB_SHIELD", s1, (5, 32), (11, 32))
     sh.R("1M", "USB_SHIELD", "GND", at=(5, 32)); sh.C("4.7n", "USB_SHIELD", "GND", at=(11, 32), fp=FP["c0603"])
     tp(sh, "VBUS", (22, 7))
-    sh.note("DESIGN", "CC1/CC2 5.1k to GND: USB-C sink, 5 V only. USBLC6 at the connector, before the isolator.", (2, 39), w=36)
+    sh.note("DESIGN", "CC1/CC2 5.1k to GND: USB-C sink, 5 V and 500 mA only. VBUS total on the laptop side: 1 uF here + 100 nF + 4.7 uF + 100 nF at the SN6505B, under the USB 10 uF limit.", (2, 39), w=36)
 
-    sh.frame(44, 0, 104, 46, "Full-speed USB isolator, 2.5 kV (ADuM3160)")
+    sh.frame(44, 0, 104, 46, "Full-speed USB isolator (ADuM3160, rated 2.5 kV rms)")
     U = sh.part("U", "hwkit:ADuM3160", "ADuM3160", FP["soic16w"], at=(74, 24), LCSC=LCSC["adum"], MPN="ADUM3160BRWZ-RL", _text=(0, -14.2),
                 pins={"UD+": "ISO_UD_P", "UD-": "ISO_UD_N", "PDEN": "ISO_VDD1", "SPU": "ISO_VDD1", "VDD1": "ISO_VDD1", "VBUS1": "VBUS", "GND1": "GND",
                       "DD+": "ISO_DD_P", "DD-": "ISO_DD_N", "PIN": "ISO_VDD2", "SPD": "ISO_VDD2", "VDD2": "ISO_VDD2", "VBUS2": "+5V_T", "GND2": "GND_T"})
@@ -179,7 +189,7 @@ def usb_iso(sh):
     sh.label("USB_D_N", (48, 26), dir="left"); sh.R("24 1%", "USB_D_N", "ISO_UD_N", at=(54, 26), dir="right"); sh.wire("USB_D_N", (48, 26), (54, 26))
     sh.wire("ISO_UD_N", (57, 26), (62, 26), (62, 22), U["UD-"])
     a, b = bus(sh, [U["PDEN"], U["SPU"], U["VDD1"]], "ISO_VDD1", 65); sh.wire("ISO_VDD1", b, (65, 31)); caps(sh, "ISO_VDD1", "GND", (65, 31), ["100n"], dir=-1, first=2)
-    caps(sh, "VBUS", "GND", up(sh, U["VBUS1"], 6), ["100n", "1u"], dir=-1, first=5)
+    caps(sh, "VBUS", "GND", up(sh, U["VBUS1"], 6), ["100n"], dir=-1, first=5)
     caps(sh, "+5V_T", "GND_T", up(sh, U["VBUS2"], 6), ["100n", "1u"], dir=1, first=3, tail=8)
     a, b = bus(sh, [U["PIN"], U["SPD"], U["VDD2"]], "ISO_VDD2", 83); sh.wire("ISO_VDD2", b, (83, 31)); caps(sh, "ISO_VDD2", "GND_T", (83, 31), ["100n"], dir=1, first=2)
     sh.R("24 1%", "ISO_DD_P", "HUB_UP_P", at=(88, 21), dir="right"); sh.wire("ISO_DD_P", U["DD+"], (88, 21))
@@ -201,7 +211,7 @@ def hub(sh):
     sh.frame(0, 0, 78, 52, "Self-powered USB 2.0 hub, 2 ports (TUSB2036)")
     H = sh.part("U", "Interface_USB:TUSB2036", "TUSB2036", FP["lqfp32"], at=(50, 26), LCSC=LCSC["hub"], MPN="TUSB2036VFR", _text=(14.0, -39.6),
                 pins={"DP0": "HUB_DP0", "DM0": "HUB_DM0", "VCC": "+3V3_T", "GND": "GND_T", "~{RESET}": "HUB_RST_B", "EECLK": NC, "EEDATA/~{GANGED}": "+3V3_T",
-                      "~{BUSPWR}": "+3V3_T", "~{OCPROT}/~{PWRSW}": "+3V3_T", "NPINT0": "GND_T", "NPINT1": "GND_T", "~{NP3}": "+3V3_T", "~{EXTMEM}": "+3V3_T",
+                      "~{BUSPWR}": "+3V3_T", "~{OCPROT}/~{PWRSW}": "+3V3_T", "NPINT0": "+3V3_T", "NPINT1": "+3V3_T", "~{NP3}": "+3V3_T", "~{EXTMEM}": "+3V3_T",
                       "DP0PUR": "HUB_DP0PUR", "XTAL1/CLK48": "HUB_X1", "XTAL2": "HUB_X2", "MODE": "GND_T", "SUSPND": NC,
                       "~{PWRON1}": NC, "~{PWRON2}": NC, "~{PWRON3}": NC, "~{OVRCUR1}": "+3V3_T", "~{OVRCUR2}": "+3V3_T", "~{OVRCUR3}": "+3V3_T",
                       "DP1": "HUB_DP1", "DM1": "HUB_DM1", "DP2": "HUB_DP2", "DM2": "HUB_DM2", "DP3": NC, "DM3": NC})
@@ -216,8 +226,8 @@ def hub(sh):
     sh.R("10k", "+3V3_T", "HUB_RST_B", at=(28, 11), dir="down"); sh.C("1u", "HUB_RST_B", "GND_T", at=(24, 14), dir="down")
     sh.wire("HUB_RST_B", H["~{RESET}"], (24, 14))
     # configuration straps
-    tie(sh, [H["~{BUSPWR}"], H["~{OCPROT}/~{PWRSW}"], H["~{NP3}"]], "+3V3_T", 38, (38, 22))
-    b = bus(sh, [H["NPINT0"], H["NPINT1"], H["MODE"]], "GND_T", 35); sh.wire("GND_T", (35, 30), (32, 30), (32, 31)); sh.power("GND_T", (32, 31))
+    tie(sh, [H["~{BUSPWR}"], H["~{OCPROT}/~{PWRSW}"], H["~{NP3}"], H["NPINT0"], H["NPINT1"]], "+3V3_T", 38, (38, 22))
+    sh.wire("GND_T", H["MODE"], (35, 36), (35, 34), (32, 34), (32, 35)); sh.power("GND_T", (32, 35))
     tie(sh, [H["EEDATA/~{GANGED}"], H["~{EXTMEM}"]], "+3V3_T", 38, (38, 31))
     # 6 MHz crystal, 1.5k drive resistor on XTAL2 (TI)
     Y = xtal(sh, "6MHz", "HUB_X1", "HUB_X2R", (24, 43), MPN="6 MHz 20 pF (TBD, both sites)")
@@ -236,7 +246,7 @@ def hub(sh):
     sh.frame(82, 0, 106, 26, "Downstream pull-downs")
     for i, n in enumerate(("HUB_DP1", "HUB_DM1", "HUB_DP2", "HUB_DM2")):
         x, y = 93 + 10 * (i % 2), 6 + 9 * (i // 2); sh.R("15k", n, "GND_T", at=(x, y), dir="down"); sh.wire(n, (x, y), (x - 8, y)); sh.label(n, (x - 8, y), stub=0, dir="left")
-    y = sh.note("DESIGN", "Straps: self-powered (BUSPWR high), no port power switching (OCPROT/PWRSW high), 2 ports (NP3 high), NPINT = 00, no EEPROM (EXTMEM high).", (82, 29), w=24)
+    y = sh.note("DESIGN", "Straps: self-powered (BUSPWR high), no port power switching (OCPROT/PWRSW high), 2 ports (NP3 high), NPINT = 11 (both ports permanently attached), no EEPROM (EXTMEM high).", (82, 29), w=24)
     sh.note("VERIFY", "EEDATA/GANGED level and the 6 MHz crystal part (TI application figure).", (82, y + 2), w=24)
 
 
@@ -249,7 +259,7 @@ def supplies(sh):
                 pins={"P1": "PP_A", "PCT": "VBUS", "P3": "PP_B", "S6": "SEC_A", "SCT": "GND_T", "S4": "SEC_B"})
     sh.wire("VBUS", U["EN"], (10, 13), (10, 5)); sh.power("VBUS", (10, 5))
     sh.wire("VBUS", (10, 7), (32, 7), T["PCT"]); sh.wire("VBUS", U["VCC"], (16, 7))
-    sh.C("10u", "VBUS", "GND", at=(20, 7), fp=FP["c0805"]); sh.C("100n", "VBUS", "GND", at=(24, 7))
+    sh.C("4.7u", "VBUS", "GND", at=(20, 7), fp=FP["c0603"]); sh.C("100n", "VBUS", "GND", at=(24, 7))
     sh.wire("GND", U["CLK"], (8, 14), (8, 15)); sh.power("GND", (8, 15))
     sh.wire("PP_A", U["D1"], T["P1"]); sh.wire("PP_B", U["D2"], T["P3"])
     sh.wire("SEC_A", T["S6"], (38, 13), (38, 9), (40, 9)); sh.wire("SEC_B", T["S4"], (39, 14), (39, 17), (40, 17))
@@ -269,53 +279,62 @@ def supplies(sh):
 
     sh.frame(0, 27, 66, 52, "Target supply: isolated 5 V module, optional (TEA 1-0505E)")
     M = sh.part("PS", "hwkit:TEA1-0505E", "TEA 1-0505E", FP["sip7"], at=(18, 38), LCSC=LCSC["tea"], MPN="TRACO TEA 1-0505E", _text=(0, -9.5),
-                pins={"+VIN": "VBUS", "-VIN": "GND", "+VOUT": "+5V_TGT", "-VOUT": "GND_T"})
+                pins={"+VIN": "VBUS", "-VIN": "GND", "+VOUT": "+5V_TGT_RAW", "-VOUT": "GND_T"})
     sh.wire("VBUS", M["+VIN"], (8, 37), (8, 35)); sh.power("VBUS", (8, 35))
     sh.wire("GND", M["-VIN"], (10, 38), (10, 39)); sh.power("GND", (10, 39))
     sh.wire("GND_T", M["-VOUT"], (26, 38), (26, 39)); sh.power("GND_T", (26, 39))
-    sh.wire("+5V_TGT", M["+VOUT"], (28, 37)); caps(sh, "+5V_TGT", "GND_T", (28, 37), ["4.7u"], dir=1, test=True, port=False)
-    sh.R("270", "+5V_TGT", "GND_T", at=(36, 37), fp=FP["r0805"]); sh.wire("+5V_TGT", (32, 37), (40, 37)); sh.power("+5V_TGT", (40, 37))
+    sh.wire("+5V_TGT_RAW", M["+VOUT"], (28, 37)); caps(sh, "+5V_TGT_RAW", "GND_T", (28, 37), ["4.7u"], dir=1, test=True, port=False)
+    sh.R("270", "+5V_TGT_RAW", "GND_T", at=(36, 37), fp=FP["r0805"]); sh.wire("+5V_TGT_RAW", (32, 37), (40, 37)); sh.power("+5V_TGT_RAW", (40, 37))
     sh.note("DESIGN", "Hand-soldered from DigiKey, leave off for a probe-only build. 1 W, 200 mA; 270 ohm = its 10 % minimum load.", (2, 45), w=36)
-    sh.note("VERIFY", "No-load voltage against the load switches' 5.5 V VIN.", (40, 45), w=24)
+    sh.note("VERIFY", "No-load voltage against the limiter's 6.5 V VIN (TPS2553). TEA input capacitance counts towards the USB 10 uF limit.", (40, 45), w=24)
 
     sh.frame(70, 27, 106, 52, "Target 3.3 V (TLV75533)")
     L2 = sh.part("U", "Regulator_Linear:TLV75533PDBV", "TLV75533", FP["sot235"], at=(88, 39), LCSC=LCSC["ldo"], MPN="TLV75533PDBVR", _text=(0, -8.0),
                  pins={"IN": "+5V_TGT", "EN": "+5V_TGT", "GND": "GND_T", "OUT": "+3V3_TGT", "NC": NC})
     a, b = bus(sh, [L2["IN"], L2["EN"]], "+5V_TGT", 83); sh.wire("+5V_TGT", a, (83, 34)); caps(sh, "+5V_TGT", "GND_T", (83, 34), ["1u"], dir=-1, first=6, tail=3)
     caps(sh, "+3V3_TGT", "GND_T", L2["OUT"], ["1u"], dir=1, tail=3, test=True)
-    sh.note("DESIGN", "Feeds the 3.3 V powered output (VTGT) through its load switch.", (72, 45), w=32)
+    sh.note("DESIGN", "Fed after the 100 mA limiter; feeds the switched +3V3_OUT.", (72, 45), w=32)
 
 
 # ---------------------------------------------------------------- [5] Powered output (A4)
 def power_out(sh):
-    sh.frame(0, 0, 28, 24, "Power-out switch")
-    S = sh.part("SW", "Switch:SW_SPDT", "POWER OUT", FP["slide"], at=(16, 11), MPN="C&K JS102011SAQN", pins={"A": "+3V3_T", "B": "PWR_ON", "C": "GND_T"})
-    sh.wire("+3V3_T", S["A"], (20, 10), (20, 8)); sh.power("+3V3_T", (20, 8))
-    sh.wire("GND_T", S["C"], (20, 12), (20, 13)); sh.power("GND_T", (20, 13))
-    sh.port("PWR_ON", S["B"], "output", stub=7)
-    sh.note("DESIGN", "On = PWR_ON high: both load switches on. The RP2040 reads it on GP11.", (2, 16), w=24)
+    sh.frame(0, 0, 50, 30, "Target budget: 100 mA for both outputs (TPS2553)")
+    U = sh.part("U", "hwkit:TPS2553", "TPS2553", FP["sot236"], at=(26, 13), LCSC=LCSC["limit"], MPN="TPS2553DBVR", _text=(0, -10.0),
+                pins={"IN": "+5V_TGT_RAW", "EN": "+5V_TGT_RAW", "ILIM": "ILIM0", "GND": "GND_T", "OUT": "+5V_TGT", "~{FAULT}": NC})
+    sh.wire("+5V_TGT_RAW", U["IN"], (20, 12), (20, 7)); caps(sh, "+5V_TGT_RAW", "GND_T", (20, 7), ["1u"], dir=-1, first=4, tail=4)
+    sh.wire("+5V_TGT_RAW", U["EN"], (17, 13), (17, 7))
+    sh.R("210k 1%", "ILIM0", "GND_T", at=(19, 14), dir="down"); sh.wire("ILIM0", U["ILIM"], (19, 14))
+    sh.wire("+5V_TGT", U["OUT"], (33, 12), (33, 7)); caps(sh, "+5V_TGT", "GND_T", (33, 7), ["1u"], dir=1, tail=4)
+    sh.note("VERIFY", "210k: 110 / 130 / 150 mA min / typ / max (TPS2553 datasheet table), so 100 mA is always available. At the 150 mA corner the USB draw nears 500 mA: check the budget. DigiKey restock 14 Dec 2026.", (2, 21), w=46)
 
-    sh.frame(0, 28, 28, 52, "Power-out LED")
-    led(sh, "VTGT", (14, 34), "green")
+    sh.frame(0, 34, 50, 62, "Power-out request switch and LED")
+    S = sh.part("SW", "Switch:SW_SPDT", "POWER OUT", FP["slide"], at=(12, 44), MPN="C&K JS102011SAQN", pins={"A": "+3V3_T", "B": "PWR_REQ", "C": "GND_T"})
+    sh.wire("+3V3_T", S["A"], (16, 43), (16, 41)); sh.power("+3V3_T", (16, 41))
+    sh.wire("GND_T", S["C"], (16, 45), (16, 46)); sh.power("GND_T", (16, 46))
+    sh.port("PWR_REQ", S["B"], "output", stub=5)
+    led(sh, "PWR_EN", (38, 40), "green")
+    sh.note("DESIGN", "The switch only asks. The RP2040 drives PWR_EN when VTREF reads under 0.3 V; the LED shows PWR_EN.", (2, 54), w=46)
 
-    sh.frame(32, 0, 106, 52, "Load switches, 0.5 A limit, reverse blocking (TPS22950C)")
-    for i, (vin, vout, flt) in enumerate((("+3V3_TGT", "VTGT", "PWR_FLT3_B"), ("+5V_TGT", "+5V_OUT", "PWR_FLT5_B"))):
+    sh.frame(54, 0, 128, 62, "Output switches, reverse blocking (TPS22950C)")
+    for i, (vin, vout, flt) in enumerate((("+3V3_TGT", "+3V3_OUT", "PWR_FLT3_B"), ("+5V_TGT", "+5V_OUT", "PWR_FLT5_B"))):
         y = 13 + 19 * i
-        U = sh.part("U", "hwkit:TPS22950", "TPS22950C", FP["sot236"], at=(66, y), LCSC=LCSC["load"], MPN="TPS22950CDDCR", _text=(0, -10.0),
-                    pins={"VIN": vin, "ON": "PWR_ON", "ILIM": f"ILIM{i + 1}", "GND": "GND_T", "VOUT": vout, "~{FLT}": flt})
-        sh.wire(vin, U["VIN"], (60, y - 1), (60, y - 6)); caps(sh, vin, "GND_T", (60, y - 6), ["1u"], dir=-1, first=4, tail=4)
-        sh.label("PWR_ON", U["ON"])
-        sh.R("2.21k 1%", f"ILIM{i + 1}", "GND_T", at=(59, y + 1), dir="down"); sh.wire(f"ILIM{i + 1}", U["ILIM"], (59, y + 1))
-        sh.wire(vout, U["VOUT"], (73, y - 1), (73, y - 6)); caps(sh, vout, "GND_T", (73, y - 6), ["1u"], dir=1, tail=4, test=True)
-        sh.R("100k", "+3V3_T", flt, at=(88, y - 3), dir="down"); sh.wire(flt, U["~{FLT}"], (92, y)); tp(sh, flt, (92, y))
-    sh.note("DESIGN", "ILIM 2.21k = 0.5 A, the lowest limit of the C part; the module's own 200 mA short-circuit limit is the real one. Reverse blocking: a self-powered target cannot back-feed the tool.", (34, 44), w=70)
+        U = sh.part("U", "hwkit:TPS22950", "TPS22950C", FP["sot236"], at=(88, y), LCSC=LCSC["load"], MPN="TPS22950CDDCR", _text=(0, -10.0),
+                    pins={"VIN": vin, "ON": "PWR_EN", "ILIM": f"ILIM{i + 1}", "GND": "GND_T", "VOUT": vout, "~{FLT}": flt})
+        sh.wire(vin, U["VIN"], (82, y - 1), (82, y - 6)); caps(sh, vin, "GND_T", (82, y - 6), ["1u"], dir=-1, first=4, tail=4)
+        sh.label("PWR_EN", U["ON"])
+        sh.R("2.21k 1%", f"ILIM{i + 1}", "GND_T", at=(81, y + 1), dir="down"); sh.wire(f"ILIM{i + 1}", U["ILIM"], (81, y + 1))
+        sh.wire(vout, U["VOUT"], (95, y - 1), (95, y - 6)); caps(sh, vout, "GND_T", (95, y - 6), ["1u"], dir=1, tail=4, test=True)
+        sh.R("100k", "+3V3_T", flt, at=(110, y - 3), dir="down"); sh.wire(flt, U["~{FLT}"], (114, y)); tp(sh, flt, (114, y))
+    sh.port("PWR_EN", (58, 46), "input", stub=0, dir="left"); sh.wire("PWR_EN", (58, 46), (64, 46))
+    sh.R("100k", "PWR_EN", "GND_T", at=(64, 46), dir="down")
+    sh.note("DESIGN", "PWR_EN pulled low: off while the RP2040 boots. 0.5 A here is a short-circuit limit only; the 100 mA limiter is the budget. Reverse blocking: a target above 3.3 V cannot back-feed.", (56, 55), w=70)
 
 
 # ---------------------------------------------------------------- [6] Debug MCU (A3)
-DBG = {"GPIO1": "DBG_RST_B", "GPIO4": "DBG_TX", "GPIO5": "DBG_RX", "GPIO9": "DBG_RTS", "GPIO10": "DBG_DTR", "GPIO11": "PWR_ON",
-       "GPIO12": "DBG_SWDIOEN", "GPIO13": "DBG_SWCLK", "GPIO14": "DBG_SWDO", "GPIO15": "DBG_SWDI", "GPIO17": "DBG_SWO",
-       "GPIO18": "LED_USB", "GPIO19": "LED_DAP", "GPIO20": "LED_RUN", "GPIO21": "LED_RX", "GPIO22": "LED_TX", "GPIO26_ADC0": "VTGT_SENSE"}
-SHAPE = {"DBG_RX": "input", "DBG_SWDI": "bidirectional", "DBG_SWO": "input", "PWR_ON": "input", "VTGT_SENSE": "input"}
+DBG = {"GPIO0": "DBG_NTRST", "GPIO1": "DBG_RST_B", "GPIO2": "PWR_EN", "GPIO4": "DBG_TX", "GPIO5": "DBG_RX", "GPIO9": "DBG_RTS", "GPIO10": "DBG_DTR", "GPIO11": "PWR_REQ",
+       "GPIO12": "DBG_SWDIOEN", "GPIO13": "DBG_SWCLK", "GPIO14": "DBG_SWDO", "GPIO15": "DBG_SWDI", "GPIO16": "DBG_TDI", "GPIO17": "DBG_SWO",
+       "GPIO18": "LED_USB", "GPIO19": "LED_DAP", "GPIO20": "LED_RUN", "GPIO21": "LED_RX", "GPIO22": "LED_TX", "GPIO26_ADC0": "VTREF_SENSE"}
+SHAPE = {"DBG_RX": "input", "DBG_SWDI": "bidirectional", "DBG_SWO": "input", "PWR_REQ": "input", "VTREF_SENSE": "input"}
 
 
 def debug_mcu(sh):
@@ -334,7 +353,7 @@ def debug_mcu(sh):
     for p in U.pins:
         if p.out == (1, 0) and p.net in DBG.values() and not p.net.startswith("LED"):
             sh.port(p.net, p, SHAPE.get(p.net, "output"), stub=6)
-    sh.note("DESIGN", "debugprobe board file: PROBE_IO_OEN, PROBE_PIN_OFFSET 12 (GP12 SWDIOEN, GP13 SWCLK, GP14 SWDO, GP15 SWDI); RESET GP1; UART1 GP4/GP5; RTS GP9, DTR GP10; GP11 power switch; GP17 SWO; GP26 VTGT sense; GP18-22 LEDs.", (16, 59), w=68)
+    sh.note("DESIGN", "debugprobe board file: PROBE_IO_OEN, PROBE_PIN_OFFSET 12 (GP12 SWDIOEN, GP13 SWCLK/TCK, GP14 SWDO, GP15 SWDI = TMS); GP16 TDI, GP17 TDO/SWO, GP0 nTRST, GP1 nRESET; UART1 GP4/GP5; RTS GP9, DTR GP10; GP11 power request in, GP2 power enable out (only with VTREF < 0.3 V); GP26 VTREF sense; GP18-22 LEDs.", (16, 59), w=68)
 
     sh.frame(90, 0, 150, 16, "12 MHz crystal")
     Y = xtal(sh, "12MHz", "RP_XIN", "RP_XOUT_R", (118, 8), MPN="Abracon ABM8-272-T3")
@@ -378,31 +397,33 @@ def debug_mcu(sh):
 
 # ---------------------------------------------------------------- [7] Target interface (A3)
 def translator(sh, lib, val, at, pins, mpn, lcsc):
-    pins.update({"VCCA": "+3V3_T", "VCCB": "VTGT", "GND": "GND_T"})
+    pins.update({"VCCA": "+3V3_T", "VCCB": "VTREF", "GND": "GND_T"})
     U = sh.part("U", lib, val, FP["vssop8"] if "2T45" in val else FP["sot236"], at=at, LCSC=lcsc, MPN=mpn, _text=(8.9, 12.0 if "2T45" in val else 9.5), pins=pins)
     caps(sh, "+3V3_T", "GND_T", up(sh, U["VCCA"], 3), ["100n"], dir=-1, first=4, tail=3)
-    caps(sh, "VTGT", "GND_T", up(sh, U["VCCB"], 5), ["100n"], dir=1, first=4, tail=3)
+    caps(sh, "VTREF", "GND_T", up(sh, U["VCCB"], 5), ["100n"], dir=1, first=4, tail=3)
     return U
 
 
 def target_if(sh):
-    sh.frame(14, 0, 64, 65, "Level translators: 3.3 V tool side, VTGT target side")
+    sh.frame(14, 0, 64, 83, "Level translators: 3.3 V tool side, VTREF (target) side")
     x = 40
     U1 = translator(sh, "Logic_LevelTranslator:SN74LVC2T45DCUR", "SN74LVC2T45", (x, 14), {"A1": "DBG_SWCLK", "A2": "DBG_TX", "B1": "T_SWCLK_B", "B2": "T_TX_B", "DIR": "+3V3_T"}, "SN74LVC2T45DCUR", LCSC["t2"])
     sh.wire("+3V3_T", U1["DIR"], (34, 17)); sh.power("+3V3_T", (34, 17))
     U2 = translator(sh, "Logic_LevelTranslator:SN74LVC2T45DCUR", "SN74LVC2T45", (x, 32), {"A1": "DBG_RX", "A2": "DBG_SWO", "B1": "T_RX_B", "B2": "T_SWO_B", "DIR": "GND_T"}, "SN74LVC2T45DCUR", LCSC["t2"])
     sh.wire("GND_T", U2["DIR"], (34, 35), (34, 36)); sh.power("GND_T", (34, 36))
     U3 = translator(sh, "Logic_LevelTranslator:SN74LVC1T45DBV", "SN74LVC1T45", (x, 50), {"A": "DBG_SWDI", "B": "T_SWDIO_B", "DIR": "DBG_SWDIOEN"}, "SN74LVC1T45DBVR", LCSC["t1"])
-    for U, nets in ((U1, ("DBG_SWCLK", "DBG_TX")), (U2, ("DBG_RX", "DBG_SWO")), (U3, ("DBG_SWDI",))):
+    U4 = translator(sh, "Logic_LevelTranslator:SN74LVC2T45DCUR", "SN74LVC2T45", (x, 68), {"A1": "DBG_TDI", "A2": "DBG_NTRST", "B1": "T_TDI_B", "B2": "T_NTRST_B", "DIR": "+3V3_T"}, "SN74LVC2T45DCUR", LCSC["t2"])
+    sh.wire("+3V3_T", U4["DIR"], (34, 71)); sh.power("+3V3_T", (34, 71))
+    for U, nets in ((U1, ("DBG_SWCLK", "DBG_TX")), (U2, ("DBG_RX", "DBG_SWO")), (U3, ("DBG_SWDI",)), (U4, ("DBG_TDI", "DBG_NTRST"))):
         for n in nets:
             p = next(p for p in U.pins if p.net == n); sh.port(n, p, {"DBG_RX": "output", "DBG_SWO": "output", "DBG_SWDI": "bidirectional"}.get(n, "input"), stub=10)
     sh.port("DBG_SWDO", (26, 47), "input", stub=0, dir="left"); sh.wire("DBG_SWDO", (26, 47), (29, 47)); sh.R("1k", "DBG_SWDO", "DBG_SWDI", at=(29, 47), dir="right")
     sh.wire("DBG_SWDI", (32, 47), (33, 47), (33, 50))
     sh.port("DBG_SWDIOEN", U3["DIR"], "input", stub=10); sh.R("100k", "DBG_SWDIOEN", "GND_T", at=(34, 52), dir="down", _text=(-4.5, -1.0))
-    for U, pairs in ((U1, (("B1", "T_SWCLK_B", "T_SWCLK", 0), ("B2", "T_TX_B", "T_TX", 6))), (U2, (("B1", "T_RX_B", "T_RX", 0), ("B2", "T_SWO_B", "T_SWO", 6))), (U3, (("B", "T_SWDIO_B", "T_SWDIO", 0),))):
+    for U, pairs in ((U1, (("B1", "T_SWCLK_B", "T_SWCLK", 0), ("B2", "T_TX_B", "T_TX", 6))), (U2, (("B1", "T_RX_B", "T_RX", 0), ("B2", "T_SWO_B", "T_SWO", 6))), (U3, (("B", "T_SWDIO_B", "T_SWDIO", 0),)), (U4, (("B1", "T_TDI_B", "T_TDI", 0), ("B2", "T_NTRST_B", "T_NTRST", 6)))):
         for pin, a, b, dx in pairs:
             y = U[pin].g[1]; sh.wire(a, U[pin], (46 + dx, y)); sh.R("47", a, b, at=(46 + dx, y), dir="right"); sh.port(b, (49 + dx, y), {"T_SWDIO": "bidirectional", "T_RX": "input", "T_SWO": "input"}.get(b, "output"), stub=9 - dx, dir="right")
-    sh.note("DESIGN", "A side 3.3 V, B side VTGT (1.65 to 5.5 V). VTGT = 0: every B output Hi-Z (partial power-down). SWDO reaches SWDIO through 1k, so it never fights the translator.", (16, 58), w=46)
+    sh.note("DESIGN", "A side 3.3 V, B side VTREF (1.65 to 5.5 V). VTREF = 0: every B output Hi-Z (partial power-down). SWDO reaches SWDIO through 1k, so it never fights the translator. JTAG: SWDIOEN held high, so SWDIO drives TMS; SWO is TDO.", (16, 76), w=46)
 
     sh.frame(68, 0, 112, 26, "Target reset: open collector, non-inverting (UMH3N)")
     Q = sh.part("Q", "hwkit:UMH3N", "UMH3N", FP["sc70_6"], at=(88, 12), LCSC=LCSC["umh3n"], MPN="UMH3NTN", _text=(0, -9.0),
@@ -423,62 +444,57 @@ def target_if(sh):
     sh.port("T_ESP_EN", E["C1"], "output", stub=4); sh.port("T_ESP_IO0", E["C2"], "output", stub=4)
     sh.note("DESIGN", "DTR/RTS from the CDC UART (GP10/GP9): EN and IO0 sequence for the ESP32 ROM loader.", (72, 51), w=38)
 
-    sh.frame(116, 0, 150, 34, "Target-side pull resistors")
-    for i, (n, up_) in enumerate((("T_SWCLK", False), ("T_SWDIO", True), ("T_RX", True), ("T_SWO", True))):
+    sh.frame(116, 0, 150, 47, "Target-side pull resistors")
+    for i, (n, up_) in enumerate((("T_SWCLK", False), ("T_SWDIO", True), ("T_RX", True), ("T_SWO", True), ("T_TDI", True), ("T_NTRST", True))):
         x, y = 128 + 14 * (i % 2), 6 + 13 * (i // 2)
-        if up_: sh.R("100k", "VTGT", n, at=(x, y), dir="down"); sh.wire(n, (x, y + 3), (x - 9, y + 3)); sh.label(n, (x - 9, y + 3), stub=0, dir="left")
+        if up_: sh.R("100k", "VTREF", n, at=(x, y), dir="down"); sh.wire(n, (x, y + 3), (x - 9, y + 3)); sh.label(n, (x - 9, y + 3), stub=0, dir="left")
         else: sh.R("100k", n, "GND_T", at=(x, y + 3), dir="down"); sh.wire(n, (x, y + 3), (x - 9, y + 3)); sh.label(n, (x - 9, y + 3), stub=0, dir="left")
 
-    sh.frame(116, 38, 150, 65, "VTGT sense, 1:2 to GP26")
-    sh.R("100k", "VTGT", "VTGT_SENSE", at=(140, 43), dir="down"); sh.R("100k", "VTGT_SENSE", "GND_T", at=(140, 46), dir="down")
-    sh.wire("VTGT_SENSE", (140, 46), (131, 46)); sh.port("VTGT_SENSE", (131, 46), "output", stub=0, dir="left")
-
-
+    sh.frame(116, 51, 150, 83, "VTREF sense, 1:2 to GP26")
+    sh.R("100k", "VTREF", "VTREF_SENSE", at=(140, 56), dir="down"); sh.R("100k", "VTREF_SENSE", "GND_T", at=(140, 59), dir="down")
+    sh.wire("VTREF_SENSE", (140, 59), (131, 59)); sh.port("VTREF_SENSE", (131, 59), "output", stub=0, dir="left")
+    sh.note("DESIGN", "VTREF is only ever read: no LED, no supply on it. 200k also discharges it when no target is plugged in.", (118, 66), w=30)
 # ---------------------------------------------------------------- [8] Target connectors (A3)
 def connectors(sh):
-    sh.frame(0, 0, 40, 46, "ESD at the target port (TPD4E1U06)")
-    for i, lines in enumerate((("T_SWCLK", "T_SWDIO", "T_TX", "T_SWO"), ("T_NRST", "T_RX", "T_ESP_EN", "T_ESP_IO0"))):
-        E = sh.part("U", "hwkit:TPD4E1U06", "TPD4E1U06", FP["sc70_6"], at=(28, 10 + 18 * i), LCSC=LCSC["tpd"], MPN="TPD4E1U06DCKR", _text=(0, -9.0),
+    sh.frame(0, 0, 40, 64, "ESD at the target connectors (TPD4E1U06)")
+    groups = (("T_SWCLK", "T_SWDIO", "T_TDI", "T_SWO"), ("T_NRST", "T_NTRST", "T_TX", "T_RX"), ("T_ESP_EN", "T_ESP_IO0", NC, NC))
+    for i, lines in enumerate(groups):
+        E = sh.part("U", "hwkit:TPD4E1U06", "TPD4E1U06", FP["sc70_6"], at=(28, 9 + 17 * i), LCSC=LCSC["tpd"], MPN="TPD4E1U06DCKR", _text=(0, -9.0),
                     pins={"IO1": lines[0], "IO2": lines[1], "IO3": lines[2], "IO4": lines[3], "GND": "GND_T", "NC": NC})
-        for k, n in enumerate(("IO1", "IO2", "IO3", "IO4")): sh.port(lines[k], E[n], "bidirectional" if lines[k] == "T_SWDIO" else ("output" if lines[k] in ("T_RX", "T_SWO") else "input"), stub=12)
-    sh.note("DESIGN", "One clamp per line, at the connectors; no VCC pin, so a dead target is never back-powered.", (2, 39), w=36)
+        for k, n in enumerate(("IO1", "IO2", "IO3", "IO4")):
+            if lines[k] is NC: continue
+            sh.port(lines[k], E[n], "bidirectional" if lines[k] == "T_SWDIO" else ("output" if lines[k] in ("T_RX", "T_SWO") else "input"), stub=12)
+    sh.note("DESIGN", "One clamp per line, at the connectors; no VCC pin, so a dead target is never back-powered.", (2, 57), w=36)
 
-    sh.frame(0, 50, 40, 84, "Test points (bottom side)")
-    for i, n in enumerate(("T_SWCLK", "T_SWDIO", "T_NRST", "T_TX", "T_RX", "T_SWO")):
-        y = 55 + 4 * i; sh.label(n, (5, y), stub=0, dir="left"); sh.wire(n, (5, y), (16, y)); tp(sh, n, (16, y))
-    tv = tp(sh, "VTGT", (30, 59)); sh.wire("VTGT", tv["1"], (26, 59), (26, 56)); sh.power("VTGT", (26, 56)); tp(sh, "GND_T", (30, 67))
+    sh.frame(0, 68, 40, 98, "Test points (bottom side)")
+    for i, n in enumerate(("T_SWCLK", "T_SWDIO", "T_TDI", "T_SWO", "T_NRST", "T_NTRST", "T_TX", "T_RX")):
+        x0, y = (4, 73 + 5 * i) if i < 4 else (22, 73 + 5 * (i - 4))
+        sh.label(n, (x0, y), stub=0, dir="left"); sh.wire(n, (x0, y), (x0 + 12, y)); tp(sh, n, (x0 + 12, y))
+    tv = tp(sh, "VTREF", (16, 93)); sh.wire("VTREF", tv["1"], (12, 93), (12, 91)); sh.power("VTREF", (12, 91)); tp(sh, "GND_T", (32, 93))
 
-    sh.frame(44, 0, 96, 38, "STDC14: ST-LINK V3 / Cortex debug, 1.27 mm (optional)")
-    st = {"1": NC, "2": NC, "9": NC, "10": NC, "3": "VTGT", "4": "T_SWDIO", "5": "GND_T", "6": "T_SWCLK", "7": "GND_T", "8": "T_SWO", "11": "GND_T", "12": "T_NRST", "13": "T_TX", "14": "T_RX"}
-    J = sh.part("J", "Connector:Conn_ST_STDC14", "STDC14", FP["stdc14"], at=(78, 18), mirror="y", MPN="Samtec FTSH-107-01-L-DH (DigiKey)", _text=(13.0, -19.0), pins=st)
-    ground_pair(sh, J["5"], J["11"], "GND_T")
-    sh.note("DESIGN", "Pins 13/14 are VCP_RX/VCP_TX of the target: the probe's TX goes to 13.", (46, 31), w=48)
+    sh.frame(44, 0, 104, 58, "J801: ARM 20-pin JTAG / SWD, SEGGER J-Link pinout")
+    J = sh.part("J", "hwkit:ARM_JTAG_20_SEGGER", "ARM 20-pin", FP["idc20"], at=(84, 24), MPN="2x10 2.54 mm shrouded, right angle (DigiKey)", _text=(24.0, -11.0),
+                pins={"~{nTRST}": "T_NTRST", "TDI": "T_TDI", "TMS/SWDIO": "T_SWDIO", "TCK/SWCLK": "T_SWCLK", "RTCK": NC, "TDO/SWO": "T_SWO", "~{nRESET}": "T_NRST",
+                      "DBGRQ": NC, "VTREF": "VTREF", "NC": NC, "5V": "+5V_OUT", "GND": "GND_T"})
+    for n in ("~{nTRST}", "TDI", "TMS/SWDIO", "TCK/SWCLK", "TDO/SWO", "~{nRESET}"): sh.label(J[n].net, J[n])
+    sh.note("DESIGN", "Strict SEGGER pinout: pin 1 VTREF is sensed only, pin 19 is the switched 5 V out (100 mA budget, J-Link gives 300 mA). RTCK and DBGRQ unused (no adaptive clocking). 14/16/18/20 reserved by SEGGER, grounded here.", (46, 44), w=56)
+    sh.note("VERIFY", "Original ARM pinout has DBGACK on pin 19: a target wired that way sees 5 V when power-out is on.", (46, 53), w=56)
 
-    sh.frame(44, 42, 96, 84, "Hobby header 1x7, 2.54 mm (always fitted)")
-    H = sh.part("J", "Connector_Generic:Conn_01x07", "HOBBY 1x7", FP["hobby7"], at=(80, 58), MPN="DigiKey bulk, hand-soldered", _text=(0, -12.5),
-                pins={"Pin_1": "VTGT", "Pin_2": "GND_T", "Pin_3": "T_SWDIO", "Pin_4": "T_SWCLK", "Pin_5": "T_NRST", "Pin_6": "T_TX", "Pin_7": "T_RX"})
-    sh.wire("VTGT", H["Pin_1"], (70, 55), (70, 53)); sh.power("VTGT", (70, 53))
-    sh.wire("GND_T", H["Pin_2"], (68, 56), (68, 63)); sh.power("GND_T", (68, 63))
-    sh.note("DESIGN", "Pin order: VTGT, GND, SWDIO, SWCLK, NRST, TX, RX (TX = probe output).", (46, 70), w=48)
+    sh.frame(44, 62, 104, 98, "J802: UART and ESP32 boot, 2x3 2.54 mm")
+    U = sh.part("J", "Connector_Generic:Conn_02x03_Odd_Even", "UART 2x3", FP["h2x3"], at=(76, 76), MPN="2x3 2.54 mm right angle (DigiKey)", _text=(1.3, -7.5),
+                pins={"Pin_1": "VTREF", "Pin_2": "GND_T", "Pin_3": "T_TX", "Pin_4": "T_RX", "Pin_5": "T_ESP_EN", "Pin_6": "T_ESP_IO0"})
+    sh.wire("VTREF", U["Pin_1"], (70, 75), (70, 72)); sh.power("VTREF", (70, 72))
+    sh.wire("GND_T", U["Pin_2"], (88, 75), (88, 80)); sh.power("GND_T", (88, 80))
+    for n in ("Pin_3", "Pin_5", "Pin_4", "Pin_6"): sh.label(U[n].net, U[n])
+    sh.note("DESIGN", "1 VTREF (sensed), 2 GND, 3 TX (probe out), 4 RX (probe in), 5 ESP_EN, 6 ESP_IO0. UART levels follow VTREF.", (46, 86), w=56)
 
-    sh.frame(100, 0, 150, 30, "ESP-Prog 2x3, 1.27 mm (optional)")
-    P = sh.part("J", "Connector_Generic:Conn_02x03_Odd_Even", "ESP-Prog 2x3", FP["esp6"], at=(124, 14), MPN="Samtec FTSH-103-01-L-DH (DigiKey)", _text=(1.3, -7.5),
-                pins={"Pin_1": "T_ESP_EN", "Pin_2": "VTGT", "Pin_3": "T_RX", "Pin_4": "GND_T", "Pin_5": "T_TX", "Pin_6": "T_ESP_IO0"})
-    sh.wire("VTGT", P["Pin_2"], (128, 13), (128, 11)); sh.power("VTGT", (128, 11))
-    sh.wire("GND_T", P["Pin_4"], (136, 14), (136, 17)); sh.power("GND_T", (136, 17))
-    sh.note("DESIGN", "Espressif ESP-Prog program header: 3 TXD and 5 RXD are named from the ESP32.", (102, 21), w=46)
-
-    sh.frame(100, 34, 150, 84, "Telemetry JST-GH 6, Pixhawk DS-009 (optional)")
-    G = sh.part("J", "Connector_Generic_MountingPin:Conn_01x06_MountingPin", "JST-GH 6", FP["jstgh6"], at=(142, 54), LCSC=LCSC["gh6"], MPN="JST SM06B-GHS-TB", _text=(0, -9.5),
-                pins={"Pin_1": "GH6_5V", "Pin_2": "GH6_P2", "Pin_3": "GH6_P3", "Pin_4": NC, "Pin_5": NC, "Pin_6": "GND_T", "MountPin": "GND_T"})
-    j2 = sh.part("JP", "Jumper:SolderJumper_3_Bridged12", "RX/TX", FP["jp3"], at=(124, 53), rot=90, _text=(-4.6, -0.6), pins={"A": "T_RX", "C": "GH6_P2", "B": "T_TX"})
-    j3 = sh.part("JP", "Jumper:SolderJumper_3_Bridged12", "TX/RX", FP["jp3"], at=(112, 60), rot=90, _text=(-4.6, -0.6), pins={"A": "T_TX", "C": "GH6_P3", "B": "T_RX"})
-    for j in (j2, j3):
-        for k in ("A", "B"): sh.label(j[k].net, j[k], island=True)
-    sh.wire("GH6_P2", j2["C"], G["Pin_2"]); sh.wire("GH6_P3", j3["C"], (132, 60), (132, 54), G["Pin_3"])
-    j5 = sh.part("JP", "Jumper:SolderJumper_2_Open", "5V out", FP["jp2"], at=(130, 44), _text=(0, -4.4), pins={"A": "+5V_OUT", "B": "GH6_5V"})
-    sh.wire("+5V_OUT", j5["A"], (126, 44), (126, 41)); sh.power("+5V_OUT", (126, 41)); sh.wire("GH6_5V", j5["B"], (138, 44), (138, 52), G["Pin_1"])
-    sh.note("DESIGN", "Default: pin 2 = probe RX, pin 3 = probe TX, so a straight cable fits a flight controller's TELEM port. Cut and bridge the two 3-pad jumpers to swap. 5 V on pin 1 only when its jumper is closed.", (102, 66), w=46)
+    sh.frame(108, 0, 150, 40, "J803: power out, 2x2 2.54 mm")
+    P = sh.part("J", "Connector_Generic:Conn_02x02_Odd_Even", "POWER 2x2", FP["h2x2"], at=(128, 16), MPN="2x2 2.54 mm right angle (DigiKey)", _text=(1.3, -5.0),
+                pins={"Pin_1": "+5V_OUT", "Pin_2": "GND_T", "Pin_3": "+3V3_OUT", "Pin_4": "GND_T"})
+    sh.wire("+5V_OUT", P["Pin_1"], (120, 16), (120, 12)); sh.power("+5V_OUT", (120, 12))
+    sh.wire("+3V3_OUT", P["Pin_3"], (113, 17), (113, 12)); sh.power("+3V3_OUT", (113, 12))
+    tie(sh, [P["Pin_2"], P["Pin_4"]], "GND_T", 136, (136, 19))
+    sh.note("DESIGN", "1 +5V_OUT, 2 GND, 3 +3V3_OUT, 4 GND. Both switched by PWR_EN, 100 mA total.", (110, 26), w=38)
 # ---------------------------------------------------------------- [9] CAN MCU (A3)
 CANP = {"PB8": "CAN_RX", "PB9": "CAN_TX", "PB4": "CAN_STB", "PA11": "G4_USB_N", "PA12": "G4_USB_P", "PA15": "LED_CAN_RX", "PA0": "LED_CAN_TX", "PA1": "LED_CAN_ST",
         "PF0": "G4_OSC_IN", "PF1": "G4_OSC_OUT", "PA13": "G4_SWDIO", "PA14": "G4_SWCLK", "PG10": "G4_NRST"}
@@ -542,7 +558,7 @@ def can_bus(sh):
     sh.wire("CANL", S["A"], (90, 17)); sh.label("CANL", (90, 17), stub=0, dir="right")
     sh.note("DESIGN", "Two 60.4 Ω with 4.7 nF to GND_T: common-mode filter. Switch off when the bus is already terminated at both ends.", (58, 25), w=40)
 
-    sh.frame(0, 38, 52, 70, "Bus protection and test points")
+    sh.frame(0, 38, 52, 76, "Bus protection and test points")
     D = sh.part("D", "Power_Protection:NUP2105L", "NUP2105L", FP["sot23"], at=(14, 48), LCSC=LCSC["nup"], dnp=True, _text=(8.0, 1.0),
                 pins={"1": "CANH", "2": "CANL", "3": "GND_T"})
     sh.wire("CANH", D["1"], (13, 43), (8, 43)); sh.label("CANH", (8, 43), stub=0, dir="left")
@@ -551,20 +567,21 @@ def can_bus(sh):
         y = 43 + 4 * i; sh.label(n, (30, y), stub=0, dir="left"); sh.wire(n, (30, y), (40, y)); tp(sh, n, (40, y))
     sh.note("VERIFY", "NUP2105L clamps at 24 V: DNP on 48 V builds. The TCAN1042HGV bus pins alone survive ±70 V.", (2, 60), w=48)
 
-    sh.frame(56, 38, 100, 70, "Bus connectors: 2x JST-GH 4 (DroneCAN), terminal")
-    for i in range(2):
-        y = 44 + 8 * i
-        J = sh.part("J", "Connector_Generic_MountingPin:Conn_01x04_MountingPin", f"JST-GH 4 #{i + 1}", FP["jstgh4"], at=(88, y), LCSC=LCSC["gh4"], MPN="JST SM04B-GHS-TB",
-                    _text=(9.0, -1.0), pins={"Pin_1": f"GH4_{i + 1}_5V", "Pin_2": "CANH", "Pin_3": "CANL", "Pin_4": "GND_T", "MountPin": "GND_T"})
-        sh.label("CANH", J["Pin_2"], island=True); sh.label("CANL", J["Pin_3"], island=True)
-        jp = sh.part("JP", "Jumper:SolderJumper_2_Open", f"5V #{i + 1}", FP["jp2"], at=(72, y - 1), _text=(0, -4.4), pins={"A": "+5V_OUT", "B": f"GH4_{i + 1}_5V"})
-        sh.wire(f"GH4_{i + 1}_5V", jp["B"], J["Pin_1"]); sh.wire("+5V_OUT", jp["A"], (66, y - 1), (66, y - 3)); sh.power("+5V_OUT", (66, y - 3))
-    J3 = sh.part("J", "Connector_Generic:Conn_01x03", "TERMINAL 3.81", FP["term3"], at=(88, 62), MPN="Phoenix 1803280", _text=(9.0, -1.0),
-                 pins={"Pin_1": "CANH", "Pin_2": "CANL", "Pin_3": "GND_T"})
-    sh.label("CANH", J3["Pin_1"], island=True); sh.label("CANL", J3["Pin_2"], island=True)
+    sh.frame(56, 38, 100, 76, "J1001: CAN 2x2 2.54 mm; J1002 JST-GH 4 optional")
+    C = sh.part("J", "Connector_Generic:Conn_02x02_Odd_Even", "CAN 2x2", FP["h2x2"], at=(76, 46), MPN="2x2 2.54 mm right angle (DigiKey)", _text=(1.3, -6.5),
+                pins={"Pin_1": "CANH", "Pin_2": "CANL", "Pin_3": "GND_T", "Pin_4": "GND_T"})
+    sh.label("CANH", C["Pin_1"], island=True); sh.label("CANL", C["Pin_2"], island=True)
+    sh.wire("GND_T", C["Pin_3"], (70, 47), (70, 49)); sh.power("GND_T", (70, 49))
+    sh.wire("GND_T", C["Pin_4"], (82, 47), (82, 49)); sh.power("GND_T", (82, 49))
+    G = sh.part("J", "Connector_Generic_MountingPin:Conn_01x04_MountingPin", "JST-GH 4 (DNP)", FP["jstgh4"], at=(88, 58), LCSC=LCSC["gh4"], MPN="JST SM04B-GHS-TB",
+                dnp=True, _text=(12.5, -1.0), pins={"Pin_1": "GH4_5V", "Pin_2": "CANH", "Pin_3": "CANL", "Pin_4": "GND_T", "MountPin": "GND_T"})
+    sh.label("CANH", G["Pin_2"], island=True); sh.label("CANL", G["Pin_3"], island=True)
+    jp = sh.part("JP", "Jumper:SolderJumper_2_Open", "5V", FP["jp2"], at=(72, 57), _text=(0, -4.4), pins={"A": "+5V_OUT", "B": "GH4_5V"})
+    sh.wire("GH4_5V", jp["B"], G["Pin_1"]); sh.wire("+5V_OUT", jp["A"], (66, 57), (66, 55)); sh.power("+5V_OUT", (66, 55))
+    sh.note("DESIGN", "1 CANH, 2 CANL, 3-4 GND; no bus power. JST-GH 4 (DroneCAN) fitted only for locking field cables; 5 V only with its jumper closed.", (58, 67), w=40)
 ORDER = ["HUB_UP_P", "HUB_UP_N", "DBG_USB_P", "DBG_USB_N", "CAN_USB_P", "CAN_USB_N",
-         "DBG_SWCLK", "DBG_SWDO", "DBG_SWDI", "DBG_SWDIOEN", "DBG_TX", "DBG_RX", "DBG_SWO", "DBG_RST_B", "DBG_DTR", "DBG_RTS", "VTGT_SENSE", "PWR_ON",
-         "T_SWCLK", "T_SWDIO", "T_TX", "T_SWO", "T_NRST", "T_RX", "T_ESP_EN", "T_ESP_IO0", "CAN_RX", "CAN_TX", "CAN_STB"]
+         "DBG_SWCLK", "DBG_SWDO", "DBG_SWDI", "DBG_SWDIOEN", "DBG_TX", "DBG_RX", "DBG_SWO", "DBG_RST_B", "DBG_DTR", "DBG_RTS", "DBG_TDI", "DBG_NTRST", "VTREF_SENSE", "PWR_REQ", "PWR_EN",
+         "T_SWCLK", "T_SWDIO", "T_TDI", "T_TX", "T_SWO", "T_NRST", "T_NTRST", "T_RX", "T_ESP_EN", "T_ESP_IO0", "CAN_RX", "CAN_TX", "CAN_STB"]
 
 
 def top_sheet(top, S):
@@ -574,38 +591,38 @@ def top_sheet(top, S):
         L = [p for p in ps if p[0] in left]; R = [p for p in ps if p[0] not in left]
         pins = [(n, s, "left", 2 + 2 * i) for i, (n, s) in enumerate(L)] + [(n, s, "right", 2 + 2 * i) for i, (n, s) in enumerate(R)]
         return top.child(sh, at=at, size=(w, 2 * max(len(L), len(R), 1) + 2), pins=pins)
-    top.frame(0, 0, 150, 58, "Block diagram: one USB-C in, one isolated target port out (SWD, UART, CAN FD)")
+    top.frame(0, 0, 150, 64, "Block diagram: one USB-C in; isolated ARM 20-pin JTAG/SWD, UART, CAN FD and power out")
     sym(S[2], (4, 6), 18)
     s3 = sym(S[3], (32, 6), 18, left=("HUB_UP_P", "HUB_UP_N"))
     sym(S[6], (62, 6), 20, left=("DBG_USB_P", "DBG_USB_N"))
-    sym(S[7], (96, 6), 20, left=[n for n in ORDER if n.startswith("DBG_") or n == "VTGT_SENSE"])
+    sym(S[7], (96, 6), 20, left=[n for n in ORDER if n.startswith("DBG_") or n == "VTREF_SENSE"])
     sym(S[8], (128, 6), 18, left=[n for n in ORDER if n.startswith("T_")])
-    s9 = sym(S[9], (62, 38), 20, left=("CAN_USB_P", "CAN_USB_N"))
-    sym(S[10], (96, 38), 20, left=("CAN_RX", "CAN_TX", "CAN_STB"))
-    sym(S[4], (4, 38), 18)
-    s5 = sym(S[5], (32, 38), 18)
-    for net, col in (("CAN_USB_P", 56), ("CAN_USB_N", 54)):          # drawn by hand: down the gap between the hub and the MCUs
+    s9 = sym(S[9], (62, 44), 20, left=("CAN_USB_P", "CAN_USB_N"))
+    sym(S[10], (96, 44), 20, left=("CAN_RX", "CAN_TX", "CAN_STB"))
+    sym(S[4], (4, 44), 18)
+    s5 = sym(S[5], (32, 44), 18)
+    for net, col in (("CAN_USB_P", 60), ("CAN_USB_N", 58)):          # drawn by hand: down the gap between the hub and the MCUs
         a = next(p for p in s3.pins if p.net == net); b = next(p for p in s9.pins if p.net == net)
         top.wire(net, a, (col, a.g[1]), (col, b.g[1]), b)
     for sy in top.syms:
         for p in sy.pins:
-            if p.net == "PWR_ON": top.label("PWR_ON", p)
-    top.note("DESIGN", "PWR_ON joins [5] to [6] by name: the debug MCU reads the power-out switch.", (4, 48), w=46)
+            if p.net in ("PWR_REQ", "PWR_EN"): top.label(p.net, p)
+    top.note("DESIGN", "PWR_REQ and PWR_EN join [5] to [6] by name: the RP2040 reads the switch and enables power-out only when VTREF is under 0.3 V.", (4, 54), w=46)
 
-    top.frame(0, 62, 74, 78, "Grounds")
-    top.power("GND", (8, 65)); top.text("GND: laptop side (USB-C, upstream of the ADuM3160 and the SN6505B transformer)", (12, 66), 1.5)
-    top.power("GND_T", (8, 70)); top.text("GND_T: isolated tool and target side, tied to the target's ground", (12, 71), 1.5)
+    top.frame(0, 68, 74, 84, "Grounds")
+    top.power("GND", (8, 71)); top.text("GND: laptop side (USB-C, upstream of the ADuM3160 and the SN6505B transformer)", (12, 72), 1.5)
+    top.power("GND_T", (8, 76)); top.text("GND_T: isolated tool and target side, tied to the target's ground", (12, 77), 1.5)
 
-    top.frame(78, 62, 150, 78, "Mechanical: M2 holes (case), fiducials")
-    for i in range(4): top.part("H", "Mechanical:MountingHole", "M2", FP["m2"], at=(86 + 8 * i, 68), _text=(0, 5.0))
-    for i in range(3): top.part("FID", "Mechanical:Fiducial", "Fiducial", FP["fid"], at=(120 + 8 * i, 68), _text=(0, 5.0))
+    top.frame(78, 68, 150, 84, "Mechanical: M2 holes (case), fiducials")
+    for i in range(4): top.part("H", "Mechanical:MountingHole", "M2", FP["m2"], at=(86 + 8 * i, 74), _text=(0, 5.0))
+    for i in range(3): top.part("FID", "Mechanical:Fiducial", "Fiducial", FP["fid"], at=(120 + 8 * i, 74), _text=(0, 5.0))
 
 
 def build():
-    d = Design("one_port_debugger", "One-port debugger", rails=RAILS, rev="B", date="2026-12-04",
+    d = Design("one_port_debugger", "One-port debugger", rails=RAILS, rev="C", date="2026-12-04",
                company="Weymen Koo. Drawn by Claude (AI-generated, not yet reviewed)")
     top = d.sheet(1, "1 Top", paper="A3")
-    SHEETS = [(2, "2 USB input and isolator", "A4", usb_iso), (3, "3 USB hub", "A4", hub), (4, "4 Isolated supplies", "A4", supplies), (5, "5 Powered output", "A4", power_out),
+    SHEETS = [(2, "2 USB input and isolator", "A4", usb_iso), (3, "3 USB hub", "A4", hub), (4, "4 Isolated supplies", "A4", supplies), (5, "5 Powered output", "A3", power_out),
               (6, "6 Debug MCU", "A3", debug_mcu), (7, "7 Target interface", "A3", target_if), (8, "8 Target connectors", "A3", connectors),
               (9, "9 CAN MCU", "A3", can_mcu), (10, "10 CAN bus", "A3", can_bus)]
     S = {}
