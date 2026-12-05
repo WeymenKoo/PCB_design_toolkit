@@ -44,12 +44,23 @@ DMA, behind a CMSIS Driver_USART0), SWDIOEN inverted at the pad for the LVC1T45 
 interlock task. Builds clean (stock debug_probe build too); **not run on hardware**. Patch and UF2 are in the
 project files (`mpd/one_port/firmware/`), not in this repository.
 
+## Part numbers (2026-12-05)
+
+Every BoM part (181) carries Manufacturer, MPN and LCSC/JLCPCB numbers as hidden symbol fields, looked up on
+jlcpcb.com/parts. `docs/bom.csv` lists them; `docs/bom_jlcpcb.csv` is the JLCPCB assembly upload. Changes the lookup
+forced: slide switches on their real footprint (C&K JS102011SAQN, was PCM12); 8 MHz crystal now a 3225 part
+(TAXM8M4RDBCCT2T, the old ABM3B MPN was 5032); 6 MHz hub crystal YXC X49SM6MSD2SC (HC-49 SMD: no 6 MHz crystal
+exists in 3225); RUN LED yellow-green (KENTO yellow had 106 in stock). Passives and LEDs are JLCPCB-stock parts
+(UNI-ROYAL, FH, KENTO are not on DigiKey; Samsung and YAGEO are).
+
 ## Open before layout
 
 1. TPS2553DBVR: LCSC C55266 in stock, DigiKey 0 until the 14 Dec 2026 restock. At 210k the limit is 110/130/150 mA;
    at 150 mA the USB draw nears 500 mA, so re-check the budget. (The base TPS22950 that would reach 100 mA exists
    only in WCSP; the SOT-23 part is the C variant, 0.5 A minimum.)
-2. Wurth 750315371 pin map is inferred from the drawing labels; SN6505B is 0 at DigiKey until the end-December restock.
+2. Wurth 750315371: JLCPCB lists it (C5184247) with 0 stock, so it is a DigiKey part to hand-fit or consign. Pin map is
+   inferred from the drawing labels. SN6505B is 0 at DigiKey until the end-December restock.
+9. 8 MHz crystal TAXM8M4RDBCCT2T has 250 ohm ESR: check the STM32G4 HSE gain margin (AN2867) before layout.
 3. TUSB2036 EEDATA/GANGED level and the 6 MHz crystal drive resistor: TI's pin table is not explicit. Crystal part TBD.
 4. TEA 1-0505E input capacitance counts towards the USB 10 uF limit; its no-load voltage vs TPS2553 VIN 6.5 V max.
 5. ARM 20-pin pin 19: original ARM pinout has DBGACK there; a target wired that way sees 5 V when power-out is on.

@@ -25,7 +25,7 @@ FP = dict(B.FP, soic16w="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", lqfp32="Packag
           stdc14="Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Horizontal", esp6="Connector_PinHeader_1.27mm:PinHeader_2x03_P1.27mm_Horizontal",
           hobby7="Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Horizontal", jstgh6="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",
           term3="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
-          sip7="Converter_DCDC:Converter_DCDC_TRACO_TEA1-xxxx_THT", xfmr="hwkit:Transformer_Wuerth_750315371", slide="Button_Switch_SMD:SW_SPDT_PCM12",
+          sip7="Converter_DCDC:Converter_DCDC_TRACO_TEA1-xxxx_THT", xfmr="hwkit:Transformer_Wuerth_750315371", slide="Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN",
           idc20="Connector_IDC:IDC-Header_2x10_P2.54mm_Horizontal", h2x2="Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Horizontal",
           h2x3="Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Horizontal", xtal_abm8="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", xtal_hc49="Crystal:Crystal_SMD_HC49-SD")
 RAILS = ("GND", "VBUS", "GND_T", "+5V_T", "+3V3_T", "+1V1_T", "+5V_TGT_RAW", "+5V_TGT", "+3V3_TGT", "VTREF", "+3V3_OUT", "+5V_OUT")
@@ -230,10 +230,10 @@ def hub(sh):
     sh.wire("GND_T", H["MODE"], (35, 36), (35, 34), (32, 34), (32, 35)); sh.power("GND_T", (32, 35))
     tie(sh, [H["EEDATA/~{GANGED}"], H["~{EXTMEM}"]], "+3V3_T", 38, (38, 31))
     # 6 MHz crystal, 1.5k drive resistor on XTAL2 (TI)
-    Y = xtal(sh, "6MHz", "HUB_X1", "HUB_X2R", (24, 43), MPN="6 MHz 20 pF (TBD, both sites)")
+    Y = sh.two("Y", "Device:Crystal", "6MHz 20pF", "HUB_X1", "HUB_X2R", (22, 43), "right", FP["xtal_hc49"], _text=(1.9, -6.0))   # no 6 MHz crystal in 3225
     sh.wire("HUB_X1", H["XTAL1/CLK48"], (20, 37), (20, 43), Y["1"])
     sh.R("1.5k", "HUB_X2", "HUB_X2R", at=(30, 39), dir="down"); sh.wire("HUB_X2", H["XTAL2"], (30, 38), (30, 39))
-    sh.wire("HUB_X2R", (30, 42), (30, 43), Y["3"])
+    sh.wire("HUB_X2R", (30, 42), (30, 43), Y["2"])
     sh.C("27p", "HUB_X1", "GND_T", at=(20, 43), dir="down", _text=(-4.5, -1.0)); sh.C("27p", "HUB_X2R", "GND_T", at=(28, 43), dir="down")
     # downstream ports: 27 ohm series, pairs spread so no text touches a line
     tie(sh, [H["~{OVRCUR1}"], H["~{OVRCUR2}"], H["~{OVRCUR3}"]], "+3V3_T", 62, (62, 30))
@@ -356,7 +356,7 @@ def debug_mcu(sh):
     sh.note("DESIGN", "debugprobe board file: PROBE_IO_OEN, PROBE_PIN_OFFSET 12 (GP12 SWDIOEN, GP13 SWCLK/TCK, GP14 SWDO, GP15 SWDI = TMS); GP16 TDI, GP17 TDO/SWO, GP0 nTRST, GP1 nRESET; UART1 GP4/GP5; RTS GP9, DTR GP10; GP11 power request in, GP2 power enable out (only with VTREF < 0.3 V); GP26 VTREF sense; GP18-22 LEDs.", (16, 59), w=68)
 
     sh.frame(90, 0, 150, 16, "12 MHz crystal")
-    Y = xtal(sh, "12MHz", "RP_XIN", "RP_XOUT_R", (118, 8), MPN="Abracon ABM8-272-T3")
+    Y = xtal(sh, "12MHz", "RP_XIN", "RP_XOUT_R", (118, 8))
     sh.label("RP_XIN", (100, 5), stub=0, dir="left"); sh.wire("RP_XIN", (100, 5), (114, 5), (114, 8), Y["1"])
     sh.C("15p", "RP_XIN", "GND_T", at=(114, 8), dir="down", _text=(-4.5, -1.0))
     sh.R("1k", "RP_XOUT", "RP_XOUT_R", at=(130, 5), dir="left"); sh.wire("RP_XOUT", (130, 5), (140, 5)); sh.label("RP_XOUT", (140, 5), stub=0, dir="right")
@@ -391,7 +391,7 @@ def debug_mcu(sh):
         sh.port(b, (31, y), "bidirectional", stub=3, dir="right")
 
     sh.frame(56, 71, 150, 87, "Status LEDs (debugprobe)")
-    for i, (net, col) in enumerate((("LED_USB", "green"), ("LED_DAP", "blue"), ("LED_RUN", "yellow"), ("LED_RX", "green"), ("LED_TX", "red"))):
+    for i, (net, col) in enumerate((("LED_USB", "green"), ("LED_DAP", "blue"), ("LED_RUN", "yellow-green"), ("LED_RX", "green"), ("LED_TX", "red"))):
         x = 70 + 17 * i; led(sh, net, (x, 74), col); sh.wire(net, (x, 74), (x - 9, 74)); sh.label(net, (x - 9, 74), stub=0, dir="left")
 
 
@@ -513,7 +513,7 @@ def can_mcu(sh):
     sh.note("DESIGN", "CANnectivity (Zephyr) board definition from mks_canable_v20: FDCAN1 RX PB8, TX PB9; USB PA11/PA12 clocked from HSI48 with CRS, so the crystal is for the CAN clock only. PB4 drives transceiver standby.", (16, 70), w=72)
 
     sh.frame(94, 0, 150, 16, "8 MHz crystal (FDCAN clock)")
-    Y = xtal(sh, "8MHz", "G4_OSC_IN", "G4_OSC_OUT", (122, 8), MPN="Abracon ABM3B-8.000MHZ-B2-T")
+    Y = xtal(sh, "8MHz", "G4_OSC_IN", "G4_OSC_OUT", (122, 8))
     sh.label("G4_OSC_IN", (109, 5), stub=0, dir="left"); sh.wire("G4_OSC_IN", (109, 5), (118, 5), (118, 8), Y["1"])
     sh.C("15p", "G4_OSC_IN", "GND_T", at=(118, 8), dir="down", _text=(-4.5, -1.0))
     sh.wire("G4_OSC_OUT", Y["3"], (126, 8), (126, 5), (135, 5)); sh.label("G4_OSC_OUT", (135, 5), stub=0, dir="right")
@@ -617,6 +617,62 @@ def top_sheet(top, S):
     for i in range(4): top.part("H", "Mechanical:MountingHole", "M2", FP["m2"], at=(86 + 8 * i, 74), _text=(0, 5.0))
     for i in range(3): top.part("FID", "Mechanical:Fiducial", "Fiducial", FP["fid"], at=(120 + 8 * i, 74), _text=(0, 5.0))
 
+# Part numbers, JLCPCB fashion: Manufacturer + original MPN + LCSC (JLCPCB) number on every BoM part.
+# Looked up on jlcpcb.com/parts 2026-12-05. Passives and LEDs: JLCPCB stock only (DigiKey carries the value, not
+# always this MPN). Headers: hand-fitted from DigiKey (his rule), JLCPCB number given for completeness.
+SAM, FH, UNI, YAG, KENTO = "Samsung Electro-Mechanics", "FH (Guangdong Fenghua)", "UNI-ROYAL", "YAGEO", "Hubei KENTO Elec"
+BY_VALUE = {
+    ("100n", "C_0402_1005Metric"): (SAM, "CL05B104KO5NNNC", "C1525"), ("1u", "C_0402_1005Metric"): (SAM, "CL05A105KA5NQNC", "C52923"),
+    ("4.7u", "C_0603_1608Metric"): (SAM, "CL10A475KO8NNNC", "C19666"), ("10u", "C_0603_1608Metric"): (SAM, "CL10A106KP8NNNC", "C19702"),
+    ("15p", "C_0402_1005Metric"): (FH, "0402CG150J500NT", "C1548"), ("27p", "C_0402_1005Metric"): (FH, "0402CG270J500NT", "C1557"),
+    ("4.7n", "C_0603_1608Metric"): (YAG, "CC0603KRX7R0BB472", "C115052"), ("4.7n 100V", "C_0603_1608Metric"): (YAG, "CC0603KRX7R0BB472", "C115052"),
+    ("0", "R_0402_1005Metric"): (UNI, "0402WGF0000TCE", "C17168"), ("24 1%", "R_0402_1005Metric"): (UNI, "0402WGF240JTCE", "C270625"),
+    ("27", "R_0402_1005Metric"): (UNI, "0402WGF270JTCE", "C25100"), ("47", "R_0402_1005Metric"): (UNI, "0402WGF470JTCE", "C25118"),
+    ("100", "R_0402_1005Metric"): (UNI, "0402WGF1000TCE", "C25076"), ("1k", "R_0402_1005Metric"): (UNI, "0402WGF1001TCE", "C11702"),
+    ("1.5k", "R_0402_1005Metric"): (UNI, "0402WGF1501TCE", "C25867"), ("2.21k 1%", "R_0402_1005Metric"): (UNI, "0402WGF2211TCE", "C25880"),
+    ("5.1k", "R_0402_1005Metric"): (UNI, "0402WGF5101TCE", "C25905"), ("10k", "R_0402_1005Metric"): (UNI, "0402WGF1002TCE", "C25744"),
+    ("10k 1%", "R_0402_1005Metric"): (UNI, "0402WGF1002TCE", "C25744"), ("15k", "R_0402_1005Metric"): (UNI, "0402WGF1502TCE", "C25756"),
+    ("100k", "R_0402_1005Metric"): (UNI, "0402WGF1003TCE", "C25741"), ("210k 1%", "R_0402_1005Metric"): (UNI, "0402WGF2103TCE", "C58827"),
+    ("1M", "R_0402_1005Metric"): (UNI, "0402WGF1004TCE", "C26083"), ("60.4", "R_0805_2012Metric"): (UNI, "0805W8F604JT5E", "C72998"),
+    ("270", "R_0805_2012Metric"): (UNI, "0805W8F2700T5E", "C17590"),
+    ("green", "LED_0603_1608Metric"): (KENTO, "KT-0603G", "C12624"), ("blue", "LED_0603_1608Metric"): (KENTO, "KT-0603B", "C2288"),
+    ("yellow-green", "LED_0603_1608Metric"): (KENTO, "KT-0603YG", "C2289"), ("red", "LED_0603_1608Metric"): (KENTO, "KT-0603R", "C2286"),
+    ("12MHz", "Crystal_SMD_3225-4Pin_3.2x2.5mm"): ("Abracon", "ABM8-272-T3", "C20625731"),
+    ("8MHz", "Crystal_SMD_3225-4Pin_3.2x2.5mm"): ("Yajingxin", "TAXM8M4RDBCCT2T", "C400090"),
+    ("6MHz 20pF", "Crystal_SMD_HC49-SD"): ("YXC", "X49SM6MSD2SC", "C29835"),
+}
+TI, ADI, ST = "Texas Instruments", "Analog Devices", "STMicroelectronics"
+BY_MPN = {   # MPN as drawn -> (Manufacturer, MPN, LCSC or None to keep the drawn one)
+    "ADUM3160BRWZ-RL": (ADI, "ADUM3160BRWZ-RL", None), "TUSB2036VFR": (TI, "TUSB2036VFR", None), "RP2040": ("Raspberry Pi", "RP2040", None),
+    "GD25Q16ETIGR": ("GigaDevice", "GD25Q16ETIGR", None), "STM32G431RBT6": (ST, "STM32G431RBT6", None), "TCAN1042HGVDR": (TI, "TCAN1042HGVDR", None),
+    "TLV75533PDBVR": (TI, "TLV75533PDBVR", None), "SN6505BDBVR": (TI, "SN6505BDBVR", None), "TPS2553DBVR": (TI, "TPS2553DBVR", None),
+    "TPS22950CDDCR": (TI, "TPS22950CDDCR", None), "SN74LVC2T45DCUR": (TI, "SN74LVC2T45DCUR", None), "SN74LVC1T45DBVR": (TI, "SN74LVC1T45DBVR", None),
+    "TPD4E1U06DCKR": (TI, "TPD4E1U06DCKR", None), "UMH3NTN": ("ROHM", "UMH3NTN", None), "USBLC6-2SC6": (ST, "USBLC6-2SC6", None),
+    "GCT USB4105-GF-A-060": ("GCT", "USB4105-GF-A-060", None), "TRACO TEA 1-0505E": ("TRACO Power", "TEA 1-0505E", None),
+    "JST SM04B-GHS-TB": ("JST", "SM04B-GHS-TB", None), "XKB TS-1187A-B-A-B": ("XKB Connection", "TS-1187A-B-A-B", None),
+    "Wurth 750315371": ("Wurth Elektronik", "750315371", "C5184247"), "C&K JS102011SAQN": ("C&K", "JS102011SAQN", "C221660"),
+    "2x10 2.54 mm shrouded, right angle (DigiKey)": ("Sullins Connector Solutions", "SBH11-PBPC-D10-RA-BK", "C7497835"),
+    "2x3 2.54 mm right angle (DigiKey)": ("Sullins Connector Solutions", "PBC03DBAN", "C6141396"),
+    "2x2 2.54 mm right angle (DigiKey)": ("Sullins Connector Solutions", "PBC02DBAN", "C5823493"),
+}
+BY_LCSC = {"C22624": ("Jiangsu Changjing Electronics", "B5819WS"), "C14486": ("onsemi", "NUP2105LT1G")}
+
+
+def number_parts(d):
+    for q in d.parts():
+        if not q.fp or q.ref.startswith(("H", "FID", "TP")) or "SolderJumper" in q.fp:
+            continue
+        fp = q.fp.split(":")[1]; mpn = q.props.get("MPN", ""); lcsc = q.props.get("LCSC", "")
+        if (q.value, fp) in BY_VALUE:
+            m, n, l = BY_VALUE[(q.value, fp)]
+        elif mpn in BY_MPN:
+            m, n, l = BY_MPN[mpn]; l = l or lcsc
+        elif lcsc in BY_LCSC:
+            (m, n), l = BY_LCSC[lcsc], lcsc
+        else:
+            continue
+        q.props["Manufacturer"], q.props["MPN"], q.props["LCSC"] = m, n, l
+
 
 def build():
     d = Design("one_port_debugger", "One-port debugger", rails=RAILS, rev="C", date="2026-12-04",
@@ -629,6 +685,7 @@ def build():
     for n, name, paper, fn in SHEETS:
         sh = d.sheet(n, name, paper=paper); fn(sh); S[n] = sh
     top_sheet(top, S)
+    number_parts(d)
     for sh in d.sheets: sh.finish()
     return d
 

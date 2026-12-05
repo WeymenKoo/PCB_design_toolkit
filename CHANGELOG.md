@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-05: [stated] every part carries Manufacturer, MPN and JLCPCB/LCSC numbers (06); hwkit gate and JLCPCB BoM
+  (`bom_jlcpcb.csv`) in `hwkit build`; one-port debugger fully numbered (181 parts); lesson (08).
 - 2026-12-05: One-port debugger schematic rev C (ARM 20-pin SEGGER, power-out interlock, TPS2553 100 mA budget,
   JTAG/SWO pins, VBUS < 10 uF); lessons (08); project (09).
 - 2026-12-05: Lessons (08) from checking an external review of the one-port rev B schematic: VTREF vs power out,

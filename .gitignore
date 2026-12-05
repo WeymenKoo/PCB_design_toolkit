@@ -12,5 +12,6 @@ datasheets/*.pdf
 tools/examples/*/hardware/
 tools/examples/*/docs/*.png
 tools/examples/*/docs/bom.csv
+tools/examples/*/docs/bom_jlcpcb.csv
 tools/examples/*/docs/report.md
 tools/examples/*/docs/layout_metrics.json
