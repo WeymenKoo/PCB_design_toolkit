@@ -62,3 +62,6 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   shorted CAN_USB_N, PWR_REQ and PWR_EN. Hand wires on the top sheet need parity, not just the overlap gate.
 - `[learned 2026-12-05]` debugprobe's PROBE_IO_OEN drives OEn active low; an LVC1T45 DIR is active high. Rev B had the
   mismatch; the fork inverts the pin at the pad (gpio outover) and holds it low with a pull-down.
+- `[learned 2026-12-05]` A placeholder MPN hides real errors: numbering every part found a slide switch on the wrong
+  footprint (PCM12 for a JS102011SAQN), an 8 MHz crystal whose MPN was 5032 on a 3225 footprint, out-of-stock LEDs,
+  and a transformer JLCPCB lists but never stocks. Number parts at schematic time, not at ordering.

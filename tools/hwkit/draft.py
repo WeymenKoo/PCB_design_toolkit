@@ -21,7 +21,7 @@ NAME = {v: k for k, v in DIRS.items()}
 OPP = {"E": "W", "W": "E", "N": "S", "S": "N"}
 WORD = {"right": (1, 0), "left": (-1, 0), "down": (0, 1), "up": (0, -1)}
 EFF = "(effects (font (size 1.27 1.27))"
-HIDDEN = ("Footprint", "Datasheet", "LCSC", "MPN", "Source")
+HIDDEN = ("Footprint", "Datasheet", "LCSC", "MPN", "Manufacturer", "Source")
 
 
 def _xf(px, py, rot, mirror=None):

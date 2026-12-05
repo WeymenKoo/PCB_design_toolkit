@@ -9,6 +9,9 @@
 - Check JLCPCB's own parts pages (browser), not LCSC, for JLCPCB stock.
 - `[stated 2026-12-04]` Tactile button he picked: LCSC C318884 (XKB TS-1187A-B-A-B, JLC Basic), used even though
   DigiKey does not sell it directly: his explicit pick overrides the both-sites rule for that part.
+- `[stated 2026-12-05]` Every part in the schematic is parameterised JLCPCB-style: Manufacturer, the original
+  manufacturer P/N (MPN) and the JLCPCB/LCSC P/N as symbol fields, passives included. hwkit gate: "every BoM part has
+  Manufacturer, MPN and LCSC"; `docs/bom_jlcpcb.csv` is the JLCPCB upload (Comment, Designator, Footprint, JLCPCB Part #).
 
 ## Fab floors
 - `[source: jlcpcb.com/capabilities, read 2026-12-02]` JLCPCB smallest no-surcharge via **0.45 mm pad / 0.2 mm
