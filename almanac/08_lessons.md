@@ -21,6 +21,11 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   at the PNG. Ground names are hidden (REC), or they collide everywhere.
 - `[learned 2026-12-04]` Text placement that holds: two-pin parts drawn horizontally need about 4 grid rows between
   them; IC value short (MPN in its own field); a 3-pad jumper reads best vertical with labels on its outer pads.
+- `[learned 2026-12-05]` One-port rev B review (external, checked): a target reference pin (STDC14 pin 3 T_VCC, an
+  input) must not be the same net as a debugger power output unless firmware gates the output on a VTREF reading; no
+  LED or load on a VTREF net. Count USB VBUS capacitance across all sheets (limit 10 uF, 50 uC inrush).
+- `[learned 2026-12-05]` Check the firmware supports a feature before giving it a pin: stock debugprobe has
+  `DAP_JTAG 0` and `SWO_UART 0`, so rev B's SWO line had no firmware behind it.
 - `[learned]` A single source of truth (parts + pin→net) and a parity check against KiCad's own netlister catch
   everything the drawing gets wrong. KiCad joins wires only at their ends: split at every pin and tee.
 - `[learned]` Resolve symbol pins by number, then name, and assert on unassigned or unknown pins.
