@@ -1,6 +1,6 @@
-"""One-port debugger rev C: ARM 20-pin JTAG/SWD, UART/ESP32, CAN FD and switched power out; one USB-C; isolated to 60 V.
+"""One-port debugger rev D: ARM 20-pin JTAG/SWD, UART/ESP32, CAN FD and switched power out; one USB-C; isolated to 60 V.
 
-Plan (Weymen, 2026-12-04): https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i ; rev C: https://claude.ai/artifact/MGTUejGxWduuw3UMfSAnxc
+Plan (Weymen, 2026-12-04): https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i ; rev C: https://claude.ai/artifact/MGTUejGxWduuw3UMfSAnxc ; rev D: fixes from the external rev C review (2026-12-05)
   USB-C -> ADuM3160 (full-speed USB isolator) -> TUSB2036 hub (self-powered, 2 ports, no EEPROM)
      port 1: RP2040 + GD25Q16 running Raspberry Pi debugprobe (CMSIS-DAP v2 + CDC UART), PROBE_IO_OEN pin map
      port 2: STM32G431RBT6 running CANnectivity (Zephyr, gs_usb), FDCAN1 on PB8/PB9 as Zephyr's mks_canable_v20
@@ -25,7 +25,7 @@ FP = dict(B.FP, soic16w="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", lqfp32="Packag
           stdc14="Connector_PinHeader_1.27mm:PinHeader_2x07_P1.27mm_Horizontal", esp6="Connector_PinHeader_1.27mm:PinHeader_2x03_P1.27mm_Horizontal",
           hobby7="Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Horizontal", jstgh6="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",
           term3="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-3-2.54_1x03_P2.54mm_Horizontal",
-          sip7="Converter_DCDC:Converter_DCDC_TRACO_TEA1-xxxx_THT", xfmr="hwkit:Transformer_Wuerth_750315371", slide="Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN",
+          sip7="Converter_DCDC:Converter_DCDC_TRACO_TEA1-xxxx_THT", xfmr="hwkit:Transformer_Wuerth_750315371", slide="Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN", slide2="Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN", r1206="Resistor_SMD:R_1206_3216Metric",
           idc20="Connector_IDC:IDC-Header_2x10_P2.54mm_Horizontal", h2x2="Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Horizontal",
           h2x3="Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Horizontal", xtal_abm8="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", xtal_hc49="Crystal:Crystal_SMD_HC49-SD")
 RAILS = ("GND", "VBUS", "GND_T", "+5V_T", "+3V3_T", "+1V1_T", "+5V_TGT_RAW", "+5V_TGT", "+3V3_TGT", "VTREF", "+3V3_OUT", "+5V_OUT")
@@ -39,6 +39,9 @@ K.box_symbol("hwkit:ADuM3160", "U", left=[(7, "UD+", "bidirectional"), (6, "UD-"
 # TCAN1042HGVDR SOIC-8, TI SLLSES7D: 1 TXD, 2 GND, 3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STB (high = standby).
 K.box_symbol("hwkit:TCAN1042V", "U", left=[(1, "TXD", "input"), (4, "RXD", "output"), (8, "STB", "input")], right=[(7, "CANH", "bidirectional"), (6, "CANL", "bidirectional")],
              top=[(3, "VCC", "power_in"), (5, "VIO", "power_in")], bottom=[(2, "GND", "power_in")], footprint=FP["soic8"], datasheet="https://www.ti.com/lit/gpn/tcan1042hgv")
+# C&K JS202011JCQN DPDT slide: poles 2 and 5 are common; slide to the A side joins 2-1 and 5-4.
+K.box_symbol("hwkit:SW_DPDT", "SW", left=[(2, "1C", "passive"), None, (5, "2C", "passive")], right=[(1, "1A", "passive"), (3, "1B", "passive"), (4, "2A", "passive"), (6, "2B", "passive")],
+             width=15.24, footprint="Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN", datasheet="https://www.ckswitches.com/media/1422/js.pdf")
 # TPS2553DBVR SOT-23-6 (DBV), TI SLVS841: 1 IN, 2 GND, 3 EN (active high), 4 FAULT (open drain), 5 ILIM, 6 OUT. Auto-retry current limit.
 K.box_symbol("hwkit:TPS2553", "U", left=[(1, "IN", "power_in"), (3, "EN", "input"), (5, "ILIM", "passive")], right=[(6, "OUT", "power_out"), (4, "~{FAULT}", "open_collector")],
              bottom=[(2, "GND", "power_in")], footprint="Package_TO_SOT_SMD:SOT-23-6", datasheet="https://www.ti.com/lit/gpn/tps2553")
@@ -208,10 +211,10 @@ def xtal(sh, val, n1, n3, at, **kw):
 
 
 def hub(sh):
-    sh.frame(0, 0, 78, 52, "Self-powered USB 2.0 hub, 2 ports (TUSB2036)")
+    sh.frame(0, 0, 78, 52, "Bus-powered USB 2.0 hub, 2 ports (TUSB2036)")
     H = sh.part("U", "Interface_USB:TUSB2036", "TUSB2036", FP["lqfp32"], at=(50, 26), LCSC=LCSC["hub"], MPN="TUSB2036VFR", _text=(14.0, -39.6),
                 pins={"DP0": "HUB_DP0", "DM0": "HUB_DM0", "VCC": "+3V3_T", "GND": "GND_T", "~{RESET}": "HUB_RST_B", "EECLK": NC, "EEDATA/~{GANGED}": "+3V3_T",
-                      "~{BUSPWR}": "+3V3_T", "~{OCPROT}/~{PWRSW}": "+3V3_T", "NPINT0": "+3V3_T", "NPINT1": "+3V3_T", "~{NP3}": "+3V3_T", "~{EXTMEM}": "+3V3_T",
+                      "~{BUSPWR}": "GND_T", "~{OCPROT}/~{PWRSW}": "+3V3_T", "NPINT0": "+3V3_T", "NPINT1": "+3V3_T", "~{NP3}": "+3V3_T", "~{EXTMEM}": "+3V3_T",
                       "DP0PUR": "HUB_DP0PUR", "XTAL1/CLK48": "HUB_X1", "XTAL2": "HUB_X2", "MODE": "GND_T", "SUSPND": NC,
                       "~{PWRON1}": NC, "~{PWRON2}": NC, "~{PWRON3}": NC, "~{OVRCUR1}": "+3V3_T", "~{OVRCUR2}": "+3V3_T", "~{OVRCUR3}": "+3V3_T",
                       "DP1": "HUB_DP1", "DM1": "HUB_DM1", "DP2": "HUB_DP2", "DM2": "HUB_DM2", "DP3": NC, "DM3": NC})
@@ -226,9 +229,10 @@ def hub(sh):
     sh.R("10k", "+3V3_T", "HUB_RST_B", at=(28, 11), dir="down"); sh.C("1u", "HUB_RST_B", "GND_T", at=(24, 14), dir="down")
     sh.wire("HUB_RST_B", H["~{RESET}"], (24, 14))
     # configuration straps
-    tie(sh, [H["~{BUSPWR}"], H["~{OCPROT}/~{PWRSW}"], H["~{NP3}"], H["NPINT0"], H["NPINT1"]], "+3V3_T", 38, (38, 22))
+    yb = H["~{BUSPWR}"].g[1]; sh.wire("GND_T", H["~{BUSPWR}"], (34, yb), (34, yb + 1)); sh.power("GND_T", (34, yb + 1))
+    bus(sh, [H["~{OCPROT}/~{PWRSW}"], H["~{NP3}"], H["NPINT0"], H["NPINT1"], H["EEDATA/~{GANGED}"], H["~{EXTMEM}"]], "+3V3_T", 38)   # one strap bus, fed from the left below BUSPWR
+    sh.wire("+3V3_T", (38, 30), (35, 30), (35, 28)); sh.power("+3V3_T", (35, 28))
     sh.wire("GND_T", H["MODE"], (35, 36), (35, 34), (32, 34), (32, 35)); sh.power("GND_T", (32, 35))
-    tie(sh, [H["EEDATA/~{GANGED}"], H["~{EXTMEM}"]], "+3V3_T", 38, (38, 31))
     # 6 MHz crystal, 1.5k drive resistor on XTAL2 (TI)
     Y = sh.two("Y", "Device:Crystal", "6MHz 20pF", "HUB_X1", "HUB_X2R", (22, 43), "right", FP["xtal_hc49"], _text=(1.9, -6.0))   # no 6 MHz crystal in 3225
     sh.wire("HUB_X1", H["XTAL1/CLK48"], (20, 37), (20, 43), Y["1"])
@@ -246,7 +250,7 @@ def hub(sh):
     sh.frame(82, 0, 106, 26, "Downstream pull-downs")
     for i, n in enumerate(("HUB_DP1", "HUB_DM1", "HUB_DP2", "HUB_DM2")):
         x, y = 93 + 10 * (i % 2), 6 + 9 * (i // 2); sh.R("15k", n, "GND_T", at=(x, y), dir="down"); sh.wire(n, (x, y), (x - 8, y)); sh.label(n, (x - 8, y), stub=0, dir="left")
-    y = sh.note("DESIGN", "Straps: self-powered (BUSPWR high), no port power switching (OCPROT/PWRSW high), 2 ports (NP3 high), NPINT = 11 (both ports permanently attached), no EEPROM (EXTMEM high).", (82, 29), w=24)
+    y = sh.note("DESIGN", "Straps: bus-powered (BUSPWR low: all power comes from host VBUS through the isolator), no overcurrent reporting (OCPROT high; both ports are on-board MCUs), 2 ports (NP3 high), NPINT = 11 (both ports permanently attached), no EEPROM (EXTMEM high).", (82, 29), w=24)
     sh.note("VERIFY", "EEDATA/GANGED level and the 6 MHz crystal part (TI application figure).", (82, y + 2), w=24)
 
 
@@ -284,9 +288,9 @@ def supplies(sh):
     sh.wire("GND", M["-VIN"], (10, 38), (10, 39)); sh.power("GND", (10, 39))
     sh.wire("GND_T", M["-VOUT"], (26, 38), (26, 39)); sh.power("GND_T", (26, 39))
     sh.wire("+5V_TGT_RAW", M["+VOUT"], (28, 37)); caps(sh, "+5V_TGT_RAW", "GND_T", (28, 37), ["4.7u"], dir=1, test=True, port=False)
-    sh.R("270", "+5V_TGT_RAW", "GND_T", at=(36, 37), fp=FP["r0805"]); sh.wire("+5V_TGT_RAW", (32, 37), (40, 37)); sh.power("+5V_TGT_RAW", (40, 37))
-    sh.note("DESIGN", "Hand-soldered from DigiKey, leave off for a probe-only build. 1 W, 200 mA; 270 ohm = its 10 % minimum load.", (2, 45), w=36)
-    sh.note("VERIFY", "No-load voltage against the limiter's 6.5 V VIN (TPS2553). TEA input capacitance counts towards the USB 10 uF limit.", (40, 45), w=24)
+    sh.R("240", "+5V_TGT_RAW", "GND_T", at=(36, 37), fp=FP["r1206"]); sh.wire("+5V_TGT_RAW", (32, 37), (40, 37)); sh.power("+5V_TGT_RAW", (40, 37))
+    sh.note("DESIGN", "Hand-soldered from DigiKey, leave off for a probe-only build. 1 W, 200 mA. TRACO: minimum load 10 % of Iout (20 mA): 240 ohm 1206 gives 20.8 mA, 104 mW.", (2, 45), w=36)
+    sh.note("VERIFY", "Unregulated: measure +5V_TGT_RAW at 20 and 120 mA vs TPS2553 VIN 6.5 V max. TEA input C counts to the USB 10 uF.", (40, 45), w=24)
 
     sh.frame(70, 27, 106, 52, "Target 3.3 V (TLV75533)")
     L2 = sh.part("U", "Regulator_Linear:TLV75533PDBV", "TLV75533", FP["sot235"], at=(88, 39), LCSC=LCSC["ldo"], MPN="TLV75533PDBVR", _text=(0, -8.0),
@@ -329,6 +333,10 @@ def power_out(sh):
     sh.R("100k", "PWR_EN", "GND_T", at=(64, 46), dir="down")
     sh.note("DESIGN", "PWR_EN pulled low: off while the RP2040 boots. 0.5 A here is a short-circuit limit only; the 100 mA limiter is the budget. Reverse blocking: a target above 3.3 V cannot back-feed.", (56, 55), w=70)
 
+    sh.frame(0, 66, 128, 79, "USB current budget from VBUS (estimate from datasheet typicals, measure at bring-up)")
+    y = sh.note("DESIGN", "Idle, target power off: ADuM3160 side 1 ~5 mA; SN6505 tool supply ~150 mA (3V3_T ~100 mA through the LDO plus CAN recessive, at ~80 %); TEA with R401 ~40 mA. Total ~200 mA, also before enumeration: USB allows 100 mA unconfigured, hosts tolerate it as with most probes.", (2, 68), w=124)
+    sh.note("DESIGN", "Full: + 100 mA target load at 5 V through the TEA (~130 mA more at ~78 %), + CAN dominant ~60 mA on 5V_T (~75 mA more). Worst ~400 mA; at the 150 mA limiter corner ~470 mA. Inside 500 mA, little margin: measure before raising the budget.", (2, y + 1), w=124)
+
 
 # ---------------------------------------------------------------- [6] Debug MCU (A3)
 DBG = {"GPIO0": "DBG_NTRST", "GPIO1": "DBG_RST_B", "GPIO2": "PWR_EN", "GPIO4": "DBG_TX", "GPIO5": "DBG_RX", "GPIO9": "DBG_RTS", "GPIO10": "DBG_DTR", "GPIO11": "PWR_REQ",
@@ -338,7 +346,7 @@ SHAPE = {"DBG_RX": "input", "DBG_SWDI": "bidirectional", "DBG_SWO": "input", "PW
 
 
 def debug_mcu(sh):
-    sh.frame(14, 0, 86, 67, "Debug MCU: RP2040 running Raspberry Pi debugprobe")
+    sh.frame(14, 0, 86, 67, "Debug MCU: RP2040, debugprobe fork (JTAG + SWO)")
     pins = {"IOVDD": "+3V3_T", "USB_VDD": "+3V3_T", "ADC_AVDD": "+3V3_T", "VREG_IN": "+3V3_T", "VREG_VOUT": "+1V1_T", "DVDD": "+1V1_T", "GND": "GND_T",
             "TESTEN": "GND_T", "XIN": "RP_XIN", "XOUT": "RP_XOUT", "RUN": "RP_RUN", "SWCLK": "RP_SWCLK", "SWD": "RP_SWDIO", "USB_DM": "RP_USB_N", "USB_DP": "RP_USB_P",
             "QSPI_SS": "QSPI_SS", "QSPI_SCLK": "QSPI_SCLK", "QSPI_SD0": "QSPI_SD0", "QSPI_SD1": "QSPI_SD1", "QSPI_SD2": "QSPI_SD2", "QSPI_SD3": "QSPI_SD3"}
@@ -353,7 +361,7 @@ def debug_mcu(sh):
     for p in U.pins:
         if p.out == (1, 0) and p.net in DBG.values() and not p.net.startswith("LED"):
             sh.port(p.net, p, SHAPE.get(p.net, "output"), stub=6)
-    sh.note("DESIGN", "debugprobe board file: PROBE_IO_OEN, PROBE_PIN_OFFSET 12 (GP12 SWDIOEN, GP13 SWCLK/TCK, GP14 SWDO, GP15 SWDI = TMS); GP16 TDI, GP17 TDO/SWO, GP0 nTRST, GP1 nRESET; UART1 GP4/GP5; RTS GP9, DTR GP10; GP11 power request in, GP2 power enable out (only with VTREF < 0.3 V); GP26 VTREF sense; GP18-22 LEDs.", (16, 59), w=68)
+    sh.note("DESIGN", "debugprobe board file: PROBE_IO_OEN, PROBE_PIN_OFFSET 12 (GP12 SWDIOEN, GP13 SWCLK/TCK, GP14 SWDO drives TMS/SWDIO through the LVC1T45 (DIR high), GP15 SWDI reads it back); GP16 TDI, GP17 TDO/SWO, GP0 nTRST, GP1 nRESET; UART1 GP4/GP5; RTS GP9, DTR GP10; GP11 power request in, GP2 power enable out (only with VTREF < 0.3 V); GP26 VTREF sense; GP18-22 LEDs.", (16, 59), w=68)
 
     sh.frame(90, 0, 150, 16, "12 MHz crystal")
     Y = xtal(sh, "12MHz", "RP_XIN", "RP_XOUT_R", (118, 8))
@@ -475,10 +483,12 @@ def connectors(sh):
     sh.frame(44, 0, 104, 58, "J801: ARM 20-pin JTAG / SWD, SEGGER J-Link pinout")
     J = sh.part("J", "hwkit:ARM_JTAG_20_SEGGER", "ARM 20-pin", FP["idc20"], at=(84, 24), MPN="2x10 2.54 mm shrouded, right angle (DigiKey)", _text=(24.0, -11.0),
                 pins={"~{nTRST}": "T_NTRST", "TDI": "T_TDI", "TMS/SWDIO": "T_SWDIO", "TCK/SWCLK": "T_SWCLK", "RTCK": NC, "TDO/SWO": "T_SWO", "~{nRESET}": "T_NRST",
-                      "DBGRQ": NC, "VTREF": "VTREF", "NC": NC, "5V": "+5V_OUT", "GND": "GND_T"})
+                      "DBGRQ": NC, "VTREF": "VTREF", "NC": NC, "5V": "J801_5V", "GND": "GND_T"})
     for n in ("~{nTRST}", "TDI", "TMS/SWDIO", "TCK/SWCLK", "TDO/SWO", "~{nRESET}"): sh.label(J[n].net, J[n])
-    sh.note("DESIGN", "Strict SEGGER pinout: pin 1 VTREF is sensed only, pin 19 is the switched 5 V out (100 mA budget, J-Link gives 300 mA). RTCK and DBGRQ unused (no adaptive clocking). 14/16/18/20 reserved by SEGGER, grounded here.", (46, 44), w=56)
-    sh.note("VERIFY", "Original ARM pinout has DBGACK on pin 19: a target wired that way sees 5 V when power-out is on.", (46, 53), w=56)
+    p0, p1 = J["5V"].g; jp = sh.part("JP", "Jumper:SolderJumper_2_Open", "PIN19 5V", FP["jp2"], at=(p0 + 4, p1 - 3), _text=(0, -4.4), pins={"A": "J801_5V", "B": "+5V_OUT"})
+    sh.wire("J801_5V", J["5V"], (p0, p1 - 3), jp["A"]); sh.wire("+5V_OUT", jp["B"], (p0 + 8, p1 - 3), (p0 + 8, p1 - 5)); sh.power("+5V_OUT", (p0 + 8, p1 - 5))
+    sh.note("DESIGN", "Strict SEGGER pinout: pin 1 VTREF is sensed only, pin 19 is the switched 5 V out only with JP801 closed (default open; 100 mA shared budget, a J-Link gives 300 mA). RTCK and DBGRQ unconnected: RTCK is a target output, never grounded on the probe side. 14/16/18/20 reserved by SEGGER, grounded here.", (46, 44), w=56)
+    sh.note("VERIFY", "Original ARM pinout has DBGACK on pin 19: close JP801 only for SEGGER-pinout targets that take 5 V there.", (46, 53), w=56)
 
     sh.frame(44, 62, 104, 98, "J802: UART and ESP32 boot, 2x3 2.54 mm")
     U = sh.part("J", "Connector_Generic:Conn_02x03_Odd_Even", "UART 2x3", FP["h2x3"], at=(76, 76), MPN="2x3 2.54 mm right angle (DigiKey)", _text=(1.3, -7.5),
@@ -548,15 +558,16 @@ def can_bus(sh):
     sh.R("10k", "CAN_STB", "GND_T", at=(16, 17), dir="down")
     sh.note("DESIGN", "STB pulled low: the transceiver is active until firmware asks for standby. VCC from the isolated 5 V rail, VIO 3.3 V.", (2, 25), w=48)
 
-    sh.frame(56, 0, 100, 34, "Split termination 120 Ω, switchable")
-    sh.label("CANH", (72, 5), stub=0, dir="left"); sh.wire("CANH", (72, 5), (78, 5))
-    sh.R("60.4", "CANH", "CAN_TM", at=(78, 5), dir="down", fp=FP["r0805"])
-    sh.R("60.4", "CAN_TM", "CAN_TSW", at=(78, 10), dir="down", fp=FP["r0805"])
-    sh.wire("CAN_TM", (78, 8), (78, 9), (78, 10)); sh.wire("CAN_TM", (78, 9), (88, 9)); sh.C("4.7n 100V", "CAN_TM", "GND_T", at=(88, 9), dir="down", fp=FP["c0603"])
-    S = sh.part("SW", "Switch:SW_SPDT", "TERM", FP["slide"], at=(82, 18), MPN="C&K JS102011SAQN", _text=(-7.0, 3.5), pins={"B": "CAN_TSW", "A": "CANL", "C": NC})
-    sh.wire("CAN_TSW", (78, 13), (78, 18), S["B"])
-    sh.wire("CANL", S["A"], (90, 17)); sh.label("CANL", (90, 17), stub=0, dir="right")
-    sh.note("DESIGN", "Two 60.4 Ω with 4.7 nF to GND_T: common-mode filter. Switch off when the bus is already terminated at both ends.", (58, 25), w=40)
+    sh.frame(56, 0, 100, 34, "Split termination 120 Ω, switchable (both legs)")
+    S = sh.part("SW", "hwkit:SW_DPDT", "TERM", FP["slide2"], at=(68, 12), MPN="C&K JS202011JCQN", _text=(0, -9.0),
+                pins={"1C": "CANH", "2C": "CANL", "1A": "CAN_TH", "2A": "CAN_TL", "1B": NC, "2B": NC})
+    sh.label("CANH", S["1C"]); sh.label("CANL", S["2C"])
+    sh.wire("CAN_TH", S["1A"], (76, S["1A"].g[1]), (76, 5), (80, 5))
+    sh.R("60.4", "CAN_TH", "CAN_TM", at=(80, 5), dir="down", fp=FP["r0805"])
+    sh.R("60.4", "CAN_TM", "CAN_TL", at=(80, 10), dir="down", fp=FP["r0805"])
+    sh.wire("CAN_TM", (80, 8), (80, 9), (80, 10)); sh.wire("CAN_TM", (80, 9), (88, 9)); sh.C("4.7n 100V", "CAN_TM", "GND_T", at=(88, 9), dir="down", fp=FP["c0603"])
+    sh.wire("CAN_TL", S["2A"], (80, 13))
+    sh.note("DESIGN", "Two 60.4 Ω with 4.7 nF to GND_T: common-mode filter. Slide to B (off) removes all of it from the bus, both legs open. Off when the bus is already terminated at both ends.", (58, 22), w=40)
 
     sh.frame(0, 38, 52, 76, "Bus protection and test points")
     D = sh.part("D", "Power_Protection:NUP2105L", "NUP2105L", FP["sot23"], at=(14, 48), LCSC=LCSC["nup"], dnp=True, _text=(8.0, 1.0),
@@ -634,7 +645,7 @@ BY_VALUE = {
     ("10k 1%", "R_0402_1005Metric"): (UNI, "0402WGF1002TCE", "C25744"), ("15k", "R_0402_1005Metric"): (UNI, "0402WGF1502TCE", "C25756"),
     ("100k", "R_0402_1005Metric"): (UNI, "0402WGF1003TCE", "C25741"), ("210k 1%", "R_0402_1005Metric"): (UNI, "0402WGF2103TCE", "C58827"),
     ("1M", "R_0402_1005Metric"): (UNI, "0402WGF1004TCE", "C26083"), ("60.4", "R_0805_2012Metric"): (UNI, "0805W8F604JT5E", "C72998"),
-    ("270", "R_0805_2012Metric"): (UNI, "0805W8F2700T5E", "C17590"),
+    ("240", "R_1206_3216Metric"): (YAG, "RC1206FR-07240RL", "C137350"),
     ("green", "LED_0603_1608Metric"): (KENTO, "KT-0603G", "C12624"), ("blue", "LED_0603_1608Metric"): (KENTO, "KT-0603B", "C2288"),
     ("yellow-green", "LED_0603_1608Metric"): (KENTO, "KT-0603YG", "C2289"), ("red", "LED_0603_1608Metric"): (KENTO, "KT-0603R", "C2286"),
     ("12MHz", "Crystal_SMD_3225-4Pin_3.2x2.5mm"): ("Abracon", "ABM8-272-T3", "C20625731"),
@@ -650,7 +661,7 @@ BY_MPN = {   # MPN as drawn -> (Manufacturer, MPN, LCSC or None to keep the draw
     "TPD4E1U06DCKR": (TI, "TPD4E1U06DCKR", None), "UMH3NTN": ("ROHM", "UMH3NTN", None), "USBLC6-2SC6": (ST, "USBLC6-2SC6", None),
     "GCT USB4105-GF-A-060": ("GCT", "USB4105-GF-A-060", None), "TRACO TEA 1-0505E": ("TRACO Power", "TEA 1-0505E", None),
     "JST SM04B-GHS-TB": ("JST", "SM04B-GHS-TB", None), "XKB TS-1187A-B-A-B": ("XKB Connection", "TS-1187A-B-A-B", None),
-    "Wurth 750315371": ("Wurth Elektronik", "750315371", "C5184247"), "C&K JS102011SAQN": ("C&K", "JS102011SAQN", "C221660"),
+    "Wurth 750315371": ("Wurth Elektronik", "750315371", "C5184247"), "C&K JS102011SAQN": ("C&K", "JS102011SAQN", "C221660"), "C&K JS202011JCQN": ("C&K", "JS202011JCQN", "C221665"),
     "2x10 2.54 mm shrouded, right angle (DigiKey)": ("Sullins Connector Solutions", "SBH11-PBPC-D10-RA-BK", "C7497835"),
     "2x3 2.54 mm right angle (DigiKey)": ("Sullins Connector Solutions", "PBC03DBAN", "C6141396"),
     "2x2 2.54 mm right angle (DigiKey)": ("Sullins Connector Solutions", "PBC02DBAN", "C5823493"),
@@ -675,7 +686,7 @@ def number_parts(d):
 
 
 def build():
-    d = Design("one_port_debugger", "One-port debugger", rails=RAILS, rev="C", date="2026-12-04",
+    d = Design("one_port_debugger", "One-port debugger", rails=RAILS, rev="D", date="2026-12-05",
                company="Weymen Koo. Drawn by Claude (AI-generated, not yet reviewed)")
     top = d.sheet(1, "1 Top", paper="A3")
     SHEETS = [(2, "2 USB input and isolator", "A4", usb_iso), (3, "3 USB hub", "A4", hub), (4, "4 Isolated supplies", "A4", supplies), (5, "5 Powered output", "A3", power_out),
