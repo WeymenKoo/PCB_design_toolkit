@@ -37,7 +37,7 @@ sources CERN-OHL-1.2: keep the credits. 7 sheets, 193 parts: netlist 0 mismatche
 8 % label-only pins. Open: FT2232H current (USB budget), LCSC numbers, ERC on KiCad 10, layout.
 Generator: `tools/examples/mpd_rev_b/board.py`, notes in its `README.md`.
 
-### One-port debugger (KiCad, Claude) — schematic rev B redrawn, not reviewed
+### One-port debugger (KiCad, Claude) — schematic rev C, not reviewed
 2026-12-04. Redirect of the MPD to a ~$50 tool for student firmware teams: one USB-C, one target port (SWD + UART
 + CAN FD), isolated for 60 V. ADuM3160 + TUSB2036 hub; RP2040 debugprobe (stock firmware, QFN accepted for this
 project); STM32G431 CANnectivity (candleLight has no G4 target; G0B1 failed DigiKey stock); TCAN1042HGV. Project
@@ -45,7 +45,10 @@ choices: right-angle connectors, isolated builds only, 3D-printed case, hobby 1x
 optional; target supply an optional hand-soldered TRACO TEA 1-0505E (1 W, 200 mA). Taught: the both-sites sourcing
 rule, read JLCPCB directly, check module drawings. Rev A schematic rejected ("trash"); rev B redrawn to the
 benchmark on 10 sheets (top block diagram, one frame per block), same netlist, BOOTSEL = LCSC C318884 (his pick). Files: `tools/examples/one_port_debugger`; plan
-https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i.
+https://claude.ai/artifact/K27H3Wt4ZDrReNoXcN9x8i. Rev C (2026-12-05, from an external review he
+pasted): one-port dropped; ARM 20-pin SEGGER header plus 2-row CAN/UART/power headers, firmware power-out interlock
+(VTREF < 0.3 V), 100 mA shared budget (TPS2553), debugprobe fork for JTAG + SWO, VBUS under 10 uF. Plan
+https://claude.ai/artifact/MGTUejGxWduuw3UMfSAnxc.
 
 ### Wiring Hub and power distribution (Altium, his, UBC AeroDesign 2023-24) `[stated, show-and-tell]`
 Carrier for a CubeOrange plus a 16.4 V → 5 V, 10-15 A ISL8117A synchronous buck on **2 layers** (JLCPCB cost, no

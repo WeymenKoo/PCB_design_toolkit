@@ -55,3 +55,10 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned]` Vendor datasheet sites are often blocked from sandboxes; his built-in browser can fetch them.
 - `[learned]` altium-monkey (AGPL) reads his Altium projects without Altium (Power Board Rev3: 129 parts, 279 nets);
   writes are unproven until Altium reopens the file.
+- `[learned 2026-12-05]` A part family is not an orderable part: the base TPS22950 (50 mA minimum limit) is sold only
+  in WCSP; the SOT-23 orderable is the C variant (0.5 A minimum). Check the package option addendum before picking a
+  variant for its range.
+- `[learned 2026-12-05]` Parity caught what `look` missed: a hand-drawn top-sheet wire ran through two label stubs and
+  shorted CAN_USB_N, PWR_REQ and PWR_EN. Hand wires on the top sheet need parity, not just the overlap gate.
+- `[learned 2026-12-05]` debugprobe's PROBE_IO_OEN drives OEn active low; an LVC1T45 DIR is active high. Rev B had the
+  mismatch; the fork inverts the pin at the pad (gpio outover) and holds it low with a pull-down.
