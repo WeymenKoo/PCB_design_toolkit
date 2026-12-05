@@ -65,3 +65,10 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-05]` A placeholder MPN hides real errors: numbering every part found a slide switch on the wrong
   footprint (PCM12 for a JS102011SAQN), an 8 MHz crystal whose MPN was 5032 on a 3225 footprint, out-of-stock LEDs,
   and a transformer JLCPCB lists but never stocks. Number parts at schematic time, not at ordering.
+- `[learned 2026-12-05]` A switched split termination needs a 2-pole switch: an SPDT in one leg left 60 ohm + 4.7 nF on
+  CANH when "off" (one-port rev C). Break both legs, or switch a plain 120 ohm.
+- `[learned 2026-12-05]` Hub "self-powered" means downstream power from a local supply, not "has its own regulator": a
+  TUSB2036 fed from host VBUS through an isolator is bus-powered (BUSPWR low).
+- `[learned 2026-12-05]` External (AI) reviews are inputs, not verdicts: of seven rev C claims, two were wrong. "Tie RTCK
+  to GND" is target-side advice (on a probe it shorts a target's adaptive clock), and "TEA 1-0505E needs no minimum
+  load" contradicts TRACO's "10 % of Iout max". Check each against the datasheet before changing the board.
