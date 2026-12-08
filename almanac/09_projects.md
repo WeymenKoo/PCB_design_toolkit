@@ -51,6 +51,9 @@ pasted): one-port dropped; ARM 20-pin SEGGER header plus 2-row CAN/UART/power he
 https://claude.ai/artifact/MGTUejGxWduuw3UMfSAnxc. Rev D (2026-12-05): a second external review checked claim by claim (5 held, 2
 wrong); he approved the seven fixes: DPDT termination, hub bus-powered, pin 19 jumper, TEA preload kept at 20 mA,
 RTCK left open, notes, USB budget on sheet 5.
+All of the above are revA drafts (his naming, 2026-12-08). Product strategy and demand check (2026-12-08):
+https://claude.ai/artifact/RAH9y8sA1W5vTUr7zzuoSe (closest rivals Grapple Probe and ST-LINK-V3SET; validate with FSAE/power-electronics users
+before layout).
 
 ### Wiring Hub and power distribution (Altium, his, UBC AeroDesign 2023-24) `[stated, show-and-tell]`
 Carrier for a CubeOrange plus a 16.4 V → 5 V, 10-15 A ISL8117A synchronous buck on **2 layers** (JLCPCB cost, no
