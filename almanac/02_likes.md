@@ -36,6 +36,8 @@
 ## Documentation
 - `[stated]` Markdown by default; PDF only when asked. Reference decks for design records he will reread.
 - `[stated 2026-12-02]` A public repository must say clearly when work is AI-generated.
+- `[stated 2026-12-08]` "Dont use the rev thing, this is all just revA." Pre-release iterations of a board are all
+  revA; no rev B/C/D labels in replies, docs or file names until a board is actually built.
 
 ## From his own guide and logbook `[stated, How To Altium (AeroDesign) and EE logbook, read 2026-12-03]`
 
