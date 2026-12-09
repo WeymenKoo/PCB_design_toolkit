@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 wristband project template: project (09); lessons (08) on pcbnew rewriting the project
+  file, the cost of JLCPCB stock checks, parts read that day, missing KiCad 3D models.
 - 2026-12-05: One-port debugger schematic rev D (fixes from a checked external rev C review: DPDT termination,
   bus-powered hub, pin 19 jumper, TEA preload, USB budget); lessons (08); project (09).
 - 2026-12-05: [stated] every part carries Manufacturer, MPN and JLCPCB/LCSC numbers (06); hwkit gate and JLCPCB BoM
