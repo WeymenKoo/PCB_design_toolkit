@@ -78,3 +78,6 @@ Process
   by two reviewers, signed and dated.
 - Write the test plan before the board. Do an FMEA and a system test plan for anything flight- or safety-critical.
 - Bring the people who will live with the hardware (other subteams) in early.
+- `[stated 2026-12-09]` Test points are for development only: "tp is only for dev". They may end up under a battery or
+  another part that is fitted later; do not spend board area keeping them reachable in the finished product.
+

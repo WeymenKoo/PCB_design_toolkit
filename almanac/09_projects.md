@@ -129,3 +129,8 @@ planned). Acted on: charge current default 106 mA (second Rset resistor placed, 
 the charge LED moved to the USB end, out from under the cell; thermistor in the middle of the zone; pads, fuse and
 reverse FET in a strip beside the cell's lead end; L3 a second ground plane. DRC: only 300 unconnected. Told him a
 stiff insulating sheet is needed, not tape alone. Open: whether the smaller cell is acceptable.
+Placement r5 and rev A7 `[2026-12-09]`, his words `[stated]`: "tp is only for dev, so its ok for battery to be over the
+esp32, over the tps, and over the usb", then "go with A" (cell over the module, not over the USB-C). Cell zone 30.5 x
+33.9 mm (503030 class, about 500 mAh), charge current back to 212 mA. The cell now sits about 2 mm above the
+thermistor (needs a 2 mm thermal gap pad), needs a 1 mm foam strip at the USB end, adds about 1 mm of thickness, and
+its foil is 0.9 mm from the antenna strip: range to be measured. DRC: only 300 unconnected. Next stage: routing.
