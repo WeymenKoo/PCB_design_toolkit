@@ -65,3 +65,11 @@
 | Murata DLW21SN900SQ2L (C97856) | CAN common-mode choke, 0805, JLCPCB Basic | |
 | Littelfuse 0297005 | Fuse on the Wiring Hub | **Rejected in hindsight**: single point of failure |
 - USBLC6-2SC6 and USBLC6-4SC6 share a footprint but are **not pin-compatible** (2-ch: pins 1/6 and 3/4 are one net each).
+- `[stated 2026-12-09]` Glowstick V4 stackup, his choice over a power plane or top-layer-only proposal: "4 layers with
+  the inner 2 be solid ground layer". Power then runs as tracks and buses on the outer layers. Offer signal / GND / GND /
+  signal first on small low-current boards.
+- `[stated 2026-12-09]` Battery on solder pads is acceptable to him "as long as the circuitry is safe"; he wants "some
+  form of failsafe to protect battery from fire". What he chose from the options offered: charger with NTC and timer,
+  resettable fuse (PTC, not a one-time fuse), reverse-polarity FET, protected cell mandatory. He did not take the second
+  on-board protector IC.
+
