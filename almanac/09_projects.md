@@ -85,3 +85,10 @@ holes and fiducials, design-notes and change-log templates, a BoM-tool CSV to co
 (this board only): ICs and sensors on JLCPCB and DigiKey.ca, passives / LEDs / connectors JLCPCB-only allowed; 4-layer
 1.0 mm only if it costs no more than 1.6 mm (price not confirmed); 38 x 44 mm. Files: his project folder
 `hardware/V4` (not in this repository). No circuit drawn yet.
+Later the same day `[stated]`: "cook the schematic. using the references in the almanac", with one of his own KiCad
+client-review schematics as a look reference (signal-flow top sheet, big sheet titles, note boxes with a legend; the
+files stay on his machine). Rev A1 drawn with the drafter straight from the project library: 5 sheets, 165 parts,
+parity 0 differences, 8 % label-only pins, decoupling 33 mm median, 0 overlaps; no KiCad ERC (KiCad 7 CLI has none).
+Project choices (this board only): LED rail "direct from cell + pfet, but run a sim" (ngspice: 100 nF gate-to-drain
+soft start is mandatory, 8.8 A inrush without it, 0.23 A with it); IMU LSM6DS3TR-C, "we dont really need sth accurate"
+(pads also take ICM-42670-P); colour sensor on I2C, no IR, no motor. The drawing script is `hardware/V4/tools/draw_schematic.py`.

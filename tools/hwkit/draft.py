@@ -481,6 +481,7 @@ class Sheet:
         out = ""
         for k, v in allp:
             px, py, just = pos.get(k, (q.x, q.y, None)); hide = k in HIDDEN or s._hidden_value(q, k)
+            if just and q.rot == 180: just = {"left": "right", "right": "left"}[just]      # KiCad mirrors field justification on a part turned 180 degrees
             j = f" (justify {just})" if just else ""
             out += f'\n    (property "{k}" "{v}" (at {px:.2f} {py:.2f} {ang if k in pos else 0}) {EFF}{j}{" hide" if hide else ""}))'
         return out
