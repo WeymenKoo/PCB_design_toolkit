@@ -104,3 +104,13 @@ sure the mounting holes are concentric with the corner fillet. I plan to use tho
 together. Tidy up everything". Done on a copy (`Glowstick_V4_auto_r2.kicad_pcb`): 38 x 48 mm, M2 holes on the 4 mm
 fillet centres, Omron B3U-3000P side buttons, VEML6040 footprint from the Ultra Librarian file he supplied, loose
 passives in rows and columns per block, test points on a 1 mm grid. DRC: only the 418 unconnected. Still unrouted.
+Rev A4 and placement r3 `[2026-12-09]`, his words `[stated]`: "use my ultralibrarian to get all the models and footprints and
+symbols you need, make sure to read stock", "replace the old sensor to this VEML3328", "then continue to decoupling
+layout". Stock read for all 28 BoM lines on jlcpcb.com (all over 1000 after two swaps: WS2812B-2020 C965555 at 0 ->
+WS2812B-2020-V6 C52917434, same pin table and pads, rated from 3.3 V; JST S2B-PH-SM4-TB C295747 at 0 -> XYECONN copy
+C54582899, drawing not seen). VEML3328 (C509073): same pins, address and land pattern as VEML6040 (Vishay 84968 Fig. 9).
+Decoupling local layout on `Glowstick_V4_auto_r3.kicad_pcb`: the LED chain now starts top-left so the VDD pins of each
+row pair face each other across a gap; one capacitor per column in those four gaps with a 1.45 mm stub to each pin and a
+ground via below its GND pad (32 identical cells); 14 more stubs and 14 vias for the bottom ICs and the sensor; 28 VLED
+via sites reserved. Five bottom ICs and the cell connector moved clear of the via rows. DRC: only 294 unconnected;
+check-pcb 0 failures. Open: how VLED and LED ground reach the matrix (plane and vias, or top-layer buses per gap).

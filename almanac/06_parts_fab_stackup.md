@@ -7,6 +7,10 @@
   good-quality DigiKey parts bought in bulk and hand-soldered.
 - Easy-to-assemble, non-critical modules (e.g. an isolated DC-DC): prioritise DigiKey, he hand-solders them.
 - Check JLCPCB's own parts pages (browser), not LCSC, for JLCPCB stock.
+- `[stated 2026-12-09]` **Stock threshold: a part is safe when JLCPCB shows more than 1000 in stock.** His words: "make
+  sure to read stock, a safe one is when there are over 1000 in stock". Read every BoM line, not only the ICs, and
+  read it when the part is chosen: on Glowstick V4 the LED (64 per board) and the cell connector showed 0 after the
+  schematic was drawn.
 - `[stated 2026-12-04]` Tactile button he picked: LCSC C318884 (XKB TS-1187A-B-A-B, JLC Basic), used even though
   DigiKey does not sell it directly: his explicit pick overrides the both-sites rule for that part.
 - `[stated 2026-12-05]` Every part in the schematic is parameterised JLCPCB-style: Manufacturer, the original
