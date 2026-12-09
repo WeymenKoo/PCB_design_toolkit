@@ -83,3 +83,21 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   stocked; ICM-42670-P (C3288646) and ESP32-C3-MINI-1-N4 (C2838502) are stocked, both Extended.
 - `[learned 2026-12-09]` KiCad 7's 3D package has no model for HRO TYPE-C-31-M-12, XKB TS-1187A, WS2812B-2020 or JST
   S2B-PH-SM4-TB; the footprints point at files that do not exist. Check every `(model` path against the disk.
+- `[learned 2026-12-09]` The parity gate caught a real error on Glowstick V4: KiCad's stock USBLC6-2SC6 symbol has
+  separate pins 1 / 6 and 3 / 4, so a flow-through drawing split D+ and D- into two nets each. Project symbol with
+  stacked pins fixed it (the 2026-12-03 rule, now with evidence). Check every stock symbol for two pins on one node.
+- `[learned 2026-12-09]` Drafter: a two-pin part drawn `dir="up"` (turned 180 degrees) had its reference and value on
+  its own body, because KiCad mirrors field justification at 180. Fixed in `hwkit/draft.py` (`_props`), checked by render.
+- `[learned 2026-12-09]` Editing a symbol property with a regex must allow escaped quotes: KiCad's power symbols carry
+  `\"VCC\"` in their description, a naive `"[^"]*"` corrupts the property, and the sheet then fails with only "Failed
+  to load schematic file". Load every generated library and sheet with kicad-cli before anything else.
+- `[learned 2026-12-09]` WS2812B-2020 datasheets differ by revision: V1.5 (the one attached to JLCPCB C965555) says
+  3.7 to 5.3 V, 12 mA per colour, under 0.6 mA idle, VIH 0.65 VDD; "V6" says 3.3 V and 0.55 VDD. Read the datasheet
+  on the JLCPCB part, not a search hit, before deciding a rail.
+- `[learned 2026-12-09]` MCP73831 STAT is push-pull to VDD (5 V on USB), unlike the open-drain STAT of BQ25185 or
+  MCP73832: into a 3.3 V GPIO it needs a Schottky (cathode at STAT) and a pull-up.
+- `[learned 2026-12-09]` LSM6DS3TR-C (C967633, Extended, 15,565 in stock, $0.98 at 30) and ICM-42670-P ($1.89) share
+  LGA-14 pin positions for supply, I2C, CS, address, INT1 and INT2; they differ on pins 2 and 3 (ST: tie to GND or
+  VDDIO; TDK: reserved, left open on Espressif's board). A 0R on pins 2 + 3 makes one footprint take either.
+- `[learned 2026-12-09]` Cloud browser: `browser_navigate` returns the whole page, and a `browser_wait_for` after it in
+  the same batch returns it again (about 40k tokens for one JLCPCB part). Navigate alone, and read stock from that result.

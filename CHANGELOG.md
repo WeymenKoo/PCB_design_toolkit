@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 schematic rev A1 drawn with the drafter: project (09), lessons (08). hwkit fix: text of a
+  part turned 180 degrees no longer lands on its body (`draft.py`).
 - 2026-12-09: Glowstick V4 wristband project template: project (09); lessons (08) on pcbnew rewriting the project
   file, the cost of JLCPCB stock checks, parts read that day, missing KiCad 3D models.
 - 2026-12-05: One-port debugger schematic rev D (fixes from a checked external rev C review: DPDT termination,
