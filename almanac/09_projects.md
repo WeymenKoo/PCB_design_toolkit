@@ -75,3 +75,13 @@ feedback (thermal runaway in current sharing).
 ### FoC motor controller (KiCad, his) — design notes `[stated, logbook]`
 STM32G431, ISC030N10NM6 inverter with DRV8323, LM5069 input protection, four-tier hardware e-stop, DC-link bulk
 capacitance, brake-chopper analysis, connector architecture. Notes are in `skills/hw-1-planning/references/notes/`.
+
+### Glowstick V4 wristband (KiCad, his) — project template `[2026-12-09]`
+ESP32-C3-MINI-1, ICS-43434 I2S mic, ICM-42670-P, 8x8 WS2812B-2020, 1S LiPo with USB-C charging. His split of the work
+`[stated]`: "Template only ... I will personally draft the schematic and PCB layout. But everything else, you do."
+Claude prepared the KiCad project: local library (41 symbols with Manufacturer / MPN / LCSC and a `JLC_Checked` field,
+25 footprints, 3D models), numbered A3 sheets with title blocks and note frames, JLCPCB rules, outline with mounting
+holes and fiducials, design-notes and change-log templates, a BoM-tool CSV to confirm part numbers. Project choices
+(this board only): ICs and sensors on JLCPCB and DigiKey.ca, passives / LEDs / connectors JLCPCB-only allowed; 4-layer
+1.0 mm only if it costs no more than 1.6 mm (price not confirmed); 38 x 44 mm. Files: his project folder
+`hardware/V4` (not in this repository). No circuit drawn yet.

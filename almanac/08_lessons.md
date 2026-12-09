@@ -72,3 +72,14 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-05]` External (AI) reviews are inputs, not verdicts: of seven rev C claims, two were wrong. "Tie RTCK
   to GND" is target-side advice (on a probe it shorts a target's adaptive clock), and "TEA 1-0505E needs no minimum
   load" contradicts TRACO's "10 % of Iout max". Check each against the datasheet before changing the board.
+- `[learned 2026-12-09]` `pcbnew.SaveBoard()` (KiCad 7.0.11) rewrites the `.kicad_pro` beside the board: design rules
+  and text variables written before it were lost (Glowstick V4). Save the board first, write the project file after,
+  then run `hwkit rules`, and read the rules back from the file as the last step.
+- `[learned 2026-12-09]` Checking JLCPCB stock from a cloud session is expensive: about 12-15k tokens per part page in
+  the browser, and the JLCPCB API was refused by the session's permissions. For a library of about 40 parts: read the
+  ICs page by page, mark every symbol with how its number was checked (`JLC_Checked`: date, "part page seen" or
+  "NOT CHECKED"), and hand him a CSV for JLCPCB's BoM tool to confirm the rest in one upload.
+- `[learned 2026-12-09]` Read on jlcpcb.com that day: LIS2DH12TR (C110926) is pre-order with an 11-day lead, not
+  stocked; ICM-42670-P (C3288646) and ESP32-C3-MINI-1-N4 (C2838502) are stocked, both Extended.
+- `[learned 2026-12-09]` KiCad 7's 3D package has no model for HRO TYPE-C-31-M-12, XKB TS-1187A, WS2812B-2020 or JST
+  S2B-PH-SM4-TB; the footprints point at files that do not exist. Check every `(model` path against the disk.
