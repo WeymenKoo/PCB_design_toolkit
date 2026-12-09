@@ -101,3 +101,14 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   VDDIO; TDK: reserved, left open on Espressif's board). A 0R on pins 2 + 3 makes one footprint take either.
 - `[learned 2026-12-09]` Cloud browser: `browser_navigate` returns the whole page, and a `browser_wait_for` after it in
   the same batch returns it again (about 40k tokens for one JLCPCB part). Navigate alone, and read stock from that result.
+- `[learned 2026-12-09]` `hwkit/place.py` models one side only. For a board with most parts on the back, plan them in
+  the bottom view (u = W - x) as if they were top parts, then set position (W - u, y), the planned rotation, and
+  `Flip(pos, True)`; assert every pad lands where the plan put it (Glowstick V4 `tools/place_board.py`).
+- `[learned 2026-12-09]` Place labelled test points before the loose passives: on a 38 x 44 mm back side three 8 mm
+  labels found no room once the passives were down.
+- `[learned 2026-12-09]` WS2812B-2020 at 4.0 mm pitch: an 0402 fits in the gap between rows (0.25 mm courtyard
+  margin) but not between columns (courtyards overlap by 0.04 mm). Its data input is pad 3, on the right at 0 degrees.
+- `[learned 2026-12-09]` `check-pcb` crashed on KiCad 7 boards written by pcbnew (`(at x y unlocked)` on footprint
+  text). Fixed in `hwkit/sexpr.py`.
+- `[learned 2026-12-09]` Installing easyeda2kicad to fetch a JLCPCB footprint was refused by the session's
+  permissions: a part with no KiCad footprint stays his to fetch (`add_jlc_part.sh`) or needs a readable land pattern.

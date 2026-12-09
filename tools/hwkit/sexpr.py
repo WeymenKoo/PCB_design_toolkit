@@ -33,7 +33,9 @@ def at(node):
     """(at x y [angle]) -> (x, y, angle)"""
     a = kid(node, "at")
     if a is None: return None
-    return (float(a[1]), float(a[2]), float(a[3]) if len(a) > 3 else 0.0)
+    try: ang = float(a[3]) if len(a) > 3 else 0.0
+    except ValueError: ang = 0.0                       # KiCad 7 writes (at x y unlocked) on footprint text with no angle
+    return (float(a[1]), float(a[2]), ang)
 
 def flag(node, name):
     """True for a bare atom or a (name yes) child."""

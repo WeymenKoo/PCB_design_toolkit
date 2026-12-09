@@ -92,3 +92,9 @@ parity 0 differences, 8 % label-only pins, decoupling 33 mm median, 0 overlaps; 
 Project choices (this board only): LED rail "direct from cell + pfet, but run a sim" (ngspice: 100 nF gate-to-drain
 soft start is mandatory, 8.8 A inrush without it, 0.23 A with it); IMU LSM6DS3TR-C, "we dont really need sth accurate"
 (pads also take ICM-42670-P); colour sensor on I2C, no IR, no motor. The drawing script is `hardware/V4/tools/draw_schematic.py`.
+Floorplan r1 `[2026-12-09]`, by timer at his request: "begin PCB layout (double sided), and flooroplanning ...
+ideally the top is LEDs, and minimal parts, bottom is other passoives and usb and esp32". Project choice (this board
+only): two-sided assembly, LED matrix and its capacitors on top, the other 64 parts on the bottom. Delivered as a copy
+(`Glowstick_V4_auto_r1.kicad_pcb`), nothing routed: DRC 0 clearance / courtyard / keep-out, 418 unconnected, silkscreen
+not done; check-pcb 0 required failures. Waiting for his answers in `docs/FLOORPLAN_r1.md` (antenna margin, colour
+sensor on the top face, side buttons, cell connector or solder pads, height).
