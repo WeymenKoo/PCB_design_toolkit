@@ -84,4 +84,7 @@ Process
   chamfers. A tee (a stub meeting the middle of a bus) and a track leaving a pad or via are junctions, not bends.
 - `[stated 2026-12-09]` A six-pin USB protection part stands with its pin rows facing the connector and the module, so
   the data lines pass straight through it: "you can rotate it 90 degree CCW to have a more streamlined routing no?"
+- `[stated 2026-12-09]` One KiCad project per board: "remove duplicate files, whys there two kicad pro". Do not leave
+  numbered board copies each with its own `.kicad_pro` / `.kicad_dru` in the project folder; with the project in git,
+  work on the project's own board and let git hold the history. Scratch folders are removed, not left for him.
 
