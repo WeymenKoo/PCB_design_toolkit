@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 placement r4 and rev A6 (cell on the bottom of the board): project (09), lessons (08) on
+  treating the cell position as a floorplan input.
 - 2026-12-09: Glowstick V4 rev A5 (battery safety) and Ultra Librarian 3D models: project (09), his stackup and
   battery choices (06), lessons (08) on proving model orientation, footprint comparison, references, charger choice.
 - 2026-12-09: Glowstick V4 rev A4 and placement r3 (stock read, LED and connector swaps, VEML3328, decoupling local
