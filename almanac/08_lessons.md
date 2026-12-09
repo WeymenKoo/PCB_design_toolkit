@@ -188,4 +188,15 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   vias that could have gone anywhere. The price: five bottom capacitors then share a neighbour's ground via.
 - `[learned 2026-12-09]` When a routed piece fails its clearance check, log what blocked it (pad, track or via and its
   owner). "Not clear" alone cost a debugging round.
-
+- `[learned 2026-12-09]` Route the USB pair right after the fixed parts, before the loose parts are placed, and register
+  it as an obstacle for placement. Routed last, a 0.62 mm wide pair found no lane at all.
+- `[learned 2026-12-09]` Reserve the lane of the next net before routing a long one: the USB pair cut the LED switch off
+  from its feed vias and the feed went 72.6 mm round the board edge instead of 13.3 mm. One blocked rectangle fixed it.
+- `[learned 2026-12-09]` Two lines that pass through a six-pin protection part enclose its middle pins (VBUS, GND)
+  whatever the orientation. With no free layer for a hop, decide how the VBUS pin is reached before routing the pair,
+  and say so; he suggested the rotation, the trapped pin was only seen after it was drawn.
+- `[learned 2026-12-09]` A width fallback list must start with the asked width. `stub()` offered only the three house
+  widths, so a 0.234 mm USB stub was silently drawn at 0.2 mm and failed the net-class rule in DRC.
+- `[learned 2026-12-09]` A grid router is too cautious at 0.5 mm pitch connector pads and between the two tracks of a
+  pair: draw those pieces explicitly and check the two pair tracks against each other at the pair gap, not the
+  board clearance.

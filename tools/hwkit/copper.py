@@ -1,5 +1,4 @@
-"""Copper bookkeeping for the local-layout stage (decoupling stubs and ground vias). First used on Glowstick V4 r3
-(2026-12-09, as tools/local_layout.py in that project); Placer.local_layout does not call it yet.
+"""Copper bookkeeping for the local-layout stage (decoupling stubs and ground vias), Glowstick V4.
 
 Everything is in board millimetres seen from the TOP (x from the left edge, y from the antenna edge), for both faces.
 Pads are treated as their bounding rectangles, which is conservative for round and rounded pads.
@@ -117,10 +116,10 @@ class Copper:
         return True
 
     # ---- adding ------------------------------------------------------------------------------------------------------
-    def path(s, pts, w, net, layer, why=""):
-        """Add a polyline if every piece is clear. Returns its length, or None."""
+    def path(s, pts, w, net, layer, why="", clr=CLR):
+        """Add a polyline if every piece is clear. Returns its length, or None. clr: smaller only for the two tracks of a coupled pair."""
         segs = [(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:]) if math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-6]
-        if not all(s.track_ok(g, w, net, layer) for g in segs): return None
+        if not all(s.track_ok(g, w, net, layer, clr) for g in segs): return None
         for g in segs: s.tracks.append(dict(seg=g, w=w, net=net, layer=layer, why=why))
         return sum(math.hypot(g[2] - g[0], g[3] - g[1]) for g in segs)
 
@@ -147,7 +146,7 @@ class Copper:
         if body:                                                          # only the last piece may enter the host's pad field
             routes = [r for r in routes if not any(_hits((u[0], u[1], v[0], v[1]), body) for u, v in zip(r[:-2], r[1:-1]))]
         routes.sort(key=lambda p: sum(math.hypot(u[0] - v[0], u[1] - v[1]) for u, v in zip(p, p[1:])))
-        for ww in [x for x in WIDTHS if x <= w + 1e-9]:                  # narrower only if the full width does not clear the neighbours
+        for ww in [w] + [x for x in WIDTHS if x < w - 1e-9]:                  # narrower only if the full width does not clear the neighbours
             for pts in routes:
                 L = s.path(pts, ww, net, layer, why)
                 if L is not None: return L
@@ -168,6 +167,46 @@ class Copper:
         for d, x, y in near:                                              # no free spot: share the nearest via of the same net
             if d <= 3.0 and s.stub((pad["x"], pad["y"]), (x, y), min(w, 0.3), net, layer, why) is not None: return (x, y, "shared")
         return None
+
+    # ---- corners: no right-angle or acute bends (owner, 2026-12-09: "make sure there is no 90 degree traces") --------------
+    def _joints(s):
+        """Points where exactly two track ends of one net meet on one layer, with the bend angle in degrees (180 = straight)."""
+        ends = {}
+        for i, t in enumerate(s.tracks):
+            g = t["seg"]
+            for k, (x, y) in enumerate(((g[0], g[1]), (g[2], g[3]))): ends.setdefault((t["net"], t["layer"], round(x, 3), round(y, 3)), []).append((i, k))
+        out = []
+        for (net, layer, x, y), lst in ends.items():
+            if len(lst) != 2 or lst[0][0] == lst[1][0]: continue
+            if any(q["net"] == net and q is not None and abs(d_pt_seg(x, y, q["seg"])) < 1e-6 and i not in (lst[0][0], lst[1][0]) for i, q in enumerate(s.tracks) if q["layer"] == layer): continue   # a third track passes through: a tee
+            v = []
+            for i, k in lst:
+                g = s.tracks[i]["seg"]; o = (g[2], g[3]) if k == 0 else (g[0], g[1]); L = math.hypot(o[0] - x, o[1] - y); v.append(((o[0] - x) / L, (o[1] - y) / L, L))
+            ang = math.degrees(math.acos(max(-1.0, min(1.0, v[0][0] * v[1][0] + v[0][1] * v[1][1]))))
+            out.append(dict(net=net, layer=layer, x=x, y=y, a=lst[0], b=lst[1], va=v[0], vb=v[1], angle=ang))
+        return out
+
+    def sharp(s):
+        """Bends sharper than 135 degrees. Two routes that meet at a via or inside a pad of their own net are a junction, not a bend."""
+        at_pad = lambda j: any(p["net"] == j["net"] and p["side"] in (j["layer"], "*") and d_pt_rect(j["x"], j["y"], p["r"]) < 1e-6 for p in s.pads)
+        return [j for j in s._joints() if 1.0 < j["angle"] < 134.0 and not any(math.hypot(v["x"] - j["x"], v["y"] - j["y"]) < 1e-3 for v in s.vias) and not (at_pad(j) and abs(j["angle"] - 90.0) > 1.0)]
+
+    def chamfer_corners(s, sizes=(0.3, 0.2, 0.15, 0.1)):
+        """Replace every right-angle bend by two 45 degree bends. Returns (fixed, left)."""
+        fixed = 0
+        for _ in range(3):
+            todo = [j for j in s.sharp() if abs(j["angle"] - 90.0) < 1.0]
+            if not todo: break
+            for j in todo:
+                ta, tb = s.tracks[j["a"][0]], s.tracks[j["b"][0]]; w = min(ta["w"], tb["w"])
+                for c in sizes:
+                    if j["va"][2] < c + 0.05 or j["vb"][2] < c + 0.05: continue
+                    pa = (j["x"] + j["va"][0] * c, j["y"] + j["va"][1] * c); pb = (j["x"] + j["vb"][0] * c, j["y"] + j["vb"][1] * c)
+                    if not s.track_ok((pa[0], pa[1], pb[0], pb[1]), w, j["net"], j["layer"]): continue
+                    for t_, k, pt in ((ta, j["a"][1], pa), (tb, j["b"][1], pb)):
+                        g = t_["seg"]; t_["seg"] = (pt[0], pt[1], g[2], g[3]) if k == 0 else (g[0], g[1], pt[0], pt[1])
+                    s.tracks.append(dict(seg=(pa[0], pa[1], pb[0], pb[1]), w=w, net=j["net"], layer=j["layer"], why="chamfer")); fixed += 1; break
+        return fixed, s.sharp()
 
     # ---- to KiCad ----------------------------------------------------------------------------------------------------
     def emit(s, board, nets, ox, oy):
