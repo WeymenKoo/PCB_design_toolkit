@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 placement r5 and rev A7 (larger cell over the module): project (09); test points are
+  for development only (02).
 - 2026-12-09: Glowstick V4 placement r4 and rev A6 (cell on the bottom of the board): project (09), lessons (08) on
   treating the cell position as a floorplan input.
 - 2026-12-09: Glowstick V4 rev A5 (battery safety) and Ultra Librarian 3D models: project (09), his stackup and
