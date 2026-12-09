@@ -146,3 +146,6 @@ coupled pair 0.234 / 0.15 mm (19.7 mm) and both CC lines; every right-angle bend
 135 degrees); U201 turned a quarter turn at his suggestion for straight flow-through. DRC 0 errors, 127 unconnected.
 Open: U201 pin 5 (VBUS) is enclosed by the two data lines and cannot leave on the bottom layer (top is the matrix,
 both inner layers ground); three options put to him for the power stage.
+Clean-up at his request: one project (`Glowstick_V4.kicad_pcb` is the routed board, template in `tools/`), bodies for
+fuse, USB-C and LEDs (two stand-ins), 13 designators plus PWR / MODE / BAT+ / BAT- on the bottom silkscreen; merged to
+`WeymenKoo/Glow_Stick` main (PR 1). He closed the task there "until i come back refining this".

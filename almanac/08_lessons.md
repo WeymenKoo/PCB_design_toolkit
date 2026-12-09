@@ -200,3 +200,13 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-09]` A grid router is too cautious at 0.5 mm pitch connector pads and between the two tracks of a
   pair: draw those pieces explicitly and check the two pair tracks against each other at the pair gap, not the
   board clearance.
+- `[learned 2026-12-09]` Check that 3D bodies and reference designators exist before calling a placement done. The
+  Glowstick board had 66 parts with no body and every designator hidden since the first placement; he had to ask.
+- `[learned 2026-12-09]` KiCad ships no body for the HRO TYPE-C-31-M-12 or the 2 mm WS2812B. A stand-in (GCT USB4105;
+  the 5 mm LED scaled) is acceptable for a picture only when the parts list says it is a stand-in.
+- `[learned 2026-12-09]` pcbnew 7 from Python: `BOX2I.Merge` corrupts memory (use plain numbers); a footprint text is
+  drawn at its own angle plus the part's, so a level label needs the angle set to minus the part's orientation.
+- `[learned 2026-12-09]` A project folder synced by a cloud drive can have its git directory on another machine. Push
+  through the GitHub repository from a fresh clone, change only the folders that are yours, and tell him the other
+  machine's working copy now differs from its own index.
+
