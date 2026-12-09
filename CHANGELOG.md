@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 placement r2 after his review: project (09), lessons (08). hwkit: `Placer.rows()` places each
+  schematic frame's loose passives as one row or column (`place.py`).
 - 2026-12-09: Glowstick V4 floorplan r1 (two-sided): project (09), lessons (08). hwkit fix: `check-pcb` no longer
   crashes on `(at x y unlocked)` (`sexpr.py`).
 - 2026-12-09: Glowstick V4 schematic rev A1 drawn with the drafter: project (09), lessons (08). hwkit fix: text of a

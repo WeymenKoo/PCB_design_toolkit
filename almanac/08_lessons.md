@@ -112,3 +112,18 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   text). Fixed in `hwkit/sexpr.py`.
 - `[learned 2026-12-09]` Installing easyeda2kicad to fetch a JLCPCB footprint was refused by the session's
   permissions: a part with no KiCad footprint stays his to fetch (`add_jlc_part.sh`) or needs a readable land pattern.
+- `[rejected 2026-12-09]` Floorplan r1 went out with loose passives placed by connectivity only; his reply: "Tidy the
+  small parts ... Tidy up everything". Rows and columns are part of the first placement, not a later stage:
+  `Placer.rows()` now does it per schematic frame.
+- `[learned 2026-12-09]` Enclosure mounting holes go on the centres of the corner fillets (his words: "concentric with
+  the corner fillet", he clamps the enclosure with them). Ask what the holes are for before placing them.
+- `[learned 2026-12-09]` KiCad's 0402 footprints carry silk 0.05 mm from their own pads; with a 0.15 mm silk-to-pad
+  rule every one is flagged. Editing the placed footprints clears that but raises `lib_footprint_mismatch`; edit the
+  project library copy instead (Glowstick `tools/tidy_library_silk.py`).
+- `[learned 2026-12-09]` pcbnew Python objects go stale after `FOOTPRINT.Remove()` (later calls return bare
+  SwigPyObject). One process per footprint, or change the layer and never remove.
+- `[learned 2026-12-09]` A datasheet land-pattern figure that WebFetch cannot read can be read as a screenshot of the
+  PDF in the cloud browser (VEML6040, Vishay doc 84276 Fig. 10). The Ultra Librarian footprint he then supplied matched
+  it to 0.01 mm on three pads. The same page says the part is not for new designs: read the header.
+- `[learned 2026-12-09]` Python regex replacements written inside a shell heredoc: use `<<'PYEOF'` and plain string
+  methods; a doubled backslash corrupted a generated parts table once.
