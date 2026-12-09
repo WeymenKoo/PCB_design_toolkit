@@ -114,3 +114,11 @@ row pair face each other across a gap; one capacitor per column in those four ga
 ground via below its GND pad (32 identical cells); 14 more stubs and 14 vias for the bottom ICs and the sensor; 28 VLED
 via sites reserved. Five bottom ICs and the cell connector moved clear of the via rows. DRC: only 294 unconnected;
 check-pcb 0 failures. Open: how VLED and LED ground reach the matrix (plane and vias, or top-layer buses per gap).
+Rev A5 `[2026-12-09]`, his words `[stated]`: "I would do 4 layers with the inner 2 be solid ground layer. For battery,
+sure, lets do solder pads as long as the circuitry is safe. We need some form of failsafe to protect battery from fire",
+then "BQ21040 with NTC, fuse, reverse-polarity FET, and a mandatory protected cell. I plan to buy a generic 1s liion for
+small electronics. Use PTC". Drawn on sheet 2: BQ21040DBVR (C202311) with a Murata 10 k NTC on TS, 212 mA from two 5.1 k
+in parallel (remove one for 106 mA), Littelfuse 1206L110 PTC at the + pad, AO3401A reverse-polarity FET with its gate at
+GND, cell pads 5 mm apart. Record: `docs/BATTERY_SAFETY.md` with a bench list. Not on the board yet: where the cell
+sits (the NTC must touch it) is his to decide. Ultra Librarian 3D models he supplied (VEML3328, LSM6DS3TR-C,
+B3U-3000P) attached; footprints kept after comparing pads.

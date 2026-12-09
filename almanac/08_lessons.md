@@ -154,4 +154,20 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-09]` The other Claude session merged the project READMEs into one at the repository root and
   edited a hardware note. Before copying a file over, compare its modification time with the last write; patch files
   that someone else touched in place.
+- `[learned 2026-12-09]` 3D model orientation can be proved without a renderer: put the footprint on a one-part board,
+  `kicad-cli pcb export step`, and read the part's `ITEM_DEFINED_TRANSFORMATION` placement (which model axis maps to
+  board Z and to board -Y). An Ultra Librarian model drawn Y-up needs `(rotate (xyz -90 0 0))`. Bounding boxes read from
+  `CARTESIAN_POINT` lines include arc centres: use the well-populated coordinate values, not the extremes.
+- `[learned 2026-12-09]` An Ultra Librarian footprint is not automatically the datasheet pattern: for VEML3328 its pads
+  are half the length of Vishay's figure. Its switch model for B3U-3000P is the "-B" variant with bosses. Compare pads
+  with the datasheet and the footprint in use before swapping anything; attach the model, keep the checked footprint.
+- `[learned 2026-12-09]` Adding parts to a drafted schematic: give the new parts explicit new references. The drafter
+  numbers in creation order, so an inserted FET silently became Q201 and renumbered the placed design.
+- `[learned 2026-12-09]` A wearable's charger needs a thermistor input and a safety timer; the MCP73831 has neither.
+  BQ21040 (SOT-23-6, both suppliers) has both, but TS open disables the timer and termination, so the NTC must be a
+  fitted board part, not an optional lead. State what each protection layer does not cover.
+- `[learned 2026-12-09]` JLCPCB's search returns nothing for descriptive multi-word queries ("PTC resettable fuse 1206
+  6V 1.5A"); search a part-number family ("1206L110", "NCP15XH103") and read the attribute string of each row.
+- `[learned 2026-12-09]` `pip install` can be refused in the cloud workspace. The clearance checks were written in
+  plain Python (point, segment and rectangle distances) instead of shapely; that was enough.
 
