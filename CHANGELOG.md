@@ -2,6 +2,9 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 rev A4 and placement r3 (stock read, LED and connector swaps, VEML3328, decoupling local
+  layout): project (09), lessons (08), stock threshold rule (06). hwkit: new `copper.py`, clearance-checked stubs and
+  ground vias for both faces (from Glowstick `tools/local_layout.py`); not yet called by `Placer.local_layout`.
 - 2026-12-09: Glowstick V4 placement r2 after his review: project (09), lessons (08). hwkit: `Placer.rows()` places each
   schematic frame's loose passives as one row or column (`place.py`).
 - 2026-12-09: Glowstick V4 floorplan r1 (two-sided): project (09), lessons (08). hwkit fix: `check-pcb` no longer

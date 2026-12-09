@@ -127,3 +127,31 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   it to 0.01 mm on three pads. The same page says the part is not for new designs: read the header.
 - `[learned 2026-12-09]` Python regex replacements written inside a shell heredoc: use `<<'PYEOF'` and plain string
   methods; a doubled backslash corrupted a generated parts table once.
+- `[learned 2026-12-09]` Reading JLCPCB stock cheaply: the built-in browser on his Mac, one batch of about seven parts
+  (`navigate jlcpcb.com/partdetail/<C number>`, wait 2 s, one line of JavaScript matching `In Stock` in
+  `document.body.innerText`). About 250 tokens per part; a 54-action batch ran out of time at 22. Search pages give
+  stock per row the same way. Never print a part page's datasheet link: it is a signed URL of about 1500 characters.
+- `[learned 2026-12-09]` Ultra Librarian needs no sign-in step when he is signed in, but every download sits behind a
+  reCAPTCHA, which Claude does not tick. The detail page still helps: its footprint preview is an SVG whose pad
+  rectangles carry `data-pin_number` and are in mils. For VEML3328 that preview is a smaller IPC pattern than the Vishay
+  figure; the Vishay figure (and the file he supplied for VEML6040) is the one to use.
+- `[learned 2026-12-09]` A datasheet figure can be read in the built-in browser too: open the PDF with
+  `#page=N&navpanes=0&toolbar=0&view=FitH` (clicks inside the PDF viewer are refused) and zoom the screenshot.
+- `[learned 2026-12-09]` The placer only treated capacitors on named rails as decoupling, so the mic's two capacitors
+  (net MIC_VDD, behind a ferrite) landed 12 to 13 mm from the mic in an approved-looking placement. Any capacitor with
+  one pin on GND belongs to the IC pin on its other net. Check the distance of every such capacitor after placement.
+- `[learned 2026-12-09]` Two-sided board: a through via from one face lands among the other face's pads. Order that
+  worked: place the top matrix and the fixed bottom parts, choose the via sites against both, make each site an
+  obstacle, then place the remaining bottom parts. Also forbid vias under an LED body; DRC does not.
+- `[learned 2026-12-09]` Addressable LED matrix: the supply and data-in pins of a WS2812-type part are on the same side,
+  so the start corner of the serpentine decides which way the supply pins face. Start so that rows 2g and 2g+1 face
+  each other: then one capacitor per column per gap reaches two supply pins with straight stubs, all cells identical.
+- `[learned 2026-12-09]` Geometry checks at an exact clearance (via placed 0.2 mm from a pad, rule 0.2 mm) fail on
+  floating point for some columns and not others. Compare against the rule minus a micron.
+- `[learned 2026-12-09]` A stub may reach an IC pin only from outside the package: one-bend routes otherwise run under
+  a SOT-23 between gate and source to reach the drain. On 0.5 mm pitch LGA pads use a 0.2 mm stub; 0.3 mm breaks a
+  0.2 mm clearance to the neighbouring pad.
+- `[learned 2026-12-09]` The other Claude session merged the project READMEs into one at the repository root and
+  edited a hardware note. Before copying a file over, compare its modification time with the last write; patch files
+  that someone else touched in place.
+
