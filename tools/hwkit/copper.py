@@ -88,6 +88,19 @@ class Copper:
             if side in (layer, "*") and d_pt_seg(x, y, seg) - hw - r < clr: return False
         return True
 
+    def blocker(s, seg, w, net, layer, clr=CLR):
+        """What stops this track piece (for the log)."""
+        hw = w / 2
+        for p in s.pads:
+            if p["net"] != net and p["side"] in (layer, "*") and d_seg_rect(seg, p["r"]) - hw < clr: return "pad %s.%s (%s)" % (p["ref"], p["num"], p["net"])
+        for t in s.tracks:
+            if t["net"] != net and t["layer"] == layer and d_seg_seg(seg, t["seg"]) - hw - t["w"] / 2 < clr: return "track of %s (%s)" % (t["net"], t["why"])
+        for v in s.vias:
+            if v["net"] != net and d_pt_seg(v["x"], v["y"], seg) - hw - VIA_D / 2 < clr: return "via of %s (%s) at %.2f, %.2f" % (v["net"], v["why"], v["x"], v["y"])
+        for x, y, r, side in s.rounds:
+            if side in (layer, "*") and d_pt_seg(x, y, seg) - hw - r < clr: return "hole or fiducial at %.1f, %.1f" % (x, y)
+        return "board edge or antenna strip"
+
     def via_ok(s, x, y, net):
         r = VIA_D / 2
         if not s._inside(x, y, EDGE + r): return False

@@ -179,4 +179,13 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-09]` Parts whose function needs them outside a zone (a charge LED that must be seen, a charger that
   heats) and parts tied to one pin (the charge-current resistor) need fixed positions; the row tidier puts them wherever
   a straight row fits, which was 10 mm from the charger and under the cell.
+- `[learned 2026-12-09]` "Use a cheaper MCU" needs prices read that day before it is argued either way: with USB and
+  I2S required and both suppliers, the ST parts cost as much as the ESP32 module at JLCPCB and one had 17 in stock.
+  The saving that was real (bare chip, no antenna, no 2.4 mm can) was about $0.70 and a schematic revision; he judged
+  it not worth it. Give the number and let him decide; do not assume the cheaper-sounding part is cheaper.
+- `[learned 2026-12-09]` Two-sided board, routing order: route the regular top-side structure (LED matrix buses and data)
+  before choosing the bottom parts' through vias. Done the other way round, four of 132 matrix pieces were blocked by
+  vias that could have gone anywhere. The price: five bottom capacitors then share a neighbour's ground via.
+- `[learned 2026-12-09]` When a routed piece fails its clearance check, log what blocked it (pad, track or via and its
+  owner). "Not clear" alone cost a debugging round.
 
