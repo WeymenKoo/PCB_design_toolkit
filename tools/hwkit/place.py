@@ -188,6 +188,50 @@ class Placer:
             if best: s._put(it, best[1], best[2], 0)
             else: s.log.append(f"no room for {it.ref}")
 
+    def rows(s):
+        """Each schematic frame's loose two-pin parts as one straight row or column beside what they connect to (Glowstick V4,
+        2026-12-09: placement by connectivity alone was sent back as untidy). Call after satellites() and before rest()."""
+        def frame(q):
+            cx, cy = q.x / 1.27, q.y / 1.27
+            for i, f in enumerate(q.sheet.frames):
+                if f["a"][0] <= cx <= f["b"][0] and f["a"][1] <= cy <= f["b"][1]: return (q.sheet.number, i)
+            return (q.sheet.number, -1)
+        groups = {}
+        for it in s.items.values():
+            if it in s.placed or it.ref.startswith(("TP", "FID")): continue
+            groups.setdefault(frame(it.part), []).append(it)
+        for key in sorted(groups, key=lambda k: (-len(groups[k]), k)): s._array(sorted(groups[key], key=lambda i: i.ref))
+
+    def _array(s, items, gap=0.15, rmax=14.0):
+        others = s._netpads(None)
+        pts = [pt for it in items for p in it.pads0 if p["net"] and p["net"] not in s.rails for pt in others.get(p["net"], [])] or [(s.W / 2, s.H / 2)]
+        tx, ty = sum(a for a, _ in pts) / len(pts), sum(b for _, b in pts) / len(pts); best = None
+        n = int(rmax / 0.5)
+        cands = sorted(((round(tx * 2) / 2 + i * 0.5, round(ty * 2) / 2 + j * 0.5) for i in range(-n, n + 1) for j in range(-n, n + 1)), key=lambda c: math.hypot(c[0] - tx, c[1] - ty))
+        for row in (True, False):
+            rot0 = 90 if row else 0                  # row: parts side by side, long axes parallel; column: stacked
+            wid = [(lambda b: (b[2] - b[0]) if row else (b[3] - b[1]))(it.box(0, 0, rot0)) for it in items]
+            offs, a = [], 0.0
+            for w_ in wid: offs.append(a + w_ / 2); a += w_ + gap
+            total = a - gap
+            for x, y in cands:
+                d0 = 0.25 * math.hypot(x - tx, y - ty)
+                if best is not None and d0 > best[0]: break
+                cost, plan = d0, []
+                for it, o in zip(items, offs):
+                    px, py = (x - total / 2 + o, y) if row else (x, y - total / 2 + o); cb = None
+                    for rot in (rot0, rot0 + 180):
+                        if not s._fits(it, px, py, rot): continue
+                        c = sum((1.0 if p["net"] not in s.rails else 0.08) * min(math.hypot(p["x"] - u, p["y"] - v) for u, v in others[p["net"]])
+                                for p in it.pads(px, py, rot) if p["net"] in others)
+                        if cb is None or c < cb[0]: cb = (c, rot)
+                    if cb is None: break
+                    cost += cb[0]; plan.append((it, px, py, cb[1]))
+                else:
+                    if best is None or cost < best[0]: best = (cost, plan)
+        if best is None: s.log.append("no room for the row " + " ".join(i.ref for i in items)); return
+        for it, px, py, rot in best[1]: s._put(it, px, py, rot)
+
     def rest(s):
         todo = [it for it in s.items.values() if it not in s.placed and not it.ref.startswith(("TP", "FID"))]
         def links(it):

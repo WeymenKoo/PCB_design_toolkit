@@ -98,3 +98,9 @@ only): two-sided assembly, LED matrix and its capacitors on top, the other 64 pa
 (`Glowstick_V4_auto_r1.kicad_pcb`), nothing routed: DRC 0 clearance / courtyard / keep-out, 418 unconnected, silkscreen
 not done; check-pcb 0 required failures. Waiting for his answers in `docs/FLOORPLAN_r1.md` (antenna margin, colour
 sensor on the top face, side buttons, cell connector or solder pads, height).
+Placement r2 `[2026-12-09]`, after his review of r1 `[stated]`: "we can make the board slightly longer perhaps for the
+antenna. Color sensor I still want a footprint in, find it. Buttons should be side facing. Tidy the small parts. Make
+sure the mounting holes are concentric with the corner fillet. I plan to use those to hold the enclosure assemblies
+together. Tidy up everything". Done on a copy (`Glowstick_V4_auto_r2.kicad_pcb`): 38 x 48 mm, M2 holes on the 4 mm
+fillet centres, Omron B3U-3000P side buttons, VEML6040 footprint from the Ultra Librarian file he supplied, loose
+passives in rows and columns per block, test points on a 1 mm grid. DRC: only the 418 unconnected. Still unrouted.
