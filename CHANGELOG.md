@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 floorplan r1 (two-sided): project (09), lessons (08). hwkit fix: `check-pcb` no longer
+  crashes on `(at x y unlocked)` (`sexpr.py`).
 - 2026-12-09: Glowstick V4 schematic rev A1 drawn with the drafter: project (09), lessons (08). hwkit fix: text of a
   part turned 180 degrees no longer lands on its body (`draft.py`).
 - 2026-12-09: Glowstick V4 wristband project template: project (09); lessons (08) on pcbnew rewriting the project
