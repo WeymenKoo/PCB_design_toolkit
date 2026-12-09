@@ -80,4 +80,8 @@ Process
 - Bring the people who will live with the hardware (other subteams) in early.
 - `[stated 2026-12-09]` Test points are for development only: "tp is only for dev". They may end up under a battery or
   another part that is fitted later; do not spend board area keeping them reachable in the finished product.
+- `[stated 2026-12-09]` No right-angle track bends: "make sure there is no 90 degree traces". Corners are 45 degree
+  chamfers. A tee (a stub meeting the middle of a bus) and a track leaving a pad or via are junctions, not bends.
+- `[stated 2026-12-09]` A six-pin USB protection part stands with its pin rows facing the connector and the module, so
+  the data lines pass straight through it: "you can rotate it 90 degree CCW to have a more streamlined routing no?"
 

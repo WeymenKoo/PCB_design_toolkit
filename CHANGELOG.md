@@ -2,6 +2,9 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 routing stage 2 (VLED feed, LED data in, USB): project (09), lessons (08), no right-angle
+  bends and flow-through USB protection (02). hwkit: new `route.py` (45 degree grid router, pair offsets);
+  `copper.py` gains `chamfer_corners()`, `sharp()` and a pair-gap clearance for `path()`.
 - 2026-12-09: Glowstick V4 routing stage 1 (LED matrix) and the MCU question: project (09), lessons (08). hwkit
   `copper.py`: `blocker()` names what stops a track; outside-only approach, width fallback, shared-via fallback.
 - 2026-12-09: Glowstick V4 placement r5 and rev A7 (larger cell over the module): project (09); test points are

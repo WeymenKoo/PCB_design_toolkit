@@ -141,3 +141,8 @@ RP2040 $1.09 / $0.86 (51,095); STM32C071K8T6 17 in stock. Offered the bare chip 
 `[stated]`: "honestly its not worth it, just keep what we have for now, and proceed". Routing stage 1 on
 `Glowstick_V4_auto_r6.kicad_pcb`: the LED matrix on the top layer (VLED bus per supply gap and a side trunk, ground
 bus per ground gap with 35 stitching vias, 63 data links). DRC 0 errors, 142 unconnected.
+Routing stage 2 on `Glowstick_V4_auto_r7.kicad_pcb`: VLED feed on the bottom (0.5 mm, 13.3 mm), LED data in, USB as a
+coupled pair 0.234 / 0.15 mm (19.7 mm) and both CC lines; every right-angle bend chamfered (0 bends sharper than
+135 degrees); U201 turned a quarter turn at his suggestion for straight flow-through. DRC 0 errors, 127 unconnected.
+Open: U201 pin 5 (VBUS) is enclosed by the two data lines and cannot leave on the bottom layer (top is the matrix,
+both inner layers ground); three options put to him for the power stage.
