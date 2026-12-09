@@ -122,3 +122,10 @@ in parallel (remove one for 106 mA), Littelfuse 1206L110 PTC at the + pad, AO340
 GND, cell pads 5 mm apart. Record: `docs/BATTERY_SAFETY.md` with a bench list. Not on the board yet: where the cell
 sits (the NTC must touch it) is his to decide. Ultra Librarian 3D models he supplied (VEML3328, LSM6DS3TR-C,
 B3U-3000P) attached; footprints kept after comparing pads.
+Placement r4 and rev A6 `[2026-12-09]`, his words `[stated]`: "cell will sit at the PCB bottom, separated by an
+insulating tape between the bottom components and the battery". The only flat space is between the module can and the
+USB-C leads: a cell zone of 30.5 x 21.6 mm (20 x 30 mm class, about 250 to 350 mAh, not the 400 to 500 mAh first
+planned). Acted on: charge current default 106 mA (second Rset resistor placed, not fitted); charger, its parts and
+the charge LED moved to the USB end, out from under the cell; thermistor in the middle of the zone; pads, fuse and
+reverse FET in a strip beside the cell's lead end; L3 a second ground plane. DRC: only 300 unconnected. Told him a
+stiff insulating sheet is needed, not tape alone. Open: whether the smaller cell is acceptable.

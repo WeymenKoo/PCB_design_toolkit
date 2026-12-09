@@ -170,4 +170,13 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   6V 1.5A"); search a part-number family ("1206L110", "NCP15XH103") and read the attribute string of each row.
 - `[learned 2026-12-09]` `pip install` can be refused in the cloud workspace. The clearance checks were written in
   plain Python (point, segment and rectangle distances) instead of shapely; that was enough.
+- `[learned 2026-12-09]` Where the cell goes is a floorplan input, not a detail: it fixed the cell size (and so the
+  capacity, the runtime and the charge current), pushed the charger and the charge LED out from under it, and decided
+  where the thermistor and the pads sit. Ask for the cell position and size at the requirements stage, with the
+  height of every part the cell will lie on.
+- `[learned 2026-12-09]` A design note that names a capacity ("400 to 500 mAh") is not a check that such a cell fits.
+  Compute the free rectangle between the tall parts before any value that depends on capacity is chosen.
+- `[learned 2026-12-09]` Parts whose function needs them outside a zone (a charge LED that must be seen, a charger that
+  heats) and parts tied to one pin (the charge-current resistor) need fixed positions; the row tidier puts them wherever
+  a straight row fits, which was 10 mm from the charger and under the cell.
 
