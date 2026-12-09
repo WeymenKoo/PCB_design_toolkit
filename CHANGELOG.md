@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 routing stage 1 (LED matrix) and the MCU question: project (09), lessons (08). hwkit
+  `copper.py`: `blocker()` names what stops a track; outside-only approach, width fallback, shared-via fallback.
 - 2026-12-09: Glowstick V4 placement r5 and rev A7 (larger cell over the module): project (09); test points are
   for development only (02).
 - 2026-12-09: Glowstick V4 placement r4 and rev A6 (cell on the bottom of the board): project (09), lessons (08) on

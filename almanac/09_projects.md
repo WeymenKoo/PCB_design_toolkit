@@ -134,3 +134,10 @@ esp32, over the tps, and over the usb", then "go with A" (cell over the module, 
 33.9 mm (503030 class, about 500 mAh), charge current back to 212 mA. The cell now sits about 2 mm above the
 thermistor (needs a 2 mm thermal gap pad), needs a 1 mm foam strip at the USB end, adds about 1 mm of thickness, and
 its foil is 0.9 mm from the antenna strip: range to be measured. DRC: only 300 unconnected. Next stage: routing.
+MCU question `[2026-12-09]`: he asked whether a jellybean MCU would be wiser, and said `[stated]` "I dont really plan
+to use the wireless feature ... this thing just needs to look cool in a club, at a rave, at a party. A preprogrammed
+firmware works". JLCPCB that day: module $3.12 / $2.21 at 100; bare ESP32-C3FH4 $2.19 / $1.50 (10,020 in stock);
+RP2040 $1.09 / $0.86 (51,095); STM32C071K8T6 17 in stock. Offered the bare chip without antenna; his decision
+`[stated]`: "honestly its not worth it, just keep what we have for now, and proceed". Routing stage 1 on
+`Glowstick_V4_auto_r6.kicad_pcb`: the LED matrix on the top layer (VLED bus per supply gap and a side trunk, ground
+bus per ground gap with 35 stitching vias, 63 data links). DRC 0 errors, 142 unconnected.
