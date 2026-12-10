@@ -89,6 +89,15 @@ Process
   consumer boards; keep the corners free for the clips and write down what the enclosure must react (plug, buttons).
 - `[stated 2026-12-09]` Buttons "along same edge, centered, but far enough apart for a compliant enclosure to be
   designed to press them" (16 mm apart was used on the Glowstick).
+- `[stated 2026-12-09]` The board edge is designed with the enclosure, not after it: "I dont think the board edge is
+  thought through, think about the enclosure too ... maybe we can have notches". For a snap-fit product give the edge
+  locating notches, recessed buttons and hook lands, and say what each is for.
+- `[stated 2026-12-09]` A USB connector overhangs the board edge so the enclosure wall can hug its shell ("wouldnt it be
+  better if we have the USB have over hang"), not a board tongue into the wall.
+- `[stated 2026-12-09]` Look for his wearables: uniform white diffusing body, "friendly rounded look, like the pixmob,
+  or baymax", curved top, ribbon straps that never cover a port. FDM PLA for prototypes, resin for production.
+- `[stated 2026-12-09]` Question the part count before placing it: "do we need that many LEDs ... find the optimal LED
+  spacing and minimum LEDs". Answer with a model and stated assumptions, then a way to measure it.
 - `[stated 2026-12-09]` One KiCad project per board: "remove duplicate files, whys there two kicad pro". Do not leave
   numbered board copies each with its own `.kicad_pro` / `.kicad_dru` in the project folder; with the project in git,
   work on the project's own board and let git hold the history. Scratch folders are removed, not left for him.
