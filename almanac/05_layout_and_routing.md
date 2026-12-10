@@ -56,6 +56,12 @@
   Battery connections are the exception (slack for the cell leads). Glowstick V4: rule at 0.5 mm in `.kicad_dru`.
 - `[stated 2026-12-10]` Test points are "the least of our worry": move them freely to make room for parts and tracks.
 
+- `[stated 2026-12-10]` **Big rule: every trace is drawn as one continuous chain.** Track ends meet exactly at shared points
+  (another track end, a via centre, a pad centre); a branch starts at a vertex of the track it joins; nothing is joined
+  only because copper overlaps. No joint sharper than 90 degrees. Reason: "it makes debugging and editing pcb
+  difficult, I cant just U and select the whole trace". Check after every scripted edit
+  (Glow_Stick `hardware/V4/tools/continuity_check.py`; to be moved into `hwkit check-pcb`).
+
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
 | metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |
