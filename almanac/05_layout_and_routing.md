@@ -28,6 +28,18 @@
 - `[stated 2026-12-10]` +3V3 as a pour on the bottom, done last, is his preferred idea; model the fill before relying on it
   (on Glowstick V4 the signal tracks cut it into about 70 pieces, so it was routed as tracks).
 
+- `[stated 2026-12-10]` **Pad entry**: a track ends on the pad's origin (centre), or enters at the pad's corner, so that no
+  small acute wedge is left between track and pad edge ("Pad centered entry, or enter the pad at its corner to avoid
+  those little acute angle"; "Alot of traces arent connected to pad origin").
+- `[stated 2026-12-10]` **Parallel tracks about equally spaced** ("Make sure all traces are about equally spaced").
+- `[stated 2026-12-10]` **Ground on a signal layer by pour, not by stubs**: ground vias at valid, grid-aligned positions,
+  transfer vias beside signal layer changes, and a ground pour on that layer joins vias and pads ("use a bottom layer
+  ground pour to connect all the vias to the pads"). Place the vias after the signal routing is clean.
+- `[measured 2026-12-10, his touch-up of Glowstick V4]` He kept the router's topology and redrew the geometry: battery
+  tracks widened to 0.8 mm as single diagonals, two rows of four ground vias at the battery ground pad, his own ground
+  vias tight against the pad they serve. His hand edits sat on a 0.1 or 0.2 mm grid; he then asked for a sweep onto
+  the grid (0.25 mm used, his earlier instruction; which grid he prefers for tracks is still an open question).
+
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
 | metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |
