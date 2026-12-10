@@ -51,3 +51,7 @@ rejected is pins joined to their nets **only** through labels, with no wiring. B
   electronic limiting.
 - **Hardware without risk mitigation, FMEA, a system test plan, or validation**, and custom hardware that other
   subteams were not brought along on.
+- `[rejected 2026-12-10]` **A ground via on a stub for every pad on a signal layer** (Glowstick V4 bottom): "they look
+  messy". He liked the same idea on the LED side, where the vias repeat in one pattern. Use a pour and few, aligned
+  vias instead (see 05).
+- `[rejected 2026-12-10]` **Tracks that end inside a pad but off its origin**, as a grid router leaves them.

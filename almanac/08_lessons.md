@@ -274,3 +274,11 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   a half grid, not the two side cells; use the real class clearances (0.15 mm signal to signal) or 0.5 mm pitch LGA pads
   cannot be escaped; a track may end on any grid point inside a pad only if the whole track end stays inside the pad or
   keeps full clearance; move failed nets to the front and repeat.
+- `[learned 2026-12-10]` Sweeping a hand-routed board onto a grid: route each net again along the owner's own path (high
+  cost away from it, vias cheap only where he had one) instead of snapping vertices, which breaks the 45 degree
+  segments. Commit his hand-routed board first. A 0.25 mm grid holds 0.2 mm tracks at 0.5 mm pitch only, so bundles
+  drawn at 0.4 mm pitch widen.
+- `[learned 2026-12-10]` Router rules that remove hand clean-up: start and end on pad centres, no diagonal step across a
+  pad edge, square turns only inside the pad's own copper, branches leave a straight track at a right angle.
+- `[learned 2026-12-10]` Before writing to a board the owner is editing, compare its checksum and look for KiCad's lock
+  files; if he reports edits but the file is unchanged, say so before comparing anything.
