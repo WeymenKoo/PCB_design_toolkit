@@ -237,4 +237,12 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   and placing with KiCad's names moved 21 parts and put 4 on the wrong side.
 - `[learned 2026-12-09]` Before writing his board, check for KiCad lock files and compare it with the last delivered
   copy: he opens it in KiCad 10, which resaves it in the new format.
+- `[learned 2026-12-09]` A footprint placed by script must carry its symbol's ID path (sheet UUIDs + symbol UUID, from
+  the KiCad netlist), plus sheet name and sheet file. Without it, Update PCB from Schematic deletes every footprint and
+  drops new ones in a pile: he asked "i dont want the components to all just be jumbled up again". `sync_check.py`
+  now reports a missing link as a difference. Check it before calling a board in sync.
+- `[learned 2026-12-09]` `pcbnew.SaveBoard` also rewrites the project's `.kicad_pro`: never deliver the `.kicad_pro` from a
+  script run; his copy is the authoritative one.
+- `[learned 2026-12-09]` In a device shell, `grep -c` that counts 0 exits 1 and stops an `&&` chain silently; plain grep
+  does not read `\t`. Verify file edits with a separate command.
 

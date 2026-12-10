@@ -3,7 +3,9 @@
 
 Check:  python3 tools/sync_check.py check <schematic.net> <board.kicad_pcb>
 Fix:    python3 tools/sync_check.py fix   <schematic.net> <board.kicad_pcb> <out.kicad_pcb>
-        (KiCad 9/10 format only: pads carry (net "name"). Renames every pad and zone net to the schematic's name, gives
+        (KiCad 9/10 format only: pads carry (net "name"). Links every footprint to its schematic symbol (path, sheet name,
+         sheet file: without the link Update PCB from Schematic deletes the footprint and drops a new one in a pile),
+         renames every pad and zone net to the schematic's name, gives
          unused pins their unconnected-(...) net, and writes each pad's pin function and type, as Update PCB from
          Schematic would. Refuses if the wiring itself differs: that needs a decision, not a rename.)
 Make the netlist with:  kicad-cli sch export netlist --format kicadsexpr -o schematic.net Glowstick_V4.kicad_sch
@@ -30,7 +32,9 @@ def schematic(path):
     for c in kids(kid(root, "components"), "comp"):
         ref = kid(c, "ref")[1]; props = {p[1][1]: p[2][1] for p in kids(c, "property") if len(p) > 2}
         flags = {f[0] for f in c if isinstance(f, list)}
-        comps[ref] = dict(value=kid(c, "value")[1], fp=(kid(c, "footprint") or [None, ""])[1], dnp="dnp" in flags or "DNP" in props)
+        sp = kid(c, "sheetpath")
+        comps[ref] = dict(value=kid(c, "value")[1], fp=(kid(c, "footprint") or [None, ""])[1], dnp="dnp" in flags or "DNP" in props,
+                          path=kid(sp, "tstamps")[1] + kid(c, "tstamps")[1], sheetname=kid(sp, "names")[1], sheetfile=props.get("Sheetfile", ""))
     for n in kids(kid(root, "nets"), "net"):
         name = kid(n, "name")[1]
         for nd in kids(n, "node"):
@@ -47,7 +51,7 @@ def board(path):
         txt = {t[1]: t[2] for t in kids(f, "fp_text") if len(t) > 2}
         ref = props.get("Reference") or txt.get("reference", "?")
         at = kid(f, "at"); attr = kid(f, "attr") or []
-        comps[ref] = dict(value=props.get("Value") or txt.get("value", ""), fp=f[1], dnp="dnp" in attr, side=(kid(f, "layer") or [0, "?"])[1],
+        comps[ref] = dict(value=props.get("Value") or txt.get("value", ""), fp=f[1], dnp="dnp" in attr, side=(kid(f, "layer") or [0, "?"])[1], path=(kid(f, "path") or [0, ""])[1],
                           at=(float(at[1]), float(at[2]), float(at[3]) if len(at) > 3 else 0.0))
         for p in kids(f, "pad"):
             if p[1] == "": continue
@@ -63,6 +67,8 @@ def compare(net, pcb):
     for r in sorted(set(sc) & set(bc)):
         for k in ("value", "fp", "dnp"):
             if (sc[r][k][:24] if k == "value" else sc[r][k]) != (bc[r][k][:24] if k == "value" else bc[r][k]): P.append(f"{r}: {k} schematic {sc[r][k]!r}, board {bc[r][k]!r}")
+    for r in sorted(set(sc) & set(bc)):                                  # the link Update PCB from Schematic matches on; without it KiCad deletes and re-adds the footprint
+        if sc[r]["path"] != bc[r]["path"]: P.append(f"{r}: not linked to its symbol (board path {bc[r]['path'] or 'none'!r}, schematic {sc[r]['path']!r})")
     wiring = []                                                          # same pins together, whatever the names
     sg, bg = collections.defaultdict(set), collections.defaultdict(set)
     for k, n in sn.items():
@@ -77,7 +83,9 @@ def compare(net, pcb):
 
 def fix(net, pcb, out):
     sc, bc, st, P, wiring, names = compare(net, pcb)
+    P = [x for x in P if "not linked to its symbol" not in x]           # missing links are fixed here
     if P or wiring: sys.exit("parts or wiring differ: fix those first\n" + "\n".join(map(str, P + wiring)))
+    sc_ = schematic(net)[0]
     _, sn, pins = schematic(net); text = open(pcb).read()
     if re.search(r'\(net \d+ "', text): sys.exit("KiCad 7/8 board (numbered nets): use Update PCB from Schematic in KiCad, or rerun tools/place_board.py")
     lines = text.split("\n"); out_lines = []; ref = None; pad = None; seen = dict(net=False, fn=False, ty=False); zone = False; zone_old = None
@@ -92,6 +100,9 @@ def fix(net, pcb, out):
     for ln in lines:
         m = re.match(r'^\t\t\(property "Reference" "([^"]*)"', ln)
         if m: ref = m.group(1)
+        if re.match(r'^\t\t\((path|sheetname|sheetfile) ', ln) and ref in sc_: continue    # rewritten just before (attr
+        if re.match(r'^\t\t\(attr ', ln) and ref in sc_:
+            c = sc_[ref]; out_lines += [f'\t\t(path {q(c["path"])})', f'\t\t(sheetname {q(c["sheetname"])})', f'\t\t(sheetfile {q(c["sheetfile"])})']
         if re.match(r'^\t\(footprint ', ln): ref = None
         m = re.match(r'^\t\t\(pad "([^"]*)"', ln)
         if m: pad = m.group(1) if m.group(1) else None; seen = dict(net=False, fn=False, ty=False)
