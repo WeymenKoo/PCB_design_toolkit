@@ -10,6 +10,13 @@
 - `[stated]` Mixed-signal references he chose: ThunderScope, LibreVNA. One GND net, solid ground next to every
   signal layer, power islands, ~85 % ground stitching, net classes by name pattern.
 
+- `[stated 2026-12-10]` **Curved traces are welcome on a show side** (Glowstick V4 top, seen through a diffuser): "make it
+  look nice, or even use curved traces. Remember, no acute angle, no sharp points". Every joint tangent or at most
+  45 degrees; a 90 degree tee is allowed. One repeated pattern (same S-bend, same radii) reads as designed.
+- `[stated 2026-12-10]` On Glowstick V4 he asked for the LED chain, the LED power and USB to be routed for him after
+  doing part of the routing himself. The request is per board and per net group (see 03_dislikes: no script routing
+  unless asked).
+
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
 | metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |

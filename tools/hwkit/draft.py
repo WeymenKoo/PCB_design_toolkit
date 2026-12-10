@@ -390,6 +390,7 @@ class Sheet:
                         s.unrouted += [(net, repr(p)) for p in todo]; break
                     todo.remove(done)
         s._label_inner()
+        if getattr(s.d, "label_all", False): s._label_all()
         occ = s._occ(); pc = defaultdict(set)
         for p in s._all_pins(): pc[p.c].add(id(p.part))
         for w in s.powers: pc[w["c"]].add(id(w))
@@ -444,6 +445,75 @@ class Sheet:
                 if best is None and len(ns) == 2 and out in ((1, 0), (-1, 0), (0, 1), (0, -1)): best = (c, out)
             if best: s.labels.append(dict(net=net, c=best[0], out=best[1]))
             else: s.unrouted.append((net, "no free place for its label"))
+
+    def _label_all(s):
+        """Name every net: one label on a straight run of the net's own wire, for each net that has no label, port or power
+        port anywhere in the design (so KiCad would call it Net-(...)). The wire stays: nothing is joined by name alone.
+        A spot is taken only if the label clears every other item on the sheet (the look gate's own boxes)."""
+        from . import look
+        named = {l["net"] for sh in s.d.sheets for l in sh.labels + sh.ports} | set(s.d.rails) | {w["net"] for sh in s.d.sheets for w in sh.powers if not w.get("lib")}   # a PWR_FLAG names nothing
+        pins_at = defaultdict(int)
+        for p in s._all_pins(): pins_at[p.c] += 1
+        deg = defaultdict(int)
+        for n, es in s.edges.items():
+            for e in es:
+                for c in e: deg[c] += 1
+        T, B, S = look.items(s)
+        T = [t[:3] for t in T]
+        def clear(box, m=1.0):
+            box = (box[0] - 0.7 * m, box[1] - 0.5 * m, box[2] + 0.7 * m, box[3] + 0.3 * m)      # stroke-font widths are estimates: prefer a margin
+            if any(look._ov(box, b) for _, _, b in T): return False
+            if any(look._ov(box, b) for _, b in B): return False
+            if any(look._seg_hits(box, seg) for _, seg in S): return False
+            W, H = PAPER[s.paper]; x0, y0, x1, y1 = box
+            return 10 < x0 and 10 < y0 and x1 < W - 10 and y1 < H - 10 and not (x1 > W - 120 and y1 > H - 44)
+        bodies = [b for _, b in B]
+        occ = s._occ(); pinc = {p.c for p in s._all_pins()}
+        touching = defaultdict(set)                                       # nets whose pins meet with no wire at all
+        for p in s._all_pins():
+            if p.net not in (None, NC) and p.net not in named and not s.edges.get(p.net): touching[p.net].add(p.c)
+        for net, cs in sorted(touching.items()):
+            if len(cs) != 1: continue
+            c0 = next(iter(cs)); w = look._w(net); done = False
+            for n in range(int(w / CELL) + 2, int(w / CELL) + 8):         # stub long enough to carry the whole name, label at its end
+                for d in ((1, 0), (-1, 0), (0, -1), (0, 1)):
+                    cells = [(c0[0] + d[0] * k, c0[1] + d[1] * k) for k in range(1, n + 1)]
+                    if any(c in occ or c in pinc for c in cells): continue
+                    a_mm = (c0[0] * CELL, c0[1] * CELL); b_mm = (cells[-1][0] * CELL, cells[-1][1] * CELL)
+                    if any(look._seg_hits(bx, (a_mm, b_mm), tol=0.3) for bx in bodies): continue
+                    X, Y = b_mm
+                    if d[1] == 0: xa, xb = sorted((X, X - d[0] * w)); box = (xa, Y - 1.75, xb, Y - 0.3)
+                    else: ya, yb = sorted((Y, Y - d[1] * w)); box = (X - 1.75, ya, X - 0.3, yb)
+                    if not clear(box, 1.0 if n < int(w / CELL) + 6 else 0.0): continue
+                    for u, v in zip([c0] + cells, cells): s.edges[net].add(frozenset((u, v)))
+                    s.labels.append(dict(net=net, c=cells[-1], out=d)); T.append(("label", net, box)); S.append((net, (a_mm, b_mm))); done = True; break
+                if done: break
+            if not done: s.unrouted.append((net, "no clear spot for its name label"))
+        for net in sorted(s.edges):
+            if net in named or net in (None, NC) or not s.edges[net] or net in touching: continue
+            w = look._w(net); cands = []
+            for a, b in s._segments(net):
+                (x0, y0), (x1, y1) = a, b
+                if y0 == y1:
+                    for x in range(min(x0, x1), max(x0, x1) + 1):
+                        c = (x, y0)
+                        if pins_at[c] or deg[c] > 2: continue
+                        for out in ((-1, 0), (1, 0)):
+                            run = (max(x0, x1) - x) if out == (-1, 0) else (x - min(x0, x1))
+                            X, Y = x * CELL, y0 * CELL; xa, xb = sorted((X, X - out[0] * w))
+                            cands.append((-min(run * CELL, w) / w, abs(x - (x0 + x1) / 2), c, out, (xa, Y - 1.75, xb, Y - 0.3)))
+                else:
+                    for y in range(min(y0, y1), max(y0, y1) + 1):
+                        c = (x0, y)
+                        if pins_at[c] or deg[c] > 2: continue
+                        for out in ((0, -1), (0, 1)):
+                            run = (max(y0, y1) - y) if out == (0, -1) else (y - min(y0, y1))
+                            X, Y = x0 * CELL, y * CELL; ya, yb = sorted((Y, Y - out[1] * w))
+                            cands.append((-min(run * CELL, w) / w + 0.5, abs(y - (y0 + y1) / 2), c, out, (X - 1.75, ya, X - 0.3, yb)))
+            cands.sort(key=lambda k: (k[0], k[1]))
+            hit = next((k for k in cands if clear(k[4])), None) or next((k for k in cands if clear(k[4], 0.0)), None)
+            if hit: s.labels.append(dict(net=net, c=hit[2], out=hit[3])); T.append(("label", net, hit[4]))
+            else: s.unrouted.append((net, "no clear spot for its name label"))
 
     # ----------------------------------------------------------------- writing
     def _segments(s, net):

@@ -76,6 +76,11 @@ Limits set from these: label-only ≤ 30 %, decoupling median ≤ 60 mm. In KiCa
 - Values often carry units (`100nF`). Sheet names have no number prefix.
 These are per-project choices (`hwkit.toml [schematic]`), not errors.
 
+- `[stated 2026-12-10]` **A name on every net** ("label every net in the schematic, makes assigning zones easier"): no net
+  may be left for KiCad to call `Net-(R1-Pad2)`. The label sits on the net's own wire; pins are still joined by wires
+  (label-only joining stays in 03_dislikes). hwkit: `Design.label_all = True` (drafter step `_label_all`), which also
+  draws a short stub for two pins that touch with no wire. Gate: 0 `Net-(` names in KiCad's exported netlist.
+
 ## Readability rules learned while drafting `[learned 2026-12-03]`
 
 - Series parts horizontal, shunt parts vertical, feedback returns left, supplies up, ground down.
