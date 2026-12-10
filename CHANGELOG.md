@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-10: SoloMob V5 rev B: rectangle V-cut outline with corner holes, milled connector edge, basic 1 mm designators (05).
 - 2026-12-10: SoloMob V5 (simplified Glowstick): via size and tenting, zone clearance, ground vias first, floor-plan by current, mic next to the MCU (05).
 - 2026-12-09: sync_check.py checks the footprint-to-symbol link (path); three lessons (08).
 - 2026-12-09: Glowstick V4 schematic-board sync: three lessons (08); new `tools/hwkit/sync_check.py`.

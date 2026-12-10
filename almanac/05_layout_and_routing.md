@@ -64,6 +64,12 @@
   ("we have space now ... use them generously"). Project choice on SoloMob V5: layer 2 free for signals, layer 3 solid ground.
 - `[stated 2026-12-10]` Put a digital microphone next to the MCU pins it uses, on a side without a button.
 
+- `[stated 2026-12-10]` **Manufacturable outline: a plain rectangle for V-cut panels**, no notches or fillets ("mass produced
+  consumer parts are just rectangle Vcut"). Fixtures are corner holes (3.4 mm, for nylon screws or printed pegs), not edge
+  features; the enclosure adapts with ribs. A connector that must stand proud of the edge gets that one edge milled
+  (SoloMob V5: USB-C 1.3 mm proud). Board size is set by the cell, not by the enclosure.
+- `[stated 2026-12-10]` Silkscreen, when asked for "the most basic": plain 1 mm designators only.
+
 - `[stated 2026-12-10]` **Big rule: every trace is drawn as one continuous chain.** Track ends meet exactly at shared points
   (another track end, a via centre, a pad centre); a branch starts at a vertex of the track it joins; nothing is joined
   only because copper overlaps. No joint sharper than 90 degrees. Reason: "it makes debugging and editing pcb
