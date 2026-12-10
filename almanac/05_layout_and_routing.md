@@ -28,9 +28,14 @@
 - `[stated 2026-12-10]` +3V3 as a pour on the bottom, done last, is his preferred idea; model the fill before relying on it
   (on Glowstick V4 the signal tracks cut it into about 70 pieces, so it was routed as tracks).
 
-- `[stated 2026-12-10]` **Pad entry**: a track ends on the pad's origin (centre), or enters at the pad's corner, so that no
-  small acute wedge is left between track and pad edge ("Pad centered entry, or enter the pad at its corner to avoid
-  those little acute angle"; "Alot of traces arent connected to pad origin").
+- `[stated 2026-12-10]` **Pad entry (overrides the grid)**: the only valid entries are square to a pad edge and on the pad's
+  centre line, or at 45 degrees through one of its corners. A via or a test point is met on its centre. No bend, stub
+  or kink inside a pad. The run into the pad may be off the grid. Reasons he gave: clean teardrops, and "mechanical
+  dfma. Any acute or sharp corner is a place for thermal stress from currrent, and delaminations".
+- `[stated 2026-12-10]` **Straight beats grid**: "avoid little kins like that, if a trace can be straight, striaghtened it".
+  Two pads on one line get one straight track, centre to centre; place a part so its pad lines up with the pin it serves.
+- `[stated 2026-12-10]` **Courtyards must not overlap** ("violates courtyard overlay"): check every part move
+  (Glow_Stick `hardware/V4/tools/courtyard_check.py`; to be moved into `hwkit check-pcb`).
 - `[stated 2026-12-10]` **Parallel tracks about equally spaced** ("Make sure all traces are about equally spaced").
 - `[stated 2026-12-10]` **Ground on a signal layer by pour, not by stubs**: ground vias at valid, grid-aligned positions,
   transfer vias beside signal layer changes, and a ground pour on that layer joins vias and pads ("use a bottom layer

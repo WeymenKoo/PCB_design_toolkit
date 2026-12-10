@@ -282,3 +282,10 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   pad edge, square turns only inside the pad's own copper, branches leave a straight track at a right angle.
 - `[learned 2026-12-10]` Before writing to a board the owner is editing, compare its checksum and look for KiCad's lock
   files; if he reports edits but the file is unchanged, say so before comparing anything.
+- `[learned 2026-12-10]` I moved two pull-ups beside a module without checking courtyards and put them inside the module's
+  courtyard. A clearance check is not a courtyard check: run both after every part move.
+- `[learned 2026-12-10]` Two 0402 parts cannot sit on adjacent pins of a 0.8 mm pitch module without their courtyards
+  overlapping (0.94 mm each): one of the two tracks then needs an offset. Decide which before routing.
+- `[learned 2026-12-10]` Pad-entry repair after grid routing: move the first run onto the pad's centre line and slide its
+  far vertex along the next segment, so no bend is added; refuse the move when a clearance would break. Short
+  pad-to-pad links between pads that are not in line cannot be repaired this way: align the parts instead.
