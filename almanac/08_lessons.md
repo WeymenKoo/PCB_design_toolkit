@@ -258,3 +258,19 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   check the fab floor (JLCPCB multilayer 0.09 mm) and keep the neck short.
 - `[learned 2026-12-10]` KiCad 10 boards cannot be opened by pcbnew 7: tracks were added as text and checked with a
   geometry script (Glow_Stick `tools/copper_check.py`). That is not a DRC; say so and ask for KiCad's DRC.
+- `[learned 2026-12-10]` ESP32-C3 pin rules that decide a pin map: deep-sleep wake only on GPIO0 to 5; ADC1 on GPIO0 to 4;
+  GPIO2 must read 1 at reset for flash boot, GPIO8 matters only with GPIO9 = 0; I2C and I2S go to any pin through the
+  GPIO matrix. Put SCL, not SDA, on a strapping pin: a hung slave can hold SDA low through a reset.
+- `[learned 2026-12-10]` Before promising that a pin swap will shorten routing, run a trial router on both maps. On
+  Glowstick V4 the swap cut signal track on layer 2 only from about 140 mm to about 106 mm, because the one strapping pin
+  on the module's right column still forces two hops.
+- `[learned 2026-12-10]` A pull-up boxed in by its own bus cannot be given +3V3 later: place pull-ups where both the bus
+  and the supply reach them (beside the MCU pins), and ground a regulator corner before its power tracks close it off.
+- `[learned 2026-12-10]` USB-C CC resistors placed 0.8 mm above the connector's pad row trap the two VBUS pads between
+  ground pads and CC tracks; leave 2 mm.
+- `[learned 2026-12-10]` Test points placed before routing got in the way three times. Route first, then put each test
+  point on its net's copper.
+- `[learned 2026-12-10]` Grid router notes (Glow_Stick `hardware/V4/tools/grid_router`): test the middle of every step on
+  a half grid, not the two side cells; use the real class clearances (0.15 mm signal to signal) or 0.5 mm pitch LGA pads
+  cannot be escaped; a track may end on any grid point inside a pad only if the whole track end stays inside the pad or
+  keeps full clearance; move failed nets to the front and repeat.
