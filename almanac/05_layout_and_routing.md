@@ -56,6 +56,14 @@
   Battery connections are the exception (slack for the cell leads). Glowstick V4: rule at 0.5 mm in `.kicad_dru`.
 - `[stated 2026-12-10]` Test points are "the least of our worry": move them freely to make room for parts and tracks.
 
+- `[stated 2026-12-10]` **Vias 0.3 mm drill / 0.6 mm pad, tented.** Zones keep 0.3 mm from other nets' tracks, vias and
+  pads; copper keeps 0.5 mm from the board edge. Sized for 1 A per via.
+- `[stated 2026-12-10]` **Order after placement: ground vias first**, for the top-side parts (LEDs) and the bottom parts,
+  before any routing. Glowstick/SoloMob V5: radial LED pattern, every LED's ground via pointing the same way in its own frame.
+- `[stated 2026-12-10]` Floor-plan by current: power distribution first, with room to spare when the part count allows
+  ("we have space now ... use them generously"). Project choice on SoloMob V5: layer 2 free for signals, layer 3 solid ground.
+- `[stated 2026-12-10]` Put a digital microphone next to the MCU pins it uses, on a side without a button.
+
 - `[stated 2026-12-10]` **Big rule: every trace is drawn as one continuous chain.** Track ends meet exactly at shared points
   (another track end, a via centre, a pad centre); a branch starts at a vertex of the track it joins; nothing is joined
   only because copper overlaps. No joint sharper than 90 degrees. Reason: "it makes debugging and editing pcb

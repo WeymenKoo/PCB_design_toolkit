@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-10: SoloMob V5 (simplified Glowstick): via size and tenting, zone clearance, ground vias first, floor-plan by current, mic next to the MCU (05).
 - 2026-12-09: sync_check.py checks the footprint-to-symbol link (path); three lessons (08).
 - 2026-12-09: Glowstick V4 schematic-board sync: three lessons (08); new `tools/hwkit/sync_check.py`.
 - 2026-12-09: Glowstick V4 rev A9 (36 LEDs on rings, white board, budget): preferences (02), lessons (08), project (09).
