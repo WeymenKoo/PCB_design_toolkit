@@ -28,6 +28,15 @@ Each entry: what was produced, what he said, what he wants instead. Permanent un
 - `[rejected 2026-12-03]` **Drifting into "build an AI PCB startup"** when he wanted a tool catered to him.
 - `[rejected 2026-12-02]` **Firmware that impersonates vendor devices** (PEAK). Open protocols only.
 
+## Rejected outputs
+- `[rejected 2026-12-09]` Script-drawn routing on the Glowstick V4 (LED matrix buses, USB pair, supply feed, even the
+  decoupling stubs and ground vias): "i dont like the routing, remove them all, and the vias". Asked why, he chose
+  "I will route it by hand". Do not draw tracks or vias on his boards, including local decoupling layout, unless he
+  asks for it on that board. Stop at placement.
+- `[rejected 2026-12-09]` An LED matrix packed in the middle with wide margins, buttons off-centre on their edge, and
+  mounting holes well inside the corners. He wants a visible array spread evenly over the face, user controls placed
+  symmetrically, and asks whether a fastener is needed at all before it is drawn.
+
 ## Things he tolerates but does not like
 - `[stated 2026-11-27]` A label-per-pin schematic was accepted for pilot 1 to move fast, then rejected as a
   toolkit output. Do not take an earlier acceptance as approval of the style.

@@ -149,3 +149,6 @@ both inner layers ground); three options put to him for the power stage.
 Clean-up at his request: one project (`Glowstick_V4.kicad_pcb` is the routed board, template in `tools/`), bodies for
 fuse, USB-C and LEDs (two stand-ins), 13 designators plus PWR / MODE / BAT+ / BAT- on the bottom silkscreen; merged to
 `WeymenKoo/Glow_Stick` main (PR 1). He closed the task there "until i come back refining this".
+Rev A8 (same day): he rejected the routing; all tracks and vias removed, he routes by hand. LED matrix spread to
+4.5 x 5.2 mm pitch (x 3.25 to 34.75, y 6.8 to 43.2), buttons at y 16 / 32 on one edge, mounting holes removed for a
+snap-fit enclosure (not designed yet). DRC 0 errors, 424 unconnected. Merged as Glow_Stick PR 2.
