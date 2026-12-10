@@ -155,3 +155,6 @@ snap-fit enclosure (not designed yet). DRC 0 errors, 424 unconnected. Merged as 
 Snap-fit edge (same day): USB-C overhang 1.3 mm, two button notches, two locating notches, hook lands; rows 4.9 mm,
 matrix centred. LED count study (first-order optical model): 6 x 6 = 36 LEDs recommended against 64, not applied,
 awaiting his choice. Enclosure concepts written (two-shell pebble with under-body ribbon). Glow_Stick PR 3.
+Rev A9 (same day): 36 x WS2812B-2020-V6 on four rings (17, 12, 6, 1), six LED capacitors on the bottom, no fiducials,
+12 mm corners, white board. Budget CAD 250 for six units: two-sided JLCPCB assembly does not fit; bottom-only assembly
+with hand-soldered LEDs might. Waiting for his routing, then panel and a real quote. Glow_Stick PR 4.

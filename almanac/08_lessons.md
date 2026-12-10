@@ -221,4 +221,12 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   first-order model), so decide the shell shape before the LED count; 64 LEDs were placed twice before this was asked.
 - `[learned 2026-12-09]` He steers by reacting to pictures. Send the outline or face picture with a short list of
   consequences and one or two questions, rather than a long plan.
+- `[learned 2026-12-09]` JLCPCB two-sided assembly forces the Standard service: about USD 112 of fixed fees (setup
+  51.12, stencil 16.42, a loading fee per part type) before any board or part. Say this when a design first puts parts
+  on both faces, not at ordering time.
+- `[learned 2026-12-09]` Addressable LED choice against a direct cell rail: check the minimum supply and the idle
+  current first (5050 WS2812B 3.7 V and 0.6 mA; 2020-V6 3.3 V). Two copies of the 2020-V6 sheet disagree on idle
+  current (under 0.6 mA, and no more than 1 uA): quote the copy, and ask for a bench measurement.
+- `[learned 2026-12-09]` A ring or radial LED layout needs a coordinate table for the firmware; deliver it with the
+  placement (`led_map.csv`) and say the show code must change.
 
