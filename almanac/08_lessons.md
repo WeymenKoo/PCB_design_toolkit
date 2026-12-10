@@ -229,4 +229,12 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   current (under 0.6 mA, and no more than 1 uA): quote the copy, and ask for a bench measurement.
 - `[learned 2026-12-09]` A ring or radial LED layout needs a coordinate table for the firmware; deliver it with the
   placement (`led_map.csv`) and say the show code must change.
+- `[learned 2026-12-09]` A board written by script must take its net names from KiCad's own netlist of the schematic
+  (`kicad-cli sch export netlist`), not from the design's intended names. The wiring matched, yet 67 of 72 names differed
+  (`/2 Power/USB_D_P`, `Net-(Q201-G)`) and 19 unused pins had no net, so Update PCB from Schematic would have rewritten
+  the board. Check with `tools/hwkit/sync_check.py`, which also reads KiCad 10 boards that pcbnew 7 cannot load.
+- `[learned 2026-12-09]` Rename nets only when writing the board: the placer's cost functions use the local net names,
+  and placing with KiCad's names moved 21 parts and put 4 on the wrong side.
+- `[learned 2026-12-09]` Before writing his board, check for KiCad lock files and compare it with the last delivered
+  copy: he opens it in KiCad 10, which resaves it in the new format.
 
