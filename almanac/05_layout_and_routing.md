@@ -47,6 +47,15 @@
 - `[stated 2026-12-10]` **His routing grid is 0.25 mm**, for tracks and vias. Off-grid points in his own edits are a side
   effect of straightening lines in KiCad, not a second grid: snap them back, do not copy them.
 
+- `[stated 2026-12-10]` **Ground vias carry current, so each ground pad and each capacitor gets its own via**; a pad that
+  returns the whole supply current (battery ground) gets several. Place a first set, then redo them once the tracks are
+  locked in. (This refines the pour rule above: the pour joins pad and via, the via count follows the current.)
+- `[stated 2026-12-10]` **Plane pull-back on a low-voltage board: 0.3 mm is enough** (layer-2 ground zone clearance to the
+  tracks routed in that layer on Glowstick V4; the template default was 0.5 mm).
+- `[stated 2026-12-10]` **The board edge may locate the board in its enclosure: keep tracks 0.5 to 1 mm away from it.**
+  Battery connections are the exception (slack for the cell leads). Glowstick V4: rule at 0.5 mm in `.kicad_dru`.
+- `[stated 2026-12-10]` Test points are "the least of our worry": move them freely to make room for parts and tracks.
+
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
 | metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |

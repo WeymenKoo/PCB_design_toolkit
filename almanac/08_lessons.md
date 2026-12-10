@@ -289,3 +289,8 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-10]` Pad-entry repair after grid routing: move the first run onto the pad's centre line and slide its
   far vertex along the next segment, so no bend is added; refuse the move when a clearance would break. Short
   pad-to-pad links between pads that are not in line cannot be repaired this way: align the parts instead.
+- `[learned 2026-12-10]` I offered "move R301 and C303 down" as a way to align two pull-ups and it could not have worked:
+  the limit was the two pull-ups' own courtyards against a 0.8 mm pin pitch. Check an option with the courtyard tool
+  before offering it. What worked: stagger the two parts along the tracks, each on its own pin's line.
+- `[learned 2026-12-10]` Model the board outline exactly. Mine had the button notches 0.3 mm too deep, which reported
+  tracks 0.4 mm from the edge that were really 0.7 mm away.
