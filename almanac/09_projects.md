@@ -152,3 +152,6 @@ fuse, USB-C and LEDs (two stand-ins), 13 designators plus PWR / MODE / BAT+ / BA
 Rev A8 (same day): he rejected the routing; all tracks and vias removed, he routes by hand. LED matrix spread to
 4.5 x 5.2 mm pitch (x 3.25 to 34.75, y 6.8 to 43.2), buttons at y 16 / 32 on one edge, mounting holes removed for a
 snap-fit enclosure (not designed yet). DRC 0 errors, 424 unconnected. Merged as Glow_Stick PR 2.
+Snap-fit edge (same day): USB-C overhang 1.3 mm, two button notches, two locating notches, hook lands; rows 4.9 mm,
+matrix centred. LED count study (first-order optical model): 6 x 6 = 36 LEDs recommended against 64, not applied,
+awaiting his choice. Enclosure concepts written (two-shell pebble with under-body ribbon). Glow_Stick PR 3.

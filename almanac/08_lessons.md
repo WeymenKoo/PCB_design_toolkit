@@ -214,4 +214,11 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   end of placement, in one question, whether any routing is wanted.
 - `[learned 2026-12-09]` Show the top-face picture and ask about the look (spread, symmetry, fasteners) at the
   floorplan stage; these were only raised after the board had been routed.
+- `[learned 2026-12-09]` Check a connector's board-edge dimension on its own drawing at the floorplan stage. The HRO
+  TYPE-C-31-M-12 wants the edge 5.79 mm from its posts; "shell front at the edge" left it 0.5 mm too far in, and he
+  spotted it before I did.
+- `[learned 2026-12-09]` For LEDs under a diffuser the cavity height sets the resolution (spot about 1.4 x gap in a
+  first-order model), so decide the shell shape before the LED count; 64 LEDs were placed twice before this was asked.
+- `[learned 2026-12-09]` He steers by reacting to pictures. Send the outline or face picture with a short list of
+  consequences and one or two questions, rather than a long plan.
 
