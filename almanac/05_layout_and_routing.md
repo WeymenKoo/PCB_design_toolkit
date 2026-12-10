@@ -17,6 +17,17 @@
   doing part of the routing himself. The request is per board and per net group (see 03_dislikes: no script routing
   unless asked).
 
+- `[stated 2026-12-10]` **Vias and track bends on a 0.25 mm grid**; neighbouring vias in line horizontally, vertically
+  or at 45 degrees ("align the via to a 0.25mm grid", "make sure the traces and bends are all on the 0.25mm grid").
+- `[stated 2026-12-10]` Crossings on a 4-layer board: borrow inner layer 2 for short hops ("we can maybe borrow layer 2");
+  0R resistors as jumpers are his fallback. Keep the plane next to an impedance-controlled pair unbroken.
+- `[stated 2026-12-10]` **Routing order comes from net priority**: identify the priority first, then route in that order
+  ("Identify their priority first, that dictates the routing order"). A picture of the plan before copper is welcome.
+- `[stated 2026-12-10]` **MCU GPIOs may be reassigned to suit the layout** ("For GPIO feel free to reassign"), within the
+  chip's rules; he asked for the claim "I2C works on any pin" to be checked against the vendor's documents first.
+- `[stated 2026-12-10]` +3V3 as a pour on the bottom, done last, is his preferred idea; model the fill before relying on it
+  (on Glowstick V4 the signal tracks cut it into about 70 pieces, so it was routed as tracks).
+
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
 | metric | FoC Motor Controller.kicad_pcb | PCB_Heart.kicad_pcb | MPD_auto_r7.kicad_pcb |
