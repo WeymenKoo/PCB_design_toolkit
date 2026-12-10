@@ -246,3 +246,15 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-09]` In a device shell, `grep -c` that counts 0 exits 1 and stops an `&&` chain silently; plain grep
   does not read `\t`. Verify file edits with a separate command.
 
+
+- `[learned 2026-12-10]` Renaming nets in the schematic after tracks exist: rename the board's pads, tracks, vias and zones in
+  the same step (Glow_Stick `tools/sync_check.py fix`), or KiCad's update leaves the old names on the copper.
+- `[learned 2026-12-10]` A coupled pair at 0.15 mm gap inside a 0.2 mm net class needs its own rule
+  (`A.NetClass == 'USB_90' && B.NetClass == 'USB_90'`, clearance 0.14 mm) or every coupled millimetre is a DRC error.
+  `hwkit rules` does not write it yet.
+- `[learned 2026-12-10]` Clearance between two nets is the larger of their two class clearances: a 0.2 mm signal track
+  beside a ground lug needs the Ground class value, not the signal's. Give a routing brief the per-class numbers.
+- `[learned 2026-12-10]` A track may pass between two module pads 0.4 mm apart by necking to 0.1 mm (0.15 mm each side);
+  check the fab floor (JLCPCB multilayer 0.09 mm) and keep the neck short.
+- `[learned 2026-12-10]` KiCad 10 boards cannot be opened by pcbnew 7: tracks were added as text and checked with a
+  geometry script (Glow_Stick `tools/copper_check.py`). That is not a DRC; say so and ask for KiCad's DRC.
