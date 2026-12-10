@@ -98,6 +98,13 @@ Process
   or baymax", curved top, ribbon straps that never cover a port. FDM PLA for prototypes, resin for production.
 - `[stated 2026-12-09]` Question the part count before placing it: "do we need that many LEDs ... find the optimal LED
   spacing and minimum LEDs". Answer with a model and stated assumptions, then a way to measure it.
+- `[stated 2026-12-09]` "minimum size should be 0402": no 0201 parts on his boards.
+- `[stated 2026-12-09]` A visible board face is kept clean: "I want the PCB to be as white as possible", "remove the
+  fiducials" (put them on the panel rails), nothing printed on the face, support parts moved to the other side.
+- `[stated 2026-12-09]` Challenge inherited part counts against a reference: "do we need that many decoupling caps?"
+  (he pointed at the Adafruit 5x5 NeoPixel BFF). Read the part's datasheet for what it actually requires.
+- `[stated 2026-12-09]` Prototype runs are for handing out: "6 units so i can hand it to at least 4 other people for
+  feedback", inside a stated budget ("a strict $250 CAD"). Cost the order before the design is frozen.
 - `[stated 2026-12-09]` One KiCad project per board: "remove duplicate files, whys there two kicad pro". Do not leave
   numbered board copies each with its own `.kicad_pro` / `.kicad_dru` in the project folder; with the project in git,
   work on the project's own board and let git hold the history. Scratch folders are removed, not left for him.
