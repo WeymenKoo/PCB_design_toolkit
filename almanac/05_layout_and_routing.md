@@ -37,8 +37,10 @@
   ground pour to connect all the vias to the pads"). Place the vias after the signal routing is clean.
 - `[measured 2026-12-10, his touch-up of Glowstick V4]` He kept the router's topology and redrew the geometry: battery
   tracks widened to 0.8 mm as single diagonals, two rows of four ground vias at the battery ground pad, his own ground
-  vias tight against the pad they serve. His hand edits sat on a 0.1 or 0.2 mm grid; he then asked for a sweep onto
-  the grid (0.25 mm used, his earlier instruction; which grid he prefers for tracks is still an open question).
+  vias tight against the pad they serve. Many of his hand-edited points were off the 0.25 mm grid; he then asked for a sweep onto
+  the grid.
+- `[stated 2026-12-10]` **His routing grid is 0.25 mm**, for tracks and vias. Off-grid points in his own edits are a side
+  effect of straightening lines in KiCad, not a second grid: snap them back, do not copy them.
 
 ## How his own boards measure `[measured 2026-12-03, tools/hwkit profile]`
 
