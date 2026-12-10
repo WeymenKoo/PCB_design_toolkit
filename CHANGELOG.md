@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 schematic-board sync: three lessons (08); new `tools/hwkit/sync_check.py`.
 - 2026-12-09: Glowstick V4 rev A9 (36 LEDs on rings, white board, budget): preferences (02), lessons (08), project (09).
 - 2026-12-09: Glowstick V4 snap-fit edge, LED count study, enclosure concepts: preferences (02), lessons (08),
   project (09).
