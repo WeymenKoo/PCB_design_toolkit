@@ -2,6 +2,8 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-09: Glowstick V4 rev A8: script routing rejected (03), snap-fit and button spacing (02), lessons (08),
+  project (09).
 - 2026-12-09: Glowstick V4 clean-up (one project, 3D bodies, bottom silkscreen): one-project preference (02),
   lessons (08), project (09).
 - 2026-12-09: Glowstick V4 routing stage 2 (VLED feed, LED data in, USB): project (09), lessons (08), no right-angle

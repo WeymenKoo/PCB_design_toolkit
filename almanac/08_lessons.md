@@ -209,4 +209,9 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-09]` A project folder synced by a cloud drive can have its git directory on another machine. Push
   through the GitHub repository from a fresh clone, change only the folders that are yours, and tell him the other
   machine's working copy now differs from its own index.
+- `[learned 2026-12-09]` Two routing stages, a router and their documents were written before asking whether he wanted
+  the board routed for him at all; all of it was removed. The skill already said he routes his own boards. Ask at the
+  end of placement, in one question, whether any routing is wanted.
+- `[learned 2026-12-09]` Show the top-face picture and ask about the look (spread, symmetry, fasteners) at the
+  floorplan stage; these were only raised after the board had been routed.
 
