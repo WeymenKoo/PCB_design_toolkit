@@ -57,3 +57,5 @@ rejected is pins joined to their nets **only** through labels, with no wiring. B
 - `[rejected 2026-12-10]` **Tracks that end inside a pad but off its origin**, as a grid router leaves them.
 - `[rejected 2026-12-10]` **Disjointed traces**: pieces that are one net only because they overlap (a branch landing on the
   middle of a track, a stub ending off a pad centre, duplicate pieces on top of each other).
+- `[rejected 2026-12-11]` **Rectangular Apple-Watch-like case** with spring-bar lugs and a separate crown and button
+  (SoloPix mockup v1). "Looks too much like an Apple Watch"; wants a rounder pebble, compliant buttons, the strap under the body.

@@ -117,6 +117,10 @@ Process
   better if we have the USB have over hang"), not a board tongue into the wall.
 - `[stated 2026-12-09]` Look for his wearables: uniform white diffusing body, "friendly rounded look, like the pixmob,
   or baymax", curved top, ribbon straps that never cover a port. FDM PLA for prototypes, resin for production.
+- `[stated 2026-12-11]` Wearable enclosure (SoloPix): two-part top/bottom sandwich around the board; buttons as compliant
+  flexures in the wall, not separate parts; a rounded pebble with a domed top and an underside that follows the arm ("like
+  the bean"); the strap passes under the body (PixMob-style tab and ribbon), no lugs sticking out; the board's sharp corners
+  must stay clear of the shell (stress, cracking); a mic hole is a dimple that eases into the hole, not a plain punch.
 - `[stated 2026-12-09]` Question the part count before placing it: "do we need that many LEDs ... find the optimal LED
   spacing and minimum LEDs". Answer with a model and stated assumptions, then a way to measure it.
 - `[stated 2026-12-09]` "minimum size should be 0402": no 0201 parts on his boards.
