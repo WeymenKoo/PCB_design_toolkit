@@ -294,3 +294,13 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   before offering it. What worked: stagger the two parts along the tracks, each on its own pin's line.
 - `[learned 2026-12-10]` Model the board outline exactly. Mine had the button notches 0.3 mm too deep, which reported
   tracks 0.4 mm from the edge that were really 0.7 mm away.
+- `[learned 2026-12-11]` 3D model licences before an open-source release: KiCad's library and Espressif's KiCad library
+  are CC-BY-SA 4.0 with the design exception (commit them, keep attribution). UltraLibrarian's terms give no right to
+  republish and forbid automated downloading; SnapMagic's CC-BY-SA covers symbols and footprints, not 3D models. When
+  KiCad has no model, an envelope made from the datasheet (build123d) is redistributable and good enough for fit.
+- `[learned 2026-12-11]` Check that each footprint's 3D model is the same part: SoloMob had a WS2812B-5050 model scaled
+  to 0.4 on the 2020 LEDs and a GCT USB4105 model on the HRO USB-C. Compare the model's file name to the footprint name.
+- `[learned 2026-12-11]` A board file carries its own copy of every footprint, model lines included. Changing a model
+  or a library nickname in the library does nothing to the board: change the board's copies too (or Update Footprints
+  from Library in KiCad), then check every `${KIPRJMOD}` path resolves.
+
