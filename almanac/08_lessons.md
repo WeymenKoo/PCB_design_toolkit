@@ -306,3 +306,8 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-11]` Several threads merged board and repo changes on GitHub while his local folder never received
   them, and he kept editing a stale copy. GitHub-only work is invisible to him: end every merge with a pull into his
   local folder and a check that local HEAD equals `main` (workflow in `01_profile.md`).
+- `[learned 2026-12-11]` USB-C D+ routed with a layer hop through 2 vias on SoloMob; he had to point out that A10 needed
+  none. Cause: D+ and D- interleave on the 16-pin connector (B6 D+, A7 D-, A6 D+, B7 D-) and I joined both pairs on the
+  same side of the pad row. Fix: D+ joined on the board side, D- looped under the body past the pad ends (Glow_Stick
+  `e3d7e4c` A10, `957161d`). He was frustrated by a repeated mistake: the check now lives in `05_layout_and_routing.md`
+  ("Before routing any connector"), not in session memory, so every session reads it.
