@@ -19,6 +19,7 @@ acceptable, however correct (pilot 1: 96 % label-only pins, rejected by the user
 | Decoupling at its pin | same | median ≤ 60 mm |
 | ERC | KiCad 8+ `kicad-cli sch erc` on the user's machine, or Altium compile | 0 errors, warnings triaged |
 | Look at it | render PDF → PNG, read every sheet | no text on wires or pins, no crossings that could be avoided |
+| Parts pass after any part change | parameter check (Manufacturer, MPN, LCSC, stock > 1000), BoM and JLCPCB files rebuilt, datasheet links and index updated | every changed part, every time (almanac 06) |
 
 The look gate is not optional: the checker passed sheets that still had a reference designator on top of a pin.
 
