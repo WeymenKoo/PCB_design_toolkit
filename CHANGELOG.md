@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-11: Decoupling cap: own GND via, supply through the cap pad first (05 stated + review findings, 07); hw-3 SKILL.md stage 3 method updated (re-add the skill).
 - 2026-12-11: USB-C 16-pin breakout without vias and "check earlier revisions before routing a connector" (05); lesson (08).
 - 2026-12-11: Local-first workflow (01, CLAUDE.md step 5): edits happen in his local folder, every merge is pulled back; lesson (08).
 - 2026-12-11: Project folder structure after EPFL amulet_controller, self-contained open-source rule, almanac is private (02); 3D model licences and model checks (08).
