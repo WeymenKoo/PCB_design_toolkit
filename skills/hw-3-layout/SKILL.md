@@ -17,7 +17,8 @@ Routing is staged and approved; nothing is called fab-ready.
 2. **Floorplan.** Only what a person decides: connectors on their edges (enclosure in mind), ICs, user controls,
    LEDs, holes. Everything else follows from connectivity.
 3. **Placement with local layout.** Decoupling and other satellites at their host pin, shared pad facing it, a short
-   track to the pin and a ground via to the plane; crystal at its pins; regulator loop tight. Test points on the
+   track to the pin and its own ground via to the plane (never shared with the IC or another cap; supply enters the
+   cap pad first, then the pin; almanac 05 "Layout review findings"); crystal at its pins; regulator loop tight. Test points on the
    declared side with net-name silkscreen. KiCad: `hwkit/place.py` via `hwkit build`; method and scoring:
    `references/kicad-autolayout.md`.
 4. **Critical nets**, then the rest, in approved stages; template-copy hand-routed cells for repeated channels.

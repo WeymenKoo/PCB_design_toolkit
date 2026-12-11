@@ -25,6 +25,9 @@
   ("Identify their priority first, that dictates the routing order"). A picture of the plan before copper is welcome.
 - `[stated 2026-12-10]` **MCU GPIOs may be reassigned to suit the layout** ("For GPIO feel free to reassign"), within the
   chip's rules; he asked for the claim "I2C works on any pin" to be checked against the vendor's documents first.
+- `[stated 2026-12-11]` **Every decoupling cap gets its own GND via at its GND pad.** Never share a via between a cap and
+  its IC, or between two caps. Power flows into the cap pad first, then on to the device pin, so high-frequency noise
+  shunts through the cap to its own via.
 - `[stated 2026-12-10]` +3V3 as a pour on the bottom, done last, is his preferred idea; model the fill before relying on it
   (on Glowstick V4 the signal tracks cut it into about 70 pieces, so it was routed as tracks).
 
@@ -129,3 +132,8 @@ Read-out:
   B7 D-. Join one pair on the board side of the pad row (D+: A6 to B6). Loop the other pair under the connector body,
   just past the pad ends (D-: A7 down, across, up into B7). Both pairs then stay on one layer. A layer hop at the
   connector is a review finding, not a fix.
+
+## Layout review findings (check every board; each hit is a finding, not a style note)
+- A decoupling cap without its own GND via at its GND pad, or a via shared with its IC or another cap.
+- Supply reaching the device pin before the cap pad (the track must go source → cap pad → pin).
+- A layer hop at a connector that an earlier revision routed on one layer (USB-C: see "Before routing any connector").

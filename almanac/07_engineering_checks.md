@@ -42,7 +42,8 @@ Components
 - Resistors: 1.5-2× dissipation margin, then the ambient derating curve; TCR for shunts, dividers, references.
 - Divider: load impedance ≥ 100 × R1∥R2; ADC sampling caps read low from high-impedance dividers; top resistor's
   working voltage on HV dividers.
-- Decoupling: one cap per power **pin**, placement dominates value, via at the cap pad.
+- Decoupling: one cap per power **pin**, placement dominates value, its own GND via at the cap pad (never shared),
+  supply routed into the cap pad first, then to the pin.
 
 Debugging habits `[stated, co-op logbook]`
 - Verify the measurement chain before believing a reading (a "14 V" was a firmware report; the meter read 13.5 V).
