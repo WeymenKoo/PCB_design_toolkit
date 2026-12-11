@@ -121,3 +121,11 @@ Read-out:
   terminations next to their pin; pull-ups, LED resistors and test points at the far end of the net.
 - Routing: IC fan-out stubs → plane vias → signals → cleanup. Reserve fine-pitch exits before anything else.
 - Choose the routing grid from the finest pad pitch. Fill zones only on a saved, reloaded board.
+
+## Before routing any connector `[learned 2026-12-11]`
+- **Look at earlier revisions first.** `git log --oneline -- <board>` and open how the same connector was routed
+  before (Glow_Stick: A10 at `e3d7e4c`, single-layer USB-C at `957161d`). Match it unless there is a stated reason not to.
+- **USB-C 16-pin breakout (HRO TYPE-C-31-M-12 and similar), no vias.** The data pins interleave: B6 D+, A7 D-, A6 D+,
+  B7 D-. Join one pair on the board side of the pad row (D+: A6 to B6). Loop the other pair under the connector body,
+  just past the pad ends (D-: A7 down, across, up into B7). Both pairs then stay on one layer. A layer hop at the
+  connector is a review finding, not a fix.

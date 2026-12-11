@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-11: USB-C 16-pin breakout without vias and "check earlier revisions before routing a connector" (05); lesson (08).
 - 2026-12-11: Local-first workflow (01, CLAUDE.md step 5): edits happen in his local folder, every merge is pulled back; lesson (08).
 - 2026-12-11: Project folder structure after EPFL amulet_controller, self-contained open-source rule, almanac is private (02); 3D model licences and model checks (08).
 - 2026-12-10: SoloMob V5 rev B: rectangle V-cut outline with corner holes, milled connector edge, basic 1 mm designators (05).
