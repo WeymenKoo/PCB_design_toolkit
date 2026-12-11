@@ -303,4 +303,6 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
 - `[learned 2026-12-11]` A board file carries its own copy of every footprint, model lines included. Changing a model
   or a library nickname in the library does nothing to the board: change the board's copies too (or Update Footprints
   from Library in KiCad), then check every `${KIPRJMOD}` path resolves.
-
+- `[learned 2026-12-11]` Several threads merged board and repo changes on GitHub while his local folder never received
+  them, and he kept editing a stale copy. GitHub-only work is invisible to him: end every merge with a pull into his
+  local folder and a check that local HEAD equals `main` (workflow in `01_profile.md`).
