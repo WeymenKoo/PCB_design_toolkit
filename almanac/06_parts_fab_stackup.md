@@ -16,11 +16,12 @@
 - `[stated 2026-12-05]` Every part in the schematic is parameterised JLCPCB-style: Manufacturer, the original
   manufacturer P/N (MPN) and the JLCPCB/LCSC P/N as symbol fields, passives included. hwkit gate: "every BoM part has
   Manufacturer, MPN and LCSC"; `docs/bom_jlcpcb.csv` is the JLCPCB upload (Comment, Designator, Footprint, JLCPCB Part #).
-- `[stated 2026-12-11]` **Any part change reruns the whole parts pass**: "If parts change, make sure to rerun the whole
-  parameter checks, BoM build, and datasheet acquisition again ... this is part of the pcb design workflow". A part added,
-  removed or swapped (value, footprint, MPN) is not done until: every symbol re-checked for Manufacturer, MPN, LCSC and stock
-  (> 1000), the BoM and JLCPCB files rebuilt, and the datasheet link and local datasheet index updated (PDFs stay out of a
-  public repo). Applies to review fixes too, not only new designs.
+- `[stated 2026-12-11]` **Any part change reruns the whole parts pass**: "If parts change, make sure to rerun the
+  whole parameter checks, BoM build, and datasheet acquisition again ... this is part of the pcb design workflow". A
+  part added, removed or swapped (value, footprint, MPN) is not done until: every symbol re-checked for Manufacturer,
+  MPN, LCSC, Datasheet, Description, JLC Basic/Extended and stock (> 1000), with value, package and rating matched
+  against the LCSC part page, the BoM and JLCPCB files rebuilt, and the datasheet link and local datasheet index
+  updated (PDFs stay out of a public repo). Applies to review fixes too, not only new designs.
 
 ## Fab floors
 - `[source: jlcpcb.com/capabilities, read 2026-12-02]` JLCPCB smallest no-surcharge via **0.45 mm pad / 0.2 mm
