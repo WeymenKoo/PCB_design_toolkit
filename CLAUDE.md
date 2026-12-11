@@ -12,7 +12,10 @@ skills that apply that knowledge. Every PCB project reads it first and writes ba
    hw-6 mechanical, hw-7 fab and ordering, hw-8 connectors and harnesses. If the skills are installed in Claude, the
    installed copy should be the same text; if they differ, this repository wins.
 4. Anything in `03_dislikes.md` is never produced again without asking him first.
-5. His older notes predate automation: apply their principles, not their manual procedures. Do by script what a
+5. Local-first: his local KiCad folder is the working copy. Before editing a design file, get his latest saves onto
+   GitHub; after every merge, pull it into his local folder and confirm local HEAD equals `main`
+   (`almanac/01_profile.md`, "Local-first workflow").
+6. His older notes predate automation: apply their principles, not their manual procedures. Do by script what a
    script can do; leave him only the decisions and the final checks.
 
 ## Learning: what to record during a project

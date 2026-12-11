@@ -36,6 +36,27 @@
 ## Documentation
 - `[stated]` Markdown by default; PDF only when asked. Reference decks for design records he will reread.
 - `[stated 2026-12-02]` A public repository must say clearly when work is AI-generated.
+- `[stated 2026-12-11]` Project folder structure "should really follow" EPFL Xplore's amulet_controller
+  (github.com/EPFLXplore/XRE_LeggedRobot_HW, `amulet_controller/`). Not every folder or that depth of documentation,
+  but what exists must be organised that way. Applied to SoloMob (Glow_Stick PR 29):
+  ```
+  <project>/
+  ├── <name>.kicad_pro/.kicad_sch/.kicad_pcb/.kicad_dru, sym-lib-table, fp-lib-table   # ${KIPRJMOD} paths only
+  ├── README.md (specs table, status, how to open, directory tree, outputs, firmware link, licence) + LICENSE
+  ├── Computations   # calcs, SPICE, studies
+  ├── Docs           # pin map, tables for firmware
+  ├── Images         # renders, placement pictures
+  ├── Logos          # silkscreen artwork (when there is any)
+  ├── Manufacturing/{Assembly,Fabrication}   # BOM, CPL, Gerbers zip: generated, committed for an ordered board
+  ├── STEP           # assembled-board STEP (generated)
+  ├── Schematic      # schematic PDF
+  ├── Scripts        # export script and project tools
+  └── lib/{lib_sym,lib_fp,3d_models}   # every symbol, footprint and model the board uses
+  ```
+- `[stated 2026-12-11]` Open-source projects must be self-contained: everything a person needs to open, maintain and
+  manufacture the board is in the project folder. Hardware licence chosen for SoloMob: CERN-OHL-S-2.0.
+- `[stated 2026-12-11]` This almanac is his private learn-along reference; the public project repo must not link to
+  it or depend on it.
 
 ## From his own guide and logbook `[stated, How To Altium (AeroDesign) and EE logbook, read 2026-12-03]`
 

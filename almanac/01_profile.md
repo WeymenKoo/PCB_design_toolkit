@@ -22,3 +22,14 @@
   nets, the rest. Marks up preview PNGs to give feedback.
 - `[stated 2026-12-02]` Deliverables on the repo README: schematic PDF and layout preview.
 - `[stated 2026-12-03]` Goal is capability, not imitation: open tools that do what PCAN, IXXAT, Segger do are fine.
+- `[stated 2026-12-11]` **Local-first workflow.** KiCad work happens in his local project folder (the Mac folder is
+  the working copy); GitHub is version control, not the place he edits. Every merge must be pulled back to his local
+  folder: a change he cannot open in KiCad on his machine is not done. Sole developer: Claude may merge to main unless
+  he says otherwise.
+  1. Before editing a design file: get his latest saves onto GitHub first (commit and push from his folder), and check
+     KiCad is closed or saved (no `*.lck` next to the files).
+  2. One writer per board file at a time: one thread edits `.kicad_pcb`/`.kicad_sch`; others work on other files or wait.
+  3. Claude edits on a branch, opens a PR, merges (or waits for his go when he may have unsaved work open).
+  4. Right after the merge: `git pull` in his local folder (Remote Control, or give him the exact command) and confirm his
+     local HEAD equals `main`. Tell him to reopen KiCad from disk; KiCad does not reload a file changed under it.
+
