@@ -3,6 +3,12 @@
 ## Process
 - `[stated]` Stages in order, each with a checkpoint: requirements → napkin calcs → SPICE where useful → parts →
   power/thermal → BoM consolidation → schematic review → layout.
+- `[stated 2026-12-11]` **When parts change, rerun everything that depends on them.** Any part added, removed, or with a changed value, MPN,
+  package or rating: rerun the full parameter check on every BoM line (Manufacturer, MPN, LCSC, Datasheet, Description,
+  JLC Basic/Extended, stock > 1000, and a JLC match of value, package and rating against the part page), rebuild the
+  BoM from the schematic fields, and redo datasheet acquisition and the datasheet index (PDFs git-ignored, index with
+  URLs committed). Not just the changed line: a partial re-check is how stale fields survive.
+  His words: "If parts change, make sure to rerun the whole parameter checks, BoM build, and datasheet acquisition again".
 - `[stated]` Ask for requirements; do not invent them. If told to proceed, list assumptions in one block.
 - `[stated]` Every number has a source: datasheet section, app note, standard.
 - `[stated 2026-11-27]` Short multiple-choice questions on intent work well (target families, connectors, voltage).

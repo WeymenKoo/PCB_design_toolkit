@@ -7,6 +7,13 @@
   gave the right ones. Tables, never figures.
 - `[stated]` Vendor PDFs are never committed to a public repo; record the URL and section.
 
+## After any part change `[stated 2026-12-11]`
+Run all three, on every BoM line, before the next stage continues:
+1. Parameter check: Manufacturer, MPN, LCSC, Datasheet, Description, JLC Basic/Extended, stock > 1000; JLC match of
+   value, package and rating against the LCSC part page.
+2. BoM rebuilt from the schematic fields (never edited by hand).
+3. Datasheets fetched for new or changed parts, index regenerated (PDFs git-ignored, index with URLs committed).
+
 ## Failure-mode checks (run at napkin stage and again before layout) `[stated]`
 - Clamp sets the ceiling: TVS clamp vs FET V_DS / IC abs max at peak current, ≥ 20 % margin.
 - Gate charge × f_sw inside the driver's charge-pump current (DRV8323: 25 mA → ~100 nC at 40 kHz with 2× margin).

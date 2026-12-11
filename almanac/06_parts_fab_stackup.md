@@ -16,6 +16,8 @@
 - `[stated 2026-12-05]` Every part in the schematic is parameterised JLCPCB-style: Manufacturer, the original
   manufacturer P/N (MPN) and the JLCPCB/LCSC P/N as symbol fields, passives included. hwkit gate: "every BoM part has
   Manufacturer, MPN and LCSC"; `docs/bom_jlcpcb.csv` is the JLCPCB upload (Comment, Designator, Footprint, JLCPCB Part #).
+- `[stated 2026-12-11]` Any part change reruns the whole parameter check, the BoM build and datasheet acquisition and
+  index, for every line (rule and field list in `02_likes.md`, Process).
 
 ## Fab floors
 - `[source: jlcpcb.com/capabilities, read 2026-12-02]` JLCPCB smallest no-surcharge via **0.45 mm pad / 0.2 mm

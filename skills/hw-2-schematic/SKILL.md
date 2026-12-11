@@ -32,9 +32,11 @@ The look gate is not optional: the checker passed sheets that still had a refere
 3. **Wiring.** Power pins get power ports (never labels). Signals get orthogonal wires; tees get a dot; no four-way
    junctions. Hierarchical ports only where a net leaves the sheet. Labels only for a net that would otherwise
    cross the sheet.
-4. **Project symbols** where the library symbol fights readability (pins on the wrong side, two pins of one node):
+4. **Part changes.** Adding, removing or changing a part (value, MPN, package, rating) reruns the whole parameter check
+   on every line, the BoM build and datasheet acquisition and index (`almanac/07`, "After any part change").
+5. **Project symbols** where the library symbol fights readability (pins on the wrong side, two pins of one node):
    draw a box symbol with pins grouped by function and stacked pins for shared nodes.
-5. **Notation** from `hwkit.toml` (value units, active-low style, sheet numbering) and `almanac/04_schematic_style.md`.
+6. **Notation** from `hwkit.toml` (value units, active-low style, sheet numbering) and `almanac/04_schematic_style.md`.
 
 KiCad facts that bit: wires join only at their ends (split wires at every pin and tee, or the net is open);
 stacked pins need one power port, not one each; justification of rotated text runs along the rotated axis.

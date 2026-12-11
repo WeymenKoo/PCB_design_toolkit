@@ -31,6 +31,8 @@ Never call the board fab-ready yourself; he signs it off.
   has used). The BoM is generated from those fields; nothing is typed into an exported file. His rule still holds:
   the fab's automatic matching is unreliable, so every number is verified against the part page (value, package,
   voltage, tolerance) and stock is checked on the order day.
+- If any part changed since the last full check: rerun the parameter check on every line, rebuild the BoM and redo
+  datasheet acquisition and index first (`almanac/07`, "After any part change").
 
 ## Outputs, in one run
 

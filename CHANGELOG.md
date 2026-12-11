@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-11: Part changes rerun the full parameter check, BoM build and datasheet acquisition/index (02, 06, 07); hw-2 and hw-7 SKILL.md methods updated (re-add both skills).
 - 2026-12-11: Decoupling cap: own GND via, supply through the cap pad first (05 stated + review findings, 07); hw-3 SKILL.md stage 3 method updated (re-add the skill).
 - 2026-12-11: USB-C 16-pin breakout without vias and "check earlier revisions before routing a connector" (05); lesson (08).
 - 2026-12-11: Local-first workflow (01, CLAUDE.md step 5): edits happen in his local folder, every merge is pulled back; lesson (08).
