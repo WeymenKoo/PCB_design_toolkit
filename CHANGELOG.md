@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-12: STIM Rev1 order follow-up: fit in-stock parts, DigiKey Supplier field, board centred with bottom-left origin (02); in-stock isolators DNP rejected (03); JLC assembled-qty check (08).
 - 2026-12-12: STIM Rev1 BoM fixes: DNP/test-point and designator preferences (02); JLC stock API, BoM-warning causes, PCB-only DNP risk, DN2540 limiter spread (08).
 - 2026-12-11: Wearable enclosure preferences (02) and the rejected rectangular watch case (03), from the SoloPix mockup.
 - 2026-12-11: Parts pass (06): full field list and the JLC value/package/rating match; hw-7 points to it before an order (re-add hw-7).

@@ -59,3 +59,6 @@ rejected is pins joined to their nets **only** through labels, with no wiring. B
   middle of a track, a stub ending off a pad centre, duplicate pieces on top of each other).
 - `[rejected 2026-12-11]` **Rectangular Apple-Watch-like case** with spring-bar lugs and a separate crown and button
   (SoloPix mockup v1). "Looks too much like an Apple Watch"; wants a rounder pebble, compliant buttons, the strap under the body.
+- `[rejected 2026-12-12]` **In-stock isolators set DNP** (STIM Rev1, U6/U7) after reading "the isolators too" as every
+  isolator. He wanted only the out-of-stock one hand-soldered. When a DNP request covers a part class, check stock first
+  and ask about any part JLC can fit.

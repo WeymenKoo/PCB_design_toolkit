@@ -326,3 +326,5 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   limit scales with |Vgs(off)|, -1.5 to -3.5 V on the datasheet, so 220 R gives 6.3-15 mA (ngspice, vendor model). Size
   R so the low-Vgs(off) corner still clears the full-scale current, then trim per board on the bench.
 
+- `[learned 2026-12-12]` JLC assembly checkout (STIM Rev1): the matched-BoM header showed assembled quantity 5 while
+  the part quantities were for 2 boards. Set the assembled quantity to the number of boards you want built before paying.

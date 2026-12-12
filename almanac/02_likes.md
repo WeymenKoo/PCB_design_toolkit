@@ -12,7 +12,12 @@
 
 - `[stated 2026-12-12]` STIM Rev1 JLC order: "depop all connectors, they will be a digikey order, and the isolators
   too. No BoM the testpoints in the schematic." Fix at the source (schematic), not in the exported BoM. Test points stay
-  out of the BoM and the CPL (KiCad 10: `in_pos_files no`), not DNP.
+  out of the BoM and the CPL (KiCad 10: `in_pos_files no`), not DNP. Isolators part superseded by the next line.
+- `[stated 2026-12-12]` Corrected the same day: fit at JLC every part JLC has in stock; DNP (DigiKey, hand-solder) only
+  connectors and parts JLC can't supply (STIM: U19 ISO7740F at 0 stock, U1 RS3 DC-DC). Mark each DigiKey part in the
+  schematic with a `Supplier` = DigiKey field, and record what was fitted vs. bought in the project README.
+- `[stated 2026-12-12]` Before export: board centred in the drawing frame, drill/place and grid origin at the board's
+  bottom-left corner (CPL coordinates all positive).
 - `[stated 2026-12-12]` Keeps functional designator prefixes (RF, RSN/RSP, R20A/B) and accepts JLC's advisory "multiple
   types of parts" warning rather than renaming to plain R numbers.
 ## Schematic
