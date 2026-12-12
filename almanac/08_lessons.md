@@ -311,3 +311,18 @@ Claude's lessons, with evidence. Not preferences. Full pilot logs are in branch 
   same side of the pad row. Fix: D+ joined on the board side, D- looped under the body past the pad ends (Glow_Stick
   `e3d7e4c` A10, `957161d`). He was frustrated by a repeated mistake: the check now lives in `05_layout_and_routing.md`
   ("Before routing any connector"), not in session memory, so every session reads it.
+- `[learned 2026-12-12]` JLCPCB stock for a whole BoM in one call: in the built-in browser on jlcpcb.com, POST
+  `/api/overseas-pcb-order/v1/shoppingCart/smtGood/selectSmtComponentList/v2` with `{keyword:"C17557",currentPage:1,
+  pageSize:5,searchSource:"search"}` from page JavaScript; returns MPN, package, `stockCount`, Basic/Extended. 53 parts
+  in one script, a few k tokens, versus ~12k tokens per part page. Searching an MPN stem (`AQY41`) lists the clones too.
+- `[learned 2026-12-12]` JLC BoM-tool warnings on a Fabrication-Toolkit BoM (STIM Rev1): the toolkit merges lines on
+  Value + Footprint + LCSC. "Multiple lines matched to the same part" = same LCSC with different Values (functional
+  text in Value, e.g. "PWR red 0805"): put function in Description, keep Value generic. "There may be multiple types of
+  parts" appeared on exactly the lines that mixed designator prefixes (R+RF, RSN+RSP, R20A+R20B); advisory only.
+- `[learned 2026-12-12]` On STIM Rev1 the unfitted channels 3-4 are DNP only on the PCB footprints (one shared
+  channel sheet, no KiCad variant). "Update PCB from Schematic" with attribute sync would refit them. Use a KiCad 10
+  variant or per-sheet copies when channels differ in fit.
+- `[learned 2026-12-12]` Depletion-FET current limiter (two DN2540, AN-D66 style) with a fixed sense resistor: the
+  limit scales with |Vgs(off)|, -1.5 to -3.5 V on the datasheet, so 220 R gives 6.3-15 mA (ngspice, vendor model). Size
+  R so the low-Vgs(off) corner still clears the full-scale current, then trim per board on the bench.
+

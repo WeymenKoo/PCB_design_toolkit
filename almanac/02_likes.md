@@ -10,6 +10,11 @@
 - `[stated 2026-12-03]` "See if there are open source projects like this online": look for open designs to compose
   from before drawing a board from scratch (MPD rev B: steppenprobe + candleLight FD, chosen over rev A's RP2040).
 
+- `[stated 2026-12-12]` STIM Rev1 JLC order: "depop all connectors, they will be a digikey order, and the isolators
+  too. No BoM the testpoints in the schematic." Fix at the source (schematic), not in the exported BoM. Test points stay
+  out of the BoM and the CPL (KiCad 10: `in_pos_files no`), not DNP.
+- `[stated 2026-12-12]` Keeps functional designator prefixes (RF, RSN/RSP, R20A/B) and accepts JLC's advisory "multiple
+  types of parts" warning rather than renaming to plain R numbers.
 ## Schematic
 - `[stated 2026-12-03]` Schematics drawn the way a professional engineer draws them, readable by the next engineer.
   "The schematic is drawn not exactly the way I did before" was the reason to restart the tooling.

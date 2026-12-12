@@ -2,6 +2,7 @@
 
 One line per update: date, what changed, why.
 
+- 2026-12-12: STIM Rev1 BoM fixes: DNP/test-point and designator preferences (02); JLC stock API, BoM-warning causes, PCB-only DNP risk, DN2540 limiter spread (08).
 - 2026-12-11: Wearable enclosure preferences (02) and the rejected rectangular watch case (03), from the SoloPix mockup.
 - 2026-12-11: Parts pass (06): full field list and the JLC value/package/rating match; hw-7 points to it before an order (re-add hw-7).
 - 2026-12-11: Any part change reruns parameter checks, BoM build and datasheet collection (06 stated); hw-2 SKILL.md gate added (re-add the skill).
